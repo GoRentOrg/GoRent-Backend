@@ -1,7 +1,9 @@
 # Project Layout
 
 Standard Maven layout. All application code lives under
-`src/main/java/com/gorent`, split by responsibility.
+`src/main/java/com/gorent`, organised into conventional Spring Boot layers so
+each kind of code has one obvious home. Packages that aren't populated yet still
+exist, each with a `package-info.java` describing what belongs in it.
 
 ```
 backend/
@@ -12,37 +14,54 @@ backend/
     └── main/
         ├── java/com/gorent/
         │   ├── GoRentApplication.java   # Spring Boot entry point
-        │   ├── model/                   # Domain entities & enums (the data design)
+        │   ├── config/                  # Spring / security / web configuration   (to build)
+        │   ├── controller/              # REST controllers — the HTTP surface      (to build)
+        │   ├── dto/                     # request & response objects               (to build)
+        │   ├── exception/               # custom exceptions + global handler       (to build)
+        │   ├── model/                   # domain entities & enums (the data design)
         │   ├── repository/              # Spring Data JPA data-access interfaces
-        │   └── service/                 # Service contracts (abstract methods only)
+        │   └── service/                 # service contracts (interfaces)
+        │       └── impl/                # service implementations                  (to build)
         └── resources/
             └── application.properties   # Configuration
 ```
 
+## Layers and request flow
+
+Once the web layer is in place, a request flows in one direction:
+
+```
+controller  →  service (interface)  →  service.impl  →  repository  →  model
+     ↑                                                                   │
+     └────────────────────────  dto  ←──────────────────────────────────┘
+```
+
+- **controller** — the only place that knows about HTTP. Maps routes to service
+  calls, validates input DTOs, returns response DTOs.
+- **service** — business contracts (interfaces); **service.impl** — the logic.
+- **repository** — data access (Spring Data JPA).
+- **model** — entities/enums; stays behind the service layer.
+- **dto** — what crosses the HTTP boundary, so entities are never exposed raw.
+- **config** / **exception** — cross-cutting setup and uniform error handling.
+
 ## Packages
 
-### `model`
+### `model` — populated
 
-The domain data design — the nouns of the system and their states.
+Domain entities (`User`, `AccountSettings`, `Vehicle`, `RentRequest`, `Rental`,
+`ReturnRequest`, `ArchiveRecord`) and enums (`VehicleStatus`,
+`RentRequestStatus`, `ReturnType`, `ReturnRequestStatus`, `SiteTheme`). Fields
+only for now; JPA mapping and accessors come with persistence.
 
-- **Entities:** `User`, `AccountSettings`, `Vehicle`, `RentRequest`, `Rental`,
-  `ReturnRequest`, `ArchiveRecord`.
-- **Enums:** `VehicleStatus`, `RentRequestStatus`, `ReturnType`,
-  `ReturnRequestStatus`, `SiteTheme`.
+### `repository` — populated
 
-These classes currently hold fields only; JPA mapping and accessors are added
-when persistence is implemented.
+One Spring Data JPA interface per persisted entity. Spring generates the
+implementations at runtime from the method names.
 
-### `repository`
+### `service` — populated (contracts only)
 
-Spring Data JPA interfaces, one per persisted entity. Spring generates the
-implementations at runtime from the method names, so there is no hand-written
-data-access code.
-
-### `service`
-
-The backend's contracts, one interface per functional area of the system. These
-define *what* the backend does; implementations (added later) define *how*.
+One interface per functional area. `SearchCriteria` is a parameter object used
+by `SearchService`.
 
 | Interface          | Responsibility                                  |
 | ------------------ | ----------------------------------------------- |
@@ -54,4 +73,25 @@ define *what* the backend does; implementations (added later) define *how*.
 | `ReturnService`    | The returning flow (on-time / early / extension) |
 | `DashboardService` | Dashboard read queries                           |
 
-`SearchCriteria` is a parameter object used by `SearchService`.
+### `service.impl`, `controller`, `dto`, `config`, `exception` — to build
+
+Empty placeholders with signpost docs. See each package's `package-info.java`.
+
+## Expanding the project
+
+A good order to flesh out the backend:
+
+1. **Implement a service** — add `XxxServiceImpl implements XxxService` in
+   `service/impl`, annotate `@Service`, inject repositories via the constructor.
+2. **Complete the entities** — add JPA annotations and accessors in `model`, and
+   align them with the database schema.
+3. **Add DTOs** — request/response records in `dto`, with validation on inputs.
+4. **Add controllers** — one `@RestController` per area in `controller`,
+   depending on the service interface and returning DTOs.
+5. **Add configuration** — `SecurityConfig` (Argon2id encoder, auth, OTP) and any
+   web config in `config`.
+6. **Add error handling** — domain exceptions plus a `@RestControllerAdvice` in
+   `exception`.
+
+Adding a brand-new feature means touching the same layers in the same order:
+model → repository → service (+impl) → dto → controller.
