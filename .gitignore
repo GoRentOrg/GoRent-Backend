@@ -1,3 +1,6 @@
+# Project documents (kept locally, not tracked)
+*.pdf
+
 # Build output
 target/
 build/
