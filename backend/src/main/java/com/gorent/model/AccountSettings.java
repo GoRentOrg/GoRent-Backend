@@ -1,31 +1,49 @@
 package com.gorent.model;
 
 /**
- * Per-user account settings that affect experience, privacy and security
- * rather than identity information (SRS 3.1.2.2).
+ * The preferences attached to a {@link User} that shape their experience,
+ * privacy and security — as opposed to their identity data (name, email, …),
+ * which lives on {@link User} itself.
  *
- * <p>Skeleton entity. TODO: JPA mapping and accessors.</p>
+ * <p>These are the toggles a user finds in their settings page. The field
+ * defaults below are the system defaults for a brand-new account, chosen to be
+ * privacy-preserving (contact details hidden) while keeping the account secure
+ * (two-factor on).</p>
+ *
+ * <p><b>How it's used:</b> the privacy toggles are read when another user views
+ * this user's public profile — e.g. the email is only included in the profile
+ * response when {@link #showEmail} is {@code true}. {@link #twoFactorEnabled}
+ * is checked during log-in to decide whether an OTP step is required.</p>
+ *
+ * <p>Reference: SRS §3.1.2.2 (account settings). Skeleton — add JPA mapping and
+ * accessors when implementing.</p>
  */
 public class AccountSettings {
 
     private Long id;
 
-    /** Two-factor authentication — on by default (SRS 3.1.2.2). */
+    /**
+     * Whether log-in requires a one-time passcode. On by default; turning it off
+     * is a deliberate security downgrade the user chooses.
+     */
     private boolean twoFactorEnabled = true;
 
-    /** Site theme — dark or light (SRS 3.1.2.2). */
+    /** Preferred UI theme. Defaults to light. */
     private SiteTheme theme = SiteTheme.LIGHT;
 
-    /** Show location to others — off by default. */
+    /** Expose the user's location on their public profile. Off by default. */
     private boolean showLocation = false;
 
-    /** Show email to others — on by default. */
+    /** Expose the user's email on their public profile. On by default. */
     private boolean showEmail = true;
 
-    /** Show phone number to others — off by default. */
+    /** Expose the user's phone number on their public profile. Off by default. */
     private boolean showPhoneNumber = false;
 
-    /** Whether the user accepted optional cookies. */
+    /**
+     * Whether the user accepted optional (non-essential) cookies. Consent must be
+     * recorded separately from the terms/privacy acceptance (SRS §2.5.2).
+     */
     private boolean cookiesAccepted = false;
 
     // TODO: JPA annotations, accessors.

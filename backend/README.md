@@ -1,55 +1,52 @@
-# GoRent — Backend
+# GoRent Backend
 
-Backend skeleton for **GoRent**, a rental service for vehicles and automobiles.
-Derived from the project SRS (CSC 305, Team 2).
+GoRent is a peer-to-peer rental service for vehicles and automobiles. It gives
+vehicle owners a place to list what they own and gives renters a way to find,
+rent and return vehicles — safely and with a clear record on both sides. There
+is no separate "owner" and "renter" account: every user can do both.
 
-> **Status: skeleton.** The service layer is defined as **interfaces with
-> abstract methods only** — there is no business logic yet. Model classes hold
-> the data design; JPA annotations and accessors are marked `TODO`.
+This repository holds the **backend**: the domain model, data access and the
+service contracts that the web and database layers build on.
 
-## Stack (mandated by SRS §2.5.1 / §2.5.4)
+## Features
 
-- Java 21 + **Spring Boot** 3.3 (Maven)
-- Spring Data JPA + **MySQL 9.x**
-- Spring Security — **Argon2id** password hashing
-- Bean Validation
+- **Accounts & authentication** — registration with email verification,
+  log-in, and two-factor authentication by one-time passcode.
+- **Account management** — editable profile and privacy/security settings,
+  data-access export, and guarded, archived account deletion.
+- **Vehicle listings** — owners add, edit, list/unlist and delete vehicles,
+  with required identifying fields plus open-ended advanced attributes.
+- **Discovery** — browse by type and location, or search across both required
+  and advanced attributes.
+- **Renting** — a two-sided rent request with term negotiation and a one-week
+  lifespan, finalized only when both parties agree.
+- **Returning** — on-time, early and extension returns, with reconciliation for
+  handovers that happen outside the app.
+- **Dashboard** — an at-a-glance view of vehicles a user rents and owns.
 
-## Build & run
+## Tech stack
 
-```bash
-cd backend
-mvn clean verify        # compile + tests
-mvn spring-boot:run     # run (needs a reachable MySQL + configured credentials)
-```
+| Area      | Choice                                   |
+| --------- | ---------------------------------------- |
+| Language  | Java 21                                  |
+| Framework | Spring Boot 3.3 (Spring MVC, Data JPA)   |
+| Security  | Spring Security — Argon2id password hashing |
+| Database  | MySQL 9.x                                |
+| Build     | Maven                                    |
 
-Configure the datasource via env vars (see `src/main/resources/application.properties`):
-`GORENT_DB_USER`, `GORENT_DB_PASSWORD`.
+## Project status
 
-## Layout
+Early skeleton. The service layer is defined as interfaces (abstract method
+contracts) with no business logic yet, and the domain classes capture the data
+design ahead of persistence mapping. It is a foundation to build on, not a
+runnable product.
 
-```
-backend/src/main/java/com/gorent
-├── GoRentApplication.java       # Spring Boot entry point
-├── model/                       # Entities + enums (data design)
-│   ├── User, AccountSettings, Vehicle, RentRequest,
-│   │   Rental, ReturnRequest, ArchiveRecord
-│   └── VehicleStatus, RentRequestStatus,
-│       ReturnType, ReturnRequestStatus, SiteTheme
-├── repository/                  # Spring Data JPA interfaces
-└── service/                     # Service contracts (abstract methods only)
-    ├── AuthService              # register / login / OTP (SRS 3.1.1)
-    ├── AccountService           # account info, settings, deletion (SRS 3.1.2)
-    ├── VehicleService           # add/edit/delete vehicles (SRS 3.1.3)
-    ├── SearchService            # browse + search (SRS 3.1.4.1–2)
-    ├── RentService              # renting flow (SRS 3.1.5.1)
-    ├── ReturnService            # returning flow (SRS 3.1.5.3)
-    └── DashboardService         # user dashboard (SRS 3.1.4.5)
-```
+## Documentation
 
-## Next steps (not in this skeleton)
+- [Build & run](docs/BUILD.md)
+- [Configuration](docs/CONFIGURATION.md)
+- [Project layout](docs/LAYOUT.md)
 
-- Implement each service interface (`@Service` beans).
-- Add REST controllers mapping the flows described in the SRS.
-- Complete JPA mappings/accessors on the model classes.
-- Add Spring Security config (Argon2id encoder, session/OTP, HTTPS).
-- Define the MySQL schema / migrations (DB team).
+## Team
+
+Built by Team 2 for CSC 305 (Software Engineering), IAU CCSIT.

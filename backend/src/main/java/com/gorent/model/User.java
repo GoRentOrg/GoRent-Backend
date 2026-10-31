@@ -4,40 +4,77 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * A GoRent user. The system does not distinguish between a renter and a vehicle
- * owner — the same account can do both (SRS 2.3).
+ * A registered GoRent user.
  *
- * <p>Skeleton entity: fields capture the data design (SRS 3.1.1, 3.1.2).
- * TODO: add JPA annotations (@Entity, @Id, ...), accessors, and persistence
- * mapping. No business logic belongs here.</p>
+ * <p>GoRent does <strong>not</strong> separate "renters" and "owners" into
+ * different account types — any user can both rent vehicles from others and list
+ * their own vehicles for rent. Whether someone is acting as a renter or an owner
+ * is decided per interaction (who sent the rent request, who owns the vehicle),
+ * not by a role on this class.</p>
+ *
+ * <p>The account holds three groups of data:</p>
+ * <ul>
+ *   <li><b>Identity</b> — username/email used to log in and to address requests.</li>
+ *   <li><b>Contact &amp; location</b> — phone and a Saudi-Arabia address, shown
+ *       to a rental counterpart only if the user's privacy toggles allow it.</li>
+ *   <li><b>Settings</b> — experience/privacy/security preferences
+ *       ({@link AccountSettings}).</li>
+ * </ul>
+ *
+ * <p><b>Security:</b> the plaintext password is never stored or kept on this
+ * object — only {@link #passwordHash}, an Argon2id hash produced by Spring
+ * Security. Any code that needs to check a password must hash-and-compare, never
+ * read a raw value.</p>
+ *
+ * <p><b>Skeleton note:</b> this is a plain data class capturing the fields the
+ * design needs (SRS §3.1.1 registration, §3.1.2 account management). Persistence
+ * is not wired yet — add JPA annotations ({@code @Entity}, {@code @Id}, relation
+ * mappings), accessors and {@code equals}/{@code hashCode} when implementing.
+ * Keep it free of business logic.</p>
  */
 public class User {
 
+    /** Database identity, assigned on first save. */
     private Long id;
 
-    /** Public display name (SRS 3.1.2.3). */
+    /** Public display name shown on the user's profile (SRS §3.1.2.3). */
     private String nickname;
 
-    /** Unique login/identity handle shown on profiles and rent pages. */
+    /**
+     * Unique handle used to log in and to reference the user elsewhere (e.g. on
+     * the vehicle rent page and in the profile URL {@code /user/{username}}).
+     */
     private String username;
 
-    /** Checked for uniqueness; used for login and OTP delivery (SRS 3.1.1). */
+    /**
+     * Unique email. Used for log-in, for the one-time passcode during two-factor
+     * authentication, and for verification mails. Changing it re-triggers
+     * verification (SRS §3.1.1, §3.1.2.1).
+     */
     private String email;
 
-    /** Argon2id hash only — never the plaintext password (SRS 2.5.4). */
+    /**
+     * Argon2id hash of the password — never the plaintext (SRS §2.5.4).
+     * Populated and verified through Spring Security's password encoder.
+     */
     private String passwordHash;
 
+    /** Contact number; visible to others only if the user opts in. */
     private String phoneNumber;
 
-    /** Must be within Saudi Arabia; contains city and street (SRS 3.1.1.1). */
+    /** City component of the address; must be within Saudi Arabia (SRS §3.1.1.1). */
     private String city;
+
+    /** Street component of the address. */
     private String street;
 
+    /** Experience, privacy and security preferences for this account. */
     private AccountSettings settings;
 
-    /** Vehicles owned by this user (SRS 3.1.3). */
+    /** Vehicles this user owns and may list for rent (SRS §3.1.3). */
     private List<Vehicle> ownedVehicles;
 
+    /** When the account was created; useful for the data-access export. */
     private Instant createdAt;
 
     // TODO: JPA annotations, accessors, equals/hashCode.
