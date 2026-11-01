@@ -48,7 +48,7 @@ cd gorent
 
 Early skeleton. The domain model, repositories, service contracts and the REST
 controllers are in place; the service implementations and security configuration
-are the next step, so the project compiles but does not yet run end to end.
+are the next step, so the **project compiles** but **does not yet run** end to end.
 
 ## Documentation
 
