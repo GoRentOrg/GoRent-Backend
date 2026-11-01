@@ -1,14 +1,10 @@
-# Project documents (kept locally, not tracked)
-*.pdf
-
 # Build output
 target/
 build/
 *.class
 
-# Maven
-.mvn/
-!.mvn/wrapper/maven-wrapper.jar
+# Project documents (kept locally, not tracked)
+*.pdf
 
 # IDE
 .idea/
