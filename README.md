@@ -11,7 +11,8 @@ REST API.
 ## What it does
 
 - **Serves web pages** — HTML rendered with Thymeleaf (a home page, an info
-  page, and an API demo page), plus static CSS and JavaScript.
+  page, and an API demo page), plus a small JavaScript file for the demo. No
+  styling yet — plain HTML.
 - **Exposes a REST API** — JSON endpoints that accept data, process it, and
   return a result (GET / POST / DELETE). Data is kept **in memory only**.
 

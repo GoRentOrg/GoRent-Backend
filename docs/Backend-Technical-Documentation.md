@@ -15,7 +15,7 @@ the project team and for anyone learning the codebase.
 | --- | --- |
 | Purpose | Reference for the runnable GoRent server |
 | Audience | Project team and developers new to Spring Boot |
-| Scope | Server only — page controllers, REST controllers, HTML/CSS/JS |
+| Scope | Server only — page controllers, REST controllers, HTML and JavaScript |
 | Status | Runnable server; no database, no business logic yet |
 | Earlier design | The domain model / services / persistence are saved on the `domain-skeleton` branch |
 
@@ -81,7 +81,8 @@ Both are just Spring MVC; the annotation is what decides page-vs-data.
 ## 4. Web pages
 
 HTML lives in `src/main/resources/templates/` (Thymeleaf templates) and the
-shared CSS/JS in `src/main/resources/static/`.
+demo page's JavaScript in `src/main/resources/static/`. There is no CSS yet —
+the pages are plain HTML, functionality only.
 
 | Page controller | URL | Template |
 | --- | --- | --- |
@@ -131,7 +132,6 @@ gorent/
         │   ├── info.html
         │   └── demo.html
         ├── static/                  served as-is
-        │   ├── css/style.css
         │   └── js/app.js
         └── application.properties   app name and port
 ```
