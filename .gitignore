@@ -1,3 +1,29 @@
+# Build output
+target/
+build/
+*.class
+
+# Project documents (kept locally, not tracked)
+*.pdf
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Secrets / local config
+*.env
+application-local.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
 
 # Claude Code session files (never commit)
 .claude/
