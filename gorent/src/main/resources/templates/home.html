@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">GoRent</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>GoRent</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/info">Info</a>
+        <a href="/demo">API Demo</a>
+    </nav>
+</header>
+<main>
+    <h2>Welcome</h2>
+    <p>GoRent is a vehicle rental service. This page is served by the backend
+        server as rendered HTML.</p>
+    <p>The server also exposes a small REST API. Open the
+        <a href="/demo">API Demo</a> page to call it from the browser.</p>
+</main>
+<footer><p>GoRent · Team 2</p></footer>
+</body>
+</html>

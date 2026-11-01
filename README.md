@@ -1,60 +1,65 @@
 # GoRent Backend
 
-GoRent is a peer-to-peer rental service for vehicles and automobiles. Vehicle
-owners list what they own and renters find, rent and return vehicles — safely
-and with a clear record on both sides. There is no separate "owner" and "renter"
-account: every user can do both.
+GoRent is a vehicle rental service. This repository holds the **backend** — a
+Spring Boot server that serves HTML pages to the browser and exposes a small
+REST API.
 
-This repository holds the **backend**: the Spring Boot application, its domain
-model and data access, the service contracts, and the REST API.
+> **Current scope: a runnable server.** There is **no database** yet; the server
+> runs on its own. The domain model, services and persistence from the earlier
+> design are preserved on the `domain-skeleton` branch for later.
 
-## Project structure
+## What it does
 
-The Spring Boot application lives in [`gorent/`](gorent). See the technical
-documentation for the full layout and architecture.
+- **Serves web pages** — HTML rendered with Thymeleaf (a home page, an info
+  page, and an API demo page), plus static CSS and JavaScript.
+- **Exposes a REST API** — JSON endpoints that accept data, process it, and
+  return a result (GET / POST / DELETE). Data is kept **in memory only**.
 
-## Features
+## Two kinds of controllers
 
-- **Accounts & authentication** — registration with email verification, log-in,
-  and two-factor authentication by one-time passcode.
-- **Account management** — editable profile and privacy/security settings,
-  data-access export, and guarded, archived account deletion.
-- **Vehicle listings** — owners add, edit, list/unlist and delete vehicles.
-- **Discovery** — browse by type and location, or search by attribute.
-- **Renting** — a two-sided rent request with term negotiation and a one-week
-  lifespan, finalized only when both parties agree.
-- **Returning** — on-time, early and extension returns.
-- **Dashboard** — an at-a-glance view of vehicles a user rents and owns.
+The server is built from two controller types — that is the whole structure:
+
+| Type | Package | Annotation | Returns |
+| --- | --- | --- | --- |
+| Page controllers | `web` | `@Controller` | an HTML view (a Thymeleaf template) |
+| REST controllers | `api` | `@RestController` | JSON data |
 
 ## Tech stack
 
-| Area      | Choice                                      |
-| --------- | ------------------------------------------- |
-| Language  | Java 25                                     |
-| Framework | Spring Boot 4.1 (Spring MVC, Data JPA)      |
-| Security  | Spring Security — Argon2id password hashing |
-| Database  | MySQL 9.x                                   |
-| Build     | Maven (wrapper included)                    |
+| Area | Choice |
+| --- | --- |
+| Language | Java 25 |
+| Framework | Spring Boot 4.1 (Spring MVC) |
+| Templates | Thymeleaf |
+| Build | Maven (wrapper included) |
 
-## Build
+No database or security dependencies — the server starts with nothing to
+configure.
+
+## Run
 
 ```bash
 cd gorent
-./mvnw compile          # compile
-./mvnw spring-boot:run  # run (needs a configured MySQL)
+./mvnw spring-boot:run
 ```
+
+Then open <http://localhost:8080> — Home, Info, and the API Demo page. The demo
+page calls the REST endpoints from the browser so you can see both layers work.
+
+## Endpoints
+
+- **Pages:** `/`, `/info`, `/demo`
+- **REST:** `GET /api/status`, `POST /api/echo`, `GET /api/messages`,
+  `POST /api/messages`, `DELETE /api/messages/{id}`
+
+See the [technical documentation](docs/Backend-Technical-Documentation.md) for
+the details.
 
 ## Project status
 
-Early skeleton. The domain model, repositories, service contracts and the REST
-controllers are in place; the service implementations and security configuration
-are the next step, so the **project compiles** but **does not yet run** end to end.
-
-## Documentation
-
-- [Backend technical documentation](docs/Backend-Technical-Documentation.md) —
-  architecture, every layer, the REST API, a request walkthrough, and a
-  build-from-scratch walkthrough.
+A runnable server scaffold: page controllers + REST controllers, no database.
+Business logic (services and persistence) comes later — that work is saved on the
+`domain-skeleton` branch.
 
 ## Team
 
