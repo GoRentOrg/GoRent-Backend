@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">GoRent · Info</title>
+</head>
+<body>
+<header>
+    <h1>GoRent</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/info">Info</a>
+        <a href="/demo">API Demo</a>
+    </nav>
+</header>
+<main>
+    <h2>About this server</h2>
+    <p>This is the GoRent backend running as a Spring Boot server. For now it
+        does two things:</p>
+    <ul>
+        <li>Serves HTML pages (like this one) to the browser.</li>
+        <li>Exposes a small REST API that accepts and returns data.</li>
+    </ul>
+    <p>There is no database yet — the server runs on its own. Data created
+        through the API is kept in memory only.</p>
+</main>
+<footer><p>GoRent · Team 2</p></footer>
+</body>
+</html>
