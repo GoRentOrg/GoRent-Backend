@@ -1,3 +1,7 @@
+.gitignore
+
+AI-context.txt
+
 # Build output
 target/
 build/
