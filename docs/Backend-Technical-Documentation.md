@@ -1,6 +1,6 @@
 # GoRent Backend — Technical Documentation
 
-*As of 2026-11-01 · Author: Hassan Al-Habbas*
+*As of 2026-11-08 · Author: Hassan Al-Habbas*
 
 > Technical reference for the GoRent backend server: what it does, how it is
 > built, and how to run it.
@@ -8,15 +8,17 @@
 ## About this document
 
 This document describes the current GoRent backend — a Spring Boot server that
-serves HTML pages and a small REST API, with **no database**. It is written for
-the project team and for anyone learning the codebase.
+serves HTML pages and a REST API, with **no database**. It is written for the
+project team and for anyone learning the codebase. The URLs, JSON and errors the
+server exposes are defined in the [API contract](api-contract.md); this document
+describes how the server implements them.
 
 | Attribute | Detail |
 | --- | --- |
 | Purpose | Reference for the runnable GoRent server |
 | Audience | Project team and developers new to Spring Boot |
-| Scope | Server only — page controllers, REST controllers, HTML and JavaScript |
-| Status | Runnable server; no database, no business logic yet |
+| Scope | Server only — page controllers and REST controllers |
+| Status | Registration, log-in and public page controllers in place; REST endpoints return **sample** responses until the service layer exists; no database |
 | Earlier design | The domain model / services / persistence are saved on the `domain-skeleton` branch |
 
 ## Contents
@@ -26,24 +28,26 @@ the project team and for anyone learning the codebase.
 3. [The two controller types](#3-the-two-controller-types)
 4. [Web pages](#4-web-pages)
 5. [REST API](#5-rest-api)
-6. [Project layout](#6-project-layout)
-7. [Running the server](#7-running-the-server)
-8. [Glossary](#8-glossary)
+6. [Errors](#6-errors)
+7. [Project layout](#7-project-layout)
+8. [Running the server](#8-running-the-server)
+9. [Glossary](#9-glossary)
 
 ---
 
 ## 1. Overview
 
-The GoRent backend is a Spring Boot web server. Right now it does two things:
+The GoRent backend is a Spring Boot web server. It does two things:
 
 1. **Serves web pages** — it sends rendered HTML to the browser.
-2. **Answers REST requests** — the browser (or any client) sends data over HTTP,
-   the server processes it and returns a result as JSON.
+2. **Answers REST requests** — the browser sends JSON over HTTP and the server
+   returns JSON.
 
-There is deliberately **no database** and no business logic yet. The goal of this
-stage is a server that runs cleanly, so the rest of the system can be built on top
-of it. Any data created through the REST API is kept in memory and is lost when
-the server restarts.
+This stage covers the **controllers only** — the layer between the frontend and the
+server (task #52). There is deliberately no business logic, service layer or
+database yet; those belong to other tasks. Until the service layer exists, each REST
+endpoint returns a fixed **sample** response in the shape the API contract defines,
+so the frontend can be built against it now.
 
 ## 2. How the server works
 
@@ -66,8 +70,8 @@ section.
 
 | Type | Package | Annotation | A method returns… | Example |
 | --- | --- | --- | --- | --- |
-| **Page controller** | `web` | `@Controller` | a *view name* → Spring renders the matching Thymeleaf template to HTML | `HomeController` → `/` |
-| **REST controller** | `api` | `@RestController` | a *value* → Spring serializes it straight to the response as JSON | `StatusController` → `/api/status` |
+| **Page controller** | `web` | `@Controller` | a *view name* → Spring renders the matching Thymeleaf template to HTML | `Home_Page_Controller` → `/` |
+| **REST controller** | `api` | `@RestController` | a *value* → Spring serializes it straight to the response as JSON | `Login_REST_Controller` → `/api/login` |
 
 **Page controllers** power what a person sees. `return "home";` tells Spring to
 render `templates/home.html` and send that HTML to the browser.
@@ -80,36 +84,61 @@ Both are just Spring MVC; the annotation is what decides page-vs-data.
 
 ## 4. Web pages
 
-HTML lives in `src/main/resources/templates/` (Thymeleaf templates) and the
-demo page's JavaScript in `src/main/resources/static/`. There is no CSS yet —
-the pages are plain HTML, functionality only.
+Page controllers return a view name; the matching HTML template under
+`src/main/resources/templates/` is **provided by the frontend team**. Until a
+template exists, its URL returns an error page — expected, and the rest of the
+server is unaffected. `home.html` is a plain placeholder for the frontend to replace.
 
-| Page controller | URL | Template |
-| --- | --- | --- |
-| `HomeController` | `/` | `templates/home.html` |
-| `InfoController` | `/info` | `templates/info.html` |
-| `DemoController` | `/demo` | `templates/demo.html` |
+| Page controller | URL | View (template) | Access |
+| --- | --- | --- | --- |
+| `Home_Page_Controller` | `/` | `home` | public |
+| `PoliciesAndTerms_Page_Controller` | `/terms-of-service` | `terms-of-service` | public |
+| `PoliciesAndTerms_Page_Controller` | `/privacy-policy` | `privacy-policy` | public |
+| `Register_Page_Controller` | `/register` | `register` | public |
+| `Login_Page_Controller` | `/login` | `login` | public |
 
-The **demo page** (`/demo`) is the one that ties the layers together: its script
-`static/js/app.js` calls the REST endpoints from the browser with `fetch()`, so
-you can see page controllers and REST controllers working side by side.
+The registration and log-in pages only display their forms; the page's JavaScript
+calls the REST API below to do the actual work.
 
 ## 5. REST API
 
-All REST endpoints return JSON. Data is stored in memory only.
+All endpoints take and return JSON. Request and response shapes are defined in the
+[API contract](api-contract.md), §7.3.
 
-| Method | Path | Controller | What it does |
-| --- | --- | --- | --- |
-| GET | `/api/status` | `StatusController` | Reports that the server is up |
-| POST | `/api/echo` | `EchoController` | Returns the JSON you post, plus a field count |
-| GET | `/api/messages` | `MessageController` | Lists messages held in memory |
-| POST | `/api/messages` | `MessageController` | Adds a message from `{"text":"…"}` |
-| DELETE | `/api/messages/{id}` | `MessageController` | Removes a message by id |
+| Method | Path | Controller | What it does | Sample response |
+| --- | --- | --- | --- | --- |
+| POST | `/api/register` | `Register_REST_Controller` | Submit registration details; a code is emailed | `202` |
+| POST | `/api/register/verify` | `Register_REST_Controller` | Verify the code; creates the account | `201` + sample account |
+| POST | `/api/register/cancel` | `Register_REST_Controller` | Discard the pending registration | `204` |
+| POST | `/api/register/resend-code` | `Register_REST_Controller` | Send a new registration code | `204` |
+| POST | `/api/login` | `Login_REST_Controller` | Check credentials | `200` `{"twoFactorRequired": true}` |
+| POST | `/api/login/verify` | `OTP_REST_Controller` | Verify the log-in OTP (two-factor) | `204` |
+| POST | `/api/login/resend-code` | `OTP_REST_Controller` | Send a new OTP | `204` |
 
-`MessageController` keeps its data in a `Map` in memory, so creating, listing and
-deleting work end to end without any database.
+**Conventions in the controller code**
 
-## 6. Project layout
+- **`NEEDS SERVICE`** — marks where the service layer must be connected: at the top
+  of the class when every endpoint needs it, otherwise on each method that does.
+  All three REST controllers need it for every endpoint.
+- **`SAMPLE`** — marks a fixed response that stands in until the service exists.
+- **`TODO: replace Map with the … DTO`** — request bodies are read as a
+  `Map<String, Object>` for now; each is replaced by a DTO class in a later step.
+- `POST /api/logout` is planned in `Login_REST_Controller` once sessions exist
+  (team leader's security work).
+
+## 6. Errors
+
+API errors are returned as **RFC 9457 Problem Details** (`application/problem+json`),
+enabled with `spring.mvc.problemdetails.enabled=true` in `application.properties`:
+
+```json
+{ "status": 405, "title": "Method Not Allowed", "detail": "Method 'GET' is not supported.", "instance": "/api/login" }
+```
+
+The contract's extra `code` and `errors` fields (§8) are added together with the
+DTOs, when request validation exists.
+
+## 7. Project layout
 
 ```text
 gorent/
@@ -119,27 +148,24 @@ gorent/
     ├── java/com/gorent/gorent/
     │   ├── GorentApplication.java   Spring Boot entry point
     │   ├── web/                     page controllers (@Controller)
-    │   │   ├── HomeController.java
-    │   │   ├── InfoController.java
-    │   │   └── DemoController.java
+    │   │   ├── Home_Page_Controller.java
+    │   │   ├── PoliciesAndTerms_Page_Controller.java
+    │   │   ├── Register_Page_Controller.java
+    │   │   └── Login_Page_Controller.java
     │   └── api/                     REST controllers (@RestController)
-    │       ├── StatusController.java
-    │       ├── EchoController.java
-    │       └── MessageController.java
+    │       ├── Register_REST_Controller.java
+    │       ├── Login_REST_Controller.java
+    │       └── OTP_REST_Controller.java
     └── resources/
-        ├── templates/               HTML pages (Thymeleaf)
-        │   ├── home.html
-        │   ├── info.html
-        │   └── demo.html
-        ├── static/                  served as-is
-        │   └── js/app.js
-        └── application.properties   app name and port
+        ├── templates/               HTML pages (Thymeleaf) — provided by the frontend
+        │   └── home.html            placeholder
+        └── application.properties   app name, port, error format
 ```
 
 No `model`, `repository` or `service` packages at this stage — that design is kept
 on the `domain-skeleton` branch for when the business logic is built.
 
-## 7. Running the server
+## 8. Running the server
 
 From the `gorent/` directory:
 
@@ -148,17 +174,17 @@ From the `gorent/` directory:
 ```
 
 The server starts on port 8080 (see `application.properties`). Open
-<http://localhost:8080> for the pages, or call the API directly, e.g.:
+<http://localhost:8080> for the home page, or call the API directly, e.g.:
 
 ```bash
-curl http://localhost:8080/api/status
-curl -X POST http://localhost:8080/api/messages \
-     -H "Content-Type: application/json" -d '{"text":"hello"}'
+curl -X POST http://localhost:8080/api/login \
+     -H "Content-Type: application/json" \
+     -d '{"usernameOrEmail":"saad","password":"My#Pass1"}'
 ```
 
 Nothing to configure — there is no database to connect.
 
-## 8. Glossary
+## 9. Glossary
 
 | Term | Plain meaning |
 | --- | --- |
@@ -169,5 +195,7 @@ Nothing to configure — there is no database to connect.
 | **Thymeleaf** | The template engine that turns an HTML template into a finished page. |
 | **View / template** | An HTML file under `templates/` that a page controller renders. |
 | **`@RequestBody`** | Binds an incoming JSON body to a Java object. |
-| **Endpoint** | One URL + HTTP verb pair, e.g. `POST /api/messages`. |
-| **In-memory** | Stored in the running program's memory, not a database; lost on restart. |
+| **DTO** | Data Transfer Object — a class describing the JSON a client sends or receives. |
+| **Endpoint** | One URL + HTTP verb pair, e.g. `POST /api/login`. |
+| **Sample response** | A fixed response in the contract's shape, used until the real logic exists. |
+| **Problem Details** | The standard JSON error format (RFC 9457) the API uses. |

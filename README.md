@@ -10,11 +10,11 @@ REST API.
 
 ## What it does
 
-- **Serves web pages** — HTML rendered with Thymeleaf (a home page, an info
-  page, and an API demo page), plus a small JavaScript file for the demo. No
-  styling yet — plain HTML.
-- **Exposes a REST API** — JSON endpoints that accept data, process it, and
-  return a result (GET / POST / DELETE). Data is kept **in memory only**.
+- **Serves web pages** — HTML rendered with Thymeleaf. The page templates are
+  provided by the frontend team.
+- **Exposes a REST API** — JSON endpoints defined in the
+  [API contract](docs/api-contract.md). Until the service layer exists, they
+  return **sample** responses in the contract's shape.
 
 ## Two kinds of controllers
 
@@ -44,23 +44,21 @@ cd gorent
 ./mvnw spring-boot:run
 ```
 
-Then open <http://localhost:8080> — Home, Info, and the API Demo page. The demo
-page calls the REST endpoints from the browser so you can see both layers work.
+Then open <http://localhost:8080>.
 
 ## Endpoints
 
-- **Pages:** `/`, `/info`, `/demo`
-- **REST:** `GET /api/status`, `POST /api/echo`, `GET /api/messages`,
-  `POST /api/messages`, `DELETE /api/messages/{id}`
+- **Pages:** `/`, `/terms-of-service`, `/privacy-policy`, `/register`, `/login`
+- **REST:** registration (`/api/register` …) and log-in (`/api/login` …)
 
 See the [technical documentation](docs/Backend-Technical-Documentation.md) for
-the details.
+the details, and the [API contract](docs/api-contract.md) for every URL and JSON shape.
 
 ## Project status
 
-A runnable server scaffold: page controllers + REST controllers, no database.
-Business logic (services and persistence) comes later — that work is saved on the
-`domain-skeleton` branch.
+Registration, log-in and public page controllers are in place, returning sample
+responses. Business logic (services and persistence) comes later — that work is
+saved on the `domain-skeleton` branch.
 
 ## Team
 
