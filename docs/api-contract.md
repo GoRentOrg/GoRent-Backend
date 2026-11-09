@@ -509,6 +509,7 @@ The frontend validates the same rules for quick feedback, but the server's check
 
 - **`rememberMe`** (optional, default `false`): the session expires after 15 minutes of inactivity, or after 7 days when `true` (§5.2).
 - Two-factor authentication is on by default and can be turned off in settings (`twoFactorEnabled`, 7.2).
+- **Field checks:** `usernameOrEmail` and `password` are only checked as required (`400 VALIDATION_FAILED` if missing). The registration format rules are not applied at log-in — see the deviations below.
 
 #### Email change
 
@@ -523,6 +524,7 @@ A `PATCH /api/account` with a new `email` (7.2) sends a code to the **new** addr
 | Username | listed in the registration use case (§3.2) but missing from the form description (§3.1.1.1); no rules given | `username` field, with the rules above | Log-in and profile URLs (`/users/{username}`) require one. URL-safe characters avoid encoding; lowercase-only prevents `Saad` and `saad` being different users. *Rules are a gap fill.* |
 | Registration "name" | "name", 3–30 characters (§3.1.1.1) | `nickname` | The SRS calls the same field "nickname" in §3.1.2.1 and §3.1.2.3. |
 | Log-in field | "username or email" (§3.1.1.2) | `usernameOrEmail` | Same meaning, stated explicitly. |
+| Log-in field checks | "the same as registration" (§3.1.1.2 step 1) | only "required" — the registration format rules are not applied | A password that breaks the rules is simply wrong and gets the generic `401 INVALID_CREDENTIALS` (Section 8); a format error would reveal the rules (OWASP) and lock users out if the rules ever change. |
 | Consent | one checkbox for both (§3.1.1.1) | `termsAccepted` + `privacyPolicyAccepted` | The SRS's own rule: they must be accepted individually (§2.5.2, PDPL). |
 | Email verification method | not specified (§3.1.1.1 step 5) | 6-digit code | Keeps the user on the page, as the SRS flow requires; same mechanism as the OTP. |
 | Resending codes | not mentioned | `resend-code` endpoints | Codes expire and emails get lost; without it the user must start over. *Addition.* |
@@ -914,6 +916,7 @@ API errors follow **RFC 9457 — Problem Details for HTTP APIs**, the IETF stand
 | `403` | `CSRF_TOKEN_INVALID` | `X-XSRF-TOKEN` header missing or wrong (7.3) |
 | `403` | `PASSWORD_CONFIRMATION_REQUIRED` | `DELETE /api/account` without a recent `confirm-password` (7.2) |
 | `404` | `NOT_FOUND` | does not exist, **or** is private to other users |
+| `405` | `METHOD_NOT_ALLOWED` | the URL exists but not with this HTTP method (e.g. `GET /api/login`); the `Allow` header lists the accepted methods |
 | `409` | `ALREADY_EXISTS` | username or email already taken — `errors` names the field |
 | `409` | `INVALID_STATE` | the action does not fit the current status (e.g. `accept` on a `DENIED` request) |
 | `409` | `RETURN_REQUEST_OPEN` | the rental already has an open return request (7.7) |
@@ -922,6 +925,7 @@ API errors follow **RFC 9457 — Problem Details for HTTP APIs**, the IETF stand
 | `409` | `IMAGE_REQUIRED` | removing a vehicle's last image (Section 9) |
 | `413` | `IMAGE_TOO_LARGE` | an image over 5 MB, or an upload request over 25 MB (Section 9) |
 | `415` | `UNSUPPORTED_IMAGE_TYPE` | a file that is not JPEG, PNG or WebP (Section 9) |
+| `415` | `UNSUPPORTED_MEDIA_TYPE` | the request body's `Content-Type` is not accepted (e.g. not `application/json`) |
 | `429` | `TOO_MANY_ATTEMPTS` | rate limit or lockout — 15 minutes after 5 failed log-ins (§5.2); the `Retry-After` header gives the wait in seconds |
 | `500` | `INTERNAL_ERROR` | unexpected server error |
 

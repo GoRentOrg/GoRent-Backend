@@ -18,7 +18,7 @@ describes how the server implements them.
 | Purpose | Reference for the runnable GoRent server |
 | Audience | Project team and developers new to Spring Boot |
 | Scope | Server only — page controllers and REST controllers |
-| Status | Registration, log-in and public page controllers in place; REST endpoints return **sample** responses until the service layer exists; no database |
+| Status | Registration, log-in and public page controllers in place, with request validation and the contract's error format; REST endpoints return **sample** responses until the service layer exists; no database |
 | Earlier design | The domain model / services / persistence are saved on the `domain-skeleton` branch |
 
 ## Contents
@@ -140,9 +140,28 @@ controllers and the client; services may take a DTO or just the data inside it.
 | `LoginResponse` | `POST /api/login` (response body) | §7.3 Log-in |
 | `VerifyCodeRequest` | `POST /api/register/verify`, `POST /api/login/verify` (later also `POST /api/account/verify-email`) | §7.3 Verification codes |
 
-Validation rules (required fields, password and username rules) are added to the DTOs in a
-later step; until then a request with the right JSON types is accepted, and wrong types
-(e.g. text where an object is expected) get `400`.
+### Validation
+
+Request DTOs carry the contract's field rules as annotations (contract §7.3), and each
+controller marks its request body `@Valid`, so Spring checks every request before the
+controller runs. A broken rule returns `400 VALIDATION_FAILED` with the field errors
+(see [Errors](#6-errors)). Each annotation has a plain-English `message` the frontend can show.
+
+| DTO | Rules |
+| --- | --- |
+| `RegisterRequest` | `username` required, 3–20, `a–z 0–9 _` · `nickname` required, 3–30 · `email` required, email format · `password` required, 8+, `@StrongPassword` · `address` required · `termsAccepted`, `privacyPolicyAccepted` required and `true` |
+| `AddressDto` | `city`, `street` required |
+| `VerifyCodeRequest` | `code` required, exactly 6 digits |
+| `LoginRequest` | `usernameOrEmail`, `password` required — the registration format rules are **not** applied at log-in (contract §7.3 deviations) |
+
+- **`@StrongPassword`** (in `dto`) bundles the password strength rule — a digit, a lowercase
+  letter, an uppercase letter and a special character, printable ASCII only — so it is
+  reported as `TOO_WEAK`, separately from `TOO_SHORT`.
+- **Not checked here** (they need server logic or the database — task #51): the nickname's
+  inappropriate-words check, "Saudi Arabia only", a username or email already taken, and
+  whether a code is correct or expired.
+- The library is `spring-boot-starter-validation` in `pom.xml`, with no `<version>` so Spring
+  Boot's parent (4.1.2) manages it.
 
 **Conventions in the controller code**
 
@@ -157,21 +176,41 @@ later step; until then a request with the right JSON types is accepted, and wron
 
 ## 6. Errors
 
-API errors are returned as **RFC 9457 Problem Details** (`application/problem+json`),
-enabled with `spring.mvc.problemdetails.enabled=true` in `application.properties`:
+Errors are handled by **`ApiExceptionHandler`** (`api` package), following contract §8.
+
+**API requests** (`/api/...`) get **RFC 9457 Problem Details** (`application/problem+json`)
+plus the contract's `code` field — and, for validation errors, an `errors` list:
 
 ```json
-{ "status": 405, "title": "Method Not Allowed", "detail": "Method 'GET' is not supported.", "instance": "/api/login" }
+{ "status": 400, "title": "Validation failed", "detail": "Some fields are invalid.",
+  "instance": "/api/register", "code": "VALIDATION_FAILED",
+  "errors": [ { "field": "username", "code": "REQUIRED", "message": "Username is required." } ] }
 ```
 
-The contract's extra `code` and `errors` fields (§8) are added together with the
-DTOs, when request validation exists.
+| Situation | Status | `code` |
+| --- | --- | --- |
+| A field rule is broken | 400 | `VALIDATION_FAILED` + `errors` |
+| Body is not valid JSON, or a value has the wrong type | 400 | `MALFORMED_REQUEST` |
+| No API endpoint at this URL | 404 | `NOT_FOUND` |
+| Wrong HTTP method (the `Allow` header lists the right ones) | 405 | `METHOD_NOT_ALLOWED` |
+| Wrong `Content-Type` | 415 | `UNSUPPORTED_MEDIA_TYPE` |
+| Unexpected server error — generic message, details only in the server log | 500 | `INTERNAL_ERROR` |
+
+Field codes in `errors`: `@NotBlank` / `@NotNull` / `@AssertTrue` → `REQUIRED`;
+`@Size` → `TOO_SHORT` or `TOO_LONG`; `@Pattern` / `@Email` → `INVALID_FORMAT`;
+`@StrongPassword` → `TOO_WEAK`. If a field is `REQUIRED`, its other errors are dropped.
+
+**Page requests** (every other URL) are passed on to Spring Boot's default error handling, so
+browsers get an **HTML error page**, not JSON.
+
+Errors from security (`401`, `403`, `429` — team leader) and business logic (`409` —
+task #51) are added by those layers, using the same format and the codes in contract §8.
 
 ## 7. Project layout
 
 ```text
 gorent/
-├── pom.xml                       Maven build (Spring MVC + Thymeleaf only)
+├── pom.xml                       Maven build (Spring MVC, Thymeleaf, Validation)
 ├── mvnw, mvnw.cmd, .mvn/         Maven wrapper
 └── src/main/
     ├── java/com/gorent/gorent/
@@ -184,18 +223,20 @@ gorent/
     │   ├── api/                     REST controllers (@RestController)
     │   │   ├── Register_REST_Controller.java
     │   │   ├── Login_REST_Controller.java
-    │   │   └── OTP_REST_Controller.java
+    │   │   ├── OTP_REST_Controller.java
+    │   │   └── ApiExceptionHandler.java   API errors in the contract's format
     │   └── dto/                     DTOs — the JSON sent and received (records)
     │       ├── RegisterRequest.java
     │       ├── AccountResponse.java
     │       ├── AddressDto.java
     │       ├── LoginRequest.java
     │       ├── LoginResponse.java
-    │       └── VerifyCodeRequest.java
+    │       ├── VerifyCodeRequest.java
+    │       └── StrongPassword.java      password strength rule (validation annotation)
     └── resources/
         ├── templates/               HTML pages (Thymeleaf) — provided by the frontend
         │   └── home.html            placeholder
-        └── application.properties   app name, port, error format
+        └── application.properties   app name and port
 ```
 
 No `model`, `repository` or `service` packages at this stage — that design is kept

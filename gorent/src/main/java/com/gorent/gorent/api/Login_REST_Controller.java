@@ -3,6 +3,8 @@ package com.gorent.gorent.api;
 import com.gorent.gorent.dto.LoginRequest;
 import com.gorent.gorent.dto.LoginResponse;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,7 +34,7 @@ public class Login_REST_Controller {
      * {@code false} means logged in; {@code true} means an OTP was emailed.
      */
     @PostMapping
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(new LoginResponse(true)); // SAMPLE
     }
 }

@@ -8,6 +8,8 @@ import com.gorent.gorent.dto.AddressDto;
 import com.gorent.gorent.dto.RegisterRequest;
 import com.gorent.gorent.dto.VerifyCodeRequest;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,13 +33,13 @@ public class Register_REST_Controller {
 
     /** Step 1 — submit details; a code is emailed. Contract: {@code 202 Accepted}, no body. */
     @PostMapping
-    public ResponseEntity<Void> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.accepted().build(); // SAMPLE
     }
 
     /** Step 2 — verify the emailed code; the account is created and the user logged in. Contract: {@code 201 Created}. */
     @PostMapping("/verify")
-    public ResponseEntity<AccountResponse> verify(@RequestBody VerifyCodeRequest request) {
+    public ResponseEntity<AccountResponse> verify(@Valid @RequestBody VerifyCodeRequest request) {
         return ResponseEntity.created(URI.create("/api/account")).body(SAMPLE_ACCOUNT); // SAMPLE
     }
 

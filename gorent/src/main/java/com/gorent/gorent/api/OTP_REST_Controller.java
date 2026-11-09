@@ -2,6 +2,8 @@ package com.gorent.gorent.api;
 
 import com.gorent.gorent.dto.VerifyCodeRequest;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,7 +28,7 @@ public class OTP_REST_Controller {
 
     /** Verify the emailed OTP; the user is then logged in. Contract: {@code 204 No Content}. */
     @PostMapping("/verify")
-    public ResponseEntity<Void> verify(@RequestBody VerifyCodeRequest request) {
+    public ResponseEntity<Void> verify(@Valid @RequestBody VerifyCodeRequest request) {
         return ResponseEntity.noContent().build(); // SAMPLE
     }
 
