@@ -1,6 +1,6 @@
 package com.gorent.gorent.api;
 
-import java.util.Map;
+import com.gorent.gorent.dto.VerifyCodeRequest;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +26,7 @@ public class OTP_REST_Controller {
 
     /** Verify the emailed OTP; the user is then logged in. Contract: {@code 204 No Content}. */
     @PostMapping("/verify")
-    public ResponseEntity<Void> verify(@RequestBody Map<String, Object> request) { // TODO: replace Map with the code DTO
+    public ResponseEntity<Void> verify(@RequestBody VerifyCodeRequest request) {
         return ResponseEntity.noContent().build(); // SAMPLE
     }
 

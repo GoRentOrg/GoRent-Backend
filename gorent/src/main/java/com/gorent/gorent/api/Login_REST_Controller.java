@@ -1,6 +1,7 @@
 package com.gorent.gorent.api;
 
-import java.util.Map;
+import com.gorent.gorent.dto.LoginRequest;
+import com.gorent.gorent.dto.LoginResponse;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,7 +32,7 @@ public class Login_REST_Controller {
      * {@code false} means logged in; {@code true} means an OTP was emailed.
      */
     @PostMapping
-    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, Object> request) { // TODO: replace Map with the log-in DTO
-        return ResponseEntity.ok(Map.of("twoFactorRequired", true)); // SAMPLE
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+        return ResponseEntity.ok(new LoginResponse(true)); // SAMPLE
     }
 }
