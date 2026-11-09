@@ -1,6 +1,6 @@
 # GoRent Backend — Technical Documentation
 
-*As of 2026-11-08 · Author: Hassan Al-Habbas*
+*As of 2026-11-09 · Author: Hassan Al-Habbas*
 
 > Technical reference for the GoRent backend server: what it does, how it is
 > built, and how to run it.
@@ -115,14 +115,43 @@ All endpoints take and return JSON. Request and response shapes are defined in t
 | POST | `/api/login/verify` | `OTP_REST_Controller` | Verify the log-in OTP (two-factor) | `204` |
 | POST | `/api/login/resend-code` | `OTP_REST_Controller` | Send a new OTP | `204` |
 
+### DTOs
+
+A **DTO** (Data Transfer Object) is a class that describes the JSON a client sends or
+receives. Spring converts the request's JSON into the DTO automatically
+(`@RequestBody`), and the DTO back into JSON for responses. DTOs sit only between the
+controllers and the client; services may take a DTO or just the data inside it.
+
+- **Package:** `com.gorent.gorent.dto`.
+- **Naming:** `…Request` for what the client sends, `…Response` for what the server
+  returns, `…Dto` for nested objects used in both.
+- **Java `record`s** — one line per DTO, immutable, read and written by Jackson 3 directly.
+- **Wrapper types** (`Boolean`, `Integer`) for request fields, so a missing value arrives as
+  `null` and can be reported as required, instead of silently becoming `false` or `0`.
+  Response fields use plain types (`boolean`), since the server always fills them in.
+- Field names match the [API contract](api-contract.md) exactly.
+
+| DTO | Used by | Contract |
+| --- | --- | --- |
+| `RegisterRequest` | `POST /api/register` (request body) | §7.3 Registration |
+| `AddressDto` | `address` inside `RegisterRequest` and `AccountResponse` | §7.2 |
+| `AccountResponse` | `POST /api/register/verify` (response body; later also `GET`/`PATCH /api/account`) | §7.2 Account |
+| `LoginRequest` | `POST /api/login` (request body) | §7.3 Log-in |
+| `LoginResponse` | `POST /api/login` (response body) | §7.3 Log-in |
+| `VerifyCodeRequest` | `POST /api/register/verify`, `POST /api/login/verify` (later also `POST /api/account/verify-email`) | §7.3 Verification codes |
+
+Validation rules (required fields, password and username rules) are added to the DTOs in a
+later step; until then a request with the right JSON types is accepted, and wrong types
+(e.g. text where an object is expected) get `400`.
+
 **Conventions in the controller code**
 
 - **`NEEDS SERVICE`** — marks where the service layer must be connected: at the top
   of the class when every endpoint needs it, otherwise on each method that does.
   All three REST controllers need it for every endpoint.
 - **`SAMPLE`** — marks a fixed response that stands in until the service exists.
-- **`TODO: replace Map with the … DTO`** — request bodies are read as a
-  `Map<String, Object>` for now; each is replaced by a DTO class in a later step.
+- Every request and response body uses a DTO (see [DTOs](#dtos)); new endpoints follow the
+  same pattern.
 - `POST /api/logout` is planned in `Login_REST_Controller` once sessions exist
   (team leader's security work).
 
@@ -152,10 +181,17 @@ gorent/
     │   │   ├── PoliciesAndTerms_Page_Controller.java
     │   │   ├── Register_Page_Controller.java
     │   │   └── Login_Page_Controller.java
-    │   └── api/                     REST controllers (@RestController)
-    │       ├── Register_REST_Controller.java
-    │       ├── Login_REST_Controller.java
-    │       └── OTP_REST_Controller.java
+    │   ├── api/                     REST controllers (@RestController)
+    │   │   ├── Register_REST_Controller.java
+    │   │   ├── Login_REST_Controller.java
+    │   │   └── OTP_REST_Controller.java
+    │   └── dto/                     DTOs — the JSON sent and received (records)
+    │       ├── RegisterRequest.java
+    │       ├── AccountResponse.java
+    │       ├── AddressDto.java
+    │       ├── LoginRequest.java
+    │       ├── LoginResponse.java
+    │       └── VerifyCodeRequest.java
     └── resources/
         ├── templates/               HTML pages (Thymeleaf) — provided by the frontend
         │   └── home.html            placeholder
