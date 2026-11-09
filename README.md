@@ -32,6 +32,7 @@ The server is built from two controller types — that is the whole structure:
 | Language | Java 25 |
 | Framework | Spring Boot 4.1 (Spring MVC) |
 | Templates | Thymeleaf |
+| Validation | Jakarta Bean Validation (`spring-boot-starter-validation`) |
 | Build | Maven (wrapper included) |
 
 No database or security dependencies — the server starts with nothing to

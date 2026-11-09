@@ -27,6 +27,13 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
+		<!-- Validation: checks request bodies against the contract's field rules
+		     (docs/api-contract.md §7.3, §8). Needed by the DTOs' validation annotations.
+		     No <version>: managed by spring-boot-starter-parent (4.1.2). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
 
 		<!-- Tests -->
 		<dependency>
