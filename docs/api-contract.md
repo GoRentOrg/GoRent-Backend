@@ -151,7 +151,7 @@ The main create / read / update / delete endpoints (every endpoint is listed in 
 
 Action endpoints (not CRUD nouns), flat — no `auth` prefix:
 
-- `POST /api/register` · `/api/register/verify` · `/api/register/cancel` · `/api/register/resend-code`
+- `POST /api/register` · `/api/register/verify` · `/api/register/complete` · `/api/register/cancel` · `/api/register/resend-code`
 - `POST /api/login` · `/api/login/verify` · `/api/login/resend-code`
 - `POST /api/logout`
 
@@ -466,20 +466,21 @@ All email verification uses **codes**, not links — for registration, log-in (O
 
 #### Registration
 
-The account is stored only after the email is verified (§3.1.1.1 steps 5–6), so registration takes two calls.
+Registration is **identity-first** (SDD DD-6): the user proves they own the email address before giving the rest of their details, and the account is stored only at the end (§3.1.1.1 steps 5–6). It takes three calls; until the last one, the pending registration is held in the session (SDD 6.5.2).
 
 | Step | Method + URL | Body | Response |
 | --- | --- | --- | --- |
-| 1. Submit details | `POST /api/register` | see below | `202 Accepted` — details held in the session, code emailed |
-| 2. Verify email | `POST /api/register/verify` | `{"code": "048213"}` | `201 Created` — account stored, user logged in; body is the account (7.2) |
+| 1. Start | `POST /api/register` | `{"username": "saad", "email": "saad@example.com"}` | `202 Accepted` — both are free; a code is emailed. `409 ALREADY_EXISTS` if either is taken |
+| 2. Verify email | `POST /api/register/verify` | `{"code": "048213"}` | `204` — email verified; no account yet |
+| 3. Complete | `POST /api/register/complete` | see below | `201 Created` — account stored, user logged in; body is the account (7.2). `409 INVALID_STATE` if the email is not verified yet |
 | Cancel | `POST /api/register/cancel` | — | `204` — pending registration discarded; leaving the page has the same effect once the session expires |
 | Resend code | `POST /api/register/resend-code` | — | `204` |
 
+Step 3 body:
+
 ```json
 {
-  "username": "saad",
   "nickname": "Saad",
-  "email": "saad@example.com",
   "password": "My#Pass1",
   "address": { "city": "Riyadh", "street": "King Fahd Rd" },
   "termsAccepted": true,
@@ -487,16 +488,17 @@ The account is stored only after the email is verified (§3.1.1.1 steps 5–6), 
 }
 ```
 
-| Field | Rules |
-| --- | --- |
-| `username` | 3–20 characters; lowercase `a–z`, `0–9` and `_` only; unique; cannot be changed later *(rules are a gap fill — see deviations)* |
-| `nickname` | 3–30 characters; checked for inappropriate words (§3.1.1.1) |
-| `email` | `{username}@{domain}` format; unique (§3.1.1.1) |
-| `password` | at least 8 characters, with a digit, a lowercase letter, an uppercase letter and a special character; printable ASCII only, no whitespace (§3.1.1.1) |
-| `address` | Saudi Arabia only; `city` and `street` both required (§3.1.1.1) |
-| `termsAccepted`, `privacyPolicyAccepted` | both must be `true` (§3.1.1.1, §2.5.2) |
+| Field | Step | Rules |
+| --- | --- | --- |
+| `username` | 1 | 3–20 characters; lowercase `a–z`, `0–9` and `_` only; unique; cannot be changed later *(rules are a gap fill — see deviations)* |
+| `email` | 1 | `{username}@{domain}` format; unique (§3.1.1.1) |
+| `nickname` | 3 | 3–30 characters; checked for inappropriate words (§3.1.1.1) |
+| `password` | 3 | at least 8 characters, with a digit, a lowercase letter, an uppercase letter and a special character; printable ASCII only, no whitespace (§3.1.1.1) |
+| `address` | 3 | Saudi Arabia only; `city` and `street` both required (§3.1.1.1) |
+| `termsAccepted`, `privacyPolicyAccepted` | 3 | both must be `true` (§3.1.1.1, §2.5.2) |
 
-The frontend validates the same rules for quick feedback, but the server's check is the one that counts (§3.1.1.1 step 4).
+- **Why identity-first:** no password or address is sent or held before the email is proven, and abandoned sign-ups leave nothing behind (SDD DD-6).
+- The frontend validates the same rules for quick feedback, but the server's check is the one that counts (§3.1.1.1 step 4).
 
 #### Log-in
 
@@ -523,6 +525,7 @@ A `PATCH /api/account` with a new `email` (7.2) sends a code to the **new** addr
 | --- | --- | --- | --- |
 | Username | listed in the registration use case (§3.2) but missing from the form description (§3.1.1.1); no rules given | `username` field, with the rules above | Log-in and profile URLs (`/users/{username}`) require one. URL-safe characters avoid encoding; lowercase-only prevents `Saad` and `saad` being different users. *Rules are a gap fill.* |
 | Registration "name" | "name", 3–30 characters (§3.1.1.1) | `nickname` | The SRS calls the same field "nickname" in §3.1.2.1 and §3.1.2.3. |
+| Registration order | all details on one form, then the email check (§3.1.1.1 steps 1–5, Figure 4) | identity-first: username and email → email code → the remaining details | Follows SDD DD-6: nothing sensitive is sent or held before the email is proven. The same data is collected; only the order changes. |
 | Log-in field | "username or email" (§3.1.1.2) | `usernameOrEmail` | Same meaning, stated explicitly. |
 | Log-in field checks | "the same as registration" (§3.1.1.2 step 1) | only "required" — the registration format rules are not applied | A password that breaks the rules is simply wrong and gets the generic `401 INVALID_CREDENTIALS` (Section 8); a format error would reveal the rules (OWASP) and lock users out if the rules ever change. |
 | Consent | one checkbox for both (§3.1.1.1) | `termsAccepted` + `privacyPolicyAccepted` | The SRS's own rule: they must be accepted individually (§2.5.2, PDPL). |
@@ -881,7 +884,7 @@ API errors follow **RFC 9457 — Problem Details for HTTP APIs**, the IETF stand
   "status": 400,
   "title": "Validation failed",
   "detail": "Some fields are invalid.",
-  "instance": "/api/register",
+  "instance": "/api/register/complete",
   "code": "VALIDATION_FAILED",
   "errors": [
     { "field": "password", "code": "TOO_WEAK", "message": "Password must contain a digit, a lowercase letter, an uppercase letter and a special character." },
@@ -1044,8 +1047,9 @@ Every API endpoint in this contract, in one place. "Login" means the endpoint ne
 
 | Method + URL | Access | Purpose |
 | --- | --- | --- |
-| `POST /api/register` | Public | submit registration details; emails a code |
-| `POST /api/register/verify` | Public | verify the email code; creates the account and logs in |
+| `POST /api/register` | Public | start registration with username and email; emails a code |
+| `POST /api/register/verify` | Public | verify the email code |
+| `POST /api/register/complete` | Public | give the remaining details; creates the account and logs in |
 | `POST /api/register/cancel` | Public | discard the pending registration |
 | `POST /api/register/resend-code` | Public | send a new registration code |
 | `POST /api/login` | Public | log in with username or email and password |
