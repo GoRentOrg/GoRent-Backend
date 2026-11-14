@@ -107,8 +107,9 @@ All endpoints take and return JSON. Request and response shapes are defined in t
 
 | Method | Path | Controller | What it does | Sample response |
 | --- | --- | --- | --- | --- |
-| POST | `/api/register` | `Register_REST_Controller` | Submit registration details; a code is emailed | `202` |
-| POST | `/api/register/verify` | `Register_REST_Controller` | Verify the code; creates the account | `201` + sample account |
+| POST | `/api/register` | `Register_REST_Controller` | Start registration with username and email; a code is emailed | `202` |
+| POST | `/api/register/verify` | `Register_REST_Controller` | Verify the email code (no account yet) | `204` |
+| POST | `/api/register/complete` | `Register_REST_Controller` | Send the remaining details; creates the account | `201` + sample account |
 | POST | `/api/register/cancel` | `Register_REST_Controller` | Discard the pending registration | `204` |
 | POST | `/api/register/resend-code` | `Register_REST_Controller` | Send a new registration code | `204` |
 | POST | `/api/login` | `Login_REST_Controller` | Check credentials | `200` `{"twoFactorRequired": true}` |
@@ -133,9 +134,10 @@ controllers and the client; services may take a DTO or just the data inside it.
 
 | DTO | Used by | Contract |
 | --- | --- | --- |
-| `RegisterRequest` | `POST /api/register` (request body) | §7.3 Registration |
-| `AddressDto` | `address` inside `RegisterRequest` and `AccountResponse` | §7.2 |
-| `AccountResponse` | `POST /api/register/verify` (response body; later also `GET`/`PATCH /api/account`) | §7.2 Account |
+| `RegisterRequest` | `POST /api/register` (request body: username, email) | §7.3 Registration, step 1 |
+| `RegisterCompleteRequest` | `POST /api/register/complete` (request body: nickname, password, address, consents) | §7.3 Registration, step 3 |
+| `AddressDto` | `address` inside `RegisterCompleteRequest` and `AccountResponse` | §7.2 |
+| `AccountResponse` | `POST /api/register/complete` (response body; later also `GET`/`PATCH /api/account`) | §7.2 Account |
 | `LoginRequest` | `POST /api/login` (request body) | §7.3 Log-in |
 | `LoginResponse` | `POST /api/login` (response body) | §7.3 Log-in |
 | `VerifyCodeRequest` | `POST /api/register/verify`, `POST /api/login/verify` (later also `POST /api/account/verify-email`) | §7.3 Verification codes |
@@ -149,7 +151,8 @@ controller runs. A broken rule returns `400 VALIDATION_FAILED` with the field er
 
 | DTO | Rules |
 | --- | --- |
-| `RegisterRequest` | `username` required, 3–20, `a–z 0–9 _` · `nickname` required, 3–30 · `email` required, email format · `password` required, 8+, `@StrongPassword` · `address` required · `termsAccepted`, `privacyPolicyAccepted` required and `true` |
+| `RegisterRequest` | `username` required, 3–20, `a–z 0–9 _` · `email` required, email format |
+| `RegisterCompleteRequest` | `nickname` required, 3–30 · `password` required, 8+, `@StrongPassword` · `address` required · `termsAccepted`, `privacyPolicyAccepted` required and `true` |
 | `AddressDto` | `city`, `street` required |
 | `VerifyCodeRequest` | `code` required, exactly 6 digits |
 | `LoginRequest` | `usernameOrEmail`, `password` required — the registration format rules are **not** applied at log-in (contract §7.3 deviations) |
@@ -183,7 +186,7 @@ plus the contract's `code` field — and, for validation errors, an `errors` lis
 
 ```json
 { "status": 400, "title": "Validation failed", "detail": "Some fields are invalid.",
-  "instance": "/api/register", "code": "VALIDATION_FAILED",
+  "instance": "/api/register/complete", "code": "VALIDATION_FAILED",
   "errors": [ { "field": "username", "code": "REQUIRED", "message": "Username is required." } ] }
 ```
 
@@ -227,6 +230,7 @@ gorent/
     │   │   └── ApiExceptionHandler.java   API errors in the contract's format
     │   └── dto/                     DTOs — the JSON sent and received (records)
     │       ├── RegisterRequest.java
+    │       ├── RegisterCompleteRequest.java
     │       ├── AccountResponse.java
     │       ├── AddressDto.java
     │       ├── LoginRequest.java
