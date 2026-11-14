@@ -409,7 +409,7 @@ The user's preferences: `GET` / `PATCH /api/account/settings` (§3.1.2.2). Kept 
 
 | Action | Method + URL |
 | --- | --- |
-| Confirm password (before opening the deletion page) | `POST /api/account/confirm-password` — body `{"password": "..."}` |
+| Confirm password (before opening the deletion page) | `POST /api/account/confirm-password` — body `{"password": "..."}` → `204`; a wrong password → `401 INVALID_CREDENTIALS` |
 | Delete account | `DELETE /api/account` — no body |
 | Download my data | `GET /api/account/data-export` — returns a JSON file |
 
@@ -911,7 +911,7 @@ API errors follow **RFC 9457 — Problem Details for HTTP APIs**, the IETF stand
 | `400` | `MALFORMED_REQUEST` | the body is not valid JSON, or has wrong value types |
 | `400` | `VALIDATION_FAILED` | field rules broken — details in `errors` |
 | `401` | `NOT_AUTHENTICATED` | not logged in, or the session expired (15 minutes of inactivity, §5.2) |
-| `401` | `INVALID_CREDENTIALS` | log-in failed — the same response whether the username or the password was wrong |
+| `401` | `INVALID_CREDENTIALS` | log-in failed — the same response whether the username or the password was wrong; also a wrong password on `POST /api/account/confirm-password` (7.2) |
 | `403` | `FORBIDDEN` | logged in, but not allowed (e.g. a renter editing the terms) |
 | `403` | `CSRF_TOKEN_INVALID` | `X-XSRF-TOKEN` header missing or wrong (7.3) |
 | `403` | `PASSWORD_CONFIRMATION_REQUIRED` | `DELETE /api/account` without a recent `confirm-password` (7.2) |
