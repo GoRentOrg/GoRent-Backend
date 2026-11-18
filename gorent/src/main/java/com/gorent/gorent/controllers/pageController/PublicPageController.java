@@ -9,8 +9,4 @@ public class PublicPageController {
     public PublicPageController(){
 
     }
-    @GetMapping("/")
-    public String basePage(){
-        return "forward:/basePage/index.html";
-    }
 }
