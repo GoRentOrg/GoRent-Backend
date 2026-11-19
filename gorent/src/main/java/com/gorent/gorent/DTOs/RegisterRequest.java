@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class RegisterRequestDTO {
+public class RegisterRequest {
 
     @NotBlank(message = "Username is required")
     @Size(min = 3, max = 30, message = "Username must be 3 to 30 characters long")
@@ -14,7 +14,7 @@ public class RegisterRequestDTO {
     @Email(message = "Invalid email format")
     private String email;
 
-    public RegisterRequestDTO(
+    public RegisterRequest(
             @NotBlank(message = "Username is required") @Size(min = 3, max = 30, message = "Username must be 3 to 30 characters long") String username,
             @NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email) {
         this.username = username;
