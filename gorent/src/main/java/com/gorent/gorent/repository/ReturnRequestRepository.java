@@ -12,10 +12,12 @@ import java.util.List;
 @Repository
 public interface ReturnRequestRepository extends JpaRepository<ReturnRequest, Long> {
 
+    // return requests hang off the rental REQUEST now (no rentals table)
     @Query("SELECT rr FROM ReturnRequest rr " +
-            "WHERE rr.rental.rentalId = :rentalId AND rr.requestStatus IN :statuses")
-    List<ReturnRequest> findOpenByRental(@Param("rentalId") Long rentalId,
-                                         @Param("statuses") List<ReturnRequestStatus> statuses);
+            "WHERE rr.request.requestId = :requestId AND rr.requestStatus IN :statuses")
+    List<ReturnRequest> findOpenByRequest(@Param("requestId") Long requestId,
+                                          @Param("statuses")
+                                          List<ReturnRequestStatus> statuses);
 
     // overdue = PENDING with one party's confirmation still missing
     @Query("SELECT rr FROM ReturnRequest rr " +

@@ -11,6 +11,10 @@ public class RentRequest {
         PENDING, NEGOTIATING, DECLINED, CANCELLED, EXPIRED, CONFIRMED
     }
 
+    public enum RentalStatus {
+        CONFIRMED, ACTIVE, RETURN_PENDING, COMPLETED, CANCELLED
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "request_id")
@@ -27,6 +31,11 @@ public class RentRequest {
     @Enumerated(EnumType.STRING)
     @Column(name = "request_status", nullable = false, length = 20)
     private RequestStatus requestStatus = RequestStatus.PENDING;
+
+    // NULL until both parties accept; then the request IS the rental
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rental_status", length = 20)
+    private RentalStatus rentalStatus;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -52,7 +61,10 @@ public class RentRequest {
     public void setRenter(UserAccount renter) { this.renter = renter; }
 
     public RequestStatus getRequestStatus() { return requestStatus; }
-    public void setRequestStatus(RequestStatus requestStatus) { this.requestStatus = requestStatus; }
+    public void setRequestStatus(RequestStatus s) { this.requestStatus = s; }
+
+    public RentalStatus getRentalStatus() { return rentalStatus; }
+    public void setRentalStatus(RentalStatus s) { this.rentalStatus = s; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

@@ -29,8 +29,11 @@ public class UserAccount {
     @Column(name = "nickname", length = 50)
     private String nickname;
 
-    @Column(name = "full_name", length = 100, nullable = false)
-    private String fullName;
+    @Column(name = "first_name", length = 50, nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", length = 50, nullable = false)
+    private String lastName;
 
     @Column(name = "phone", length = 20)
     private String phone;
@@ -52,40 +55,38 @@ public class UserAccount {
     @Column(name = "user_role", nullable = false, length = 20)
     private UserRole userRole = UserRole.USER;
 
-    @Column(name = "terms_accepted_at", nullable = false)
-    private LocalDateTime termsAcceptedAt;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "streetID", nullable = false)
+    private Street street;
 
-    @Column(name = "privacy_accepted_at", nullable = false)
-    private LocalDateTime privacyAcceptedAt;
+    // --- settings, merged from the old user_settings table ---
+    @Column(name = "two_factor_enabled", nullable = false)
+    private Boolean twoFactorEnabled = true;
 
-    @Column(name = "email_verified_at")
-    private LocalDateTime emailVerifiedAt;
+    @Column(name = "show_location", nullable = false)
+    private Boolean showLocation = false;
 
-    @Column(name = "otp_hash", length = 255)
-    private String otpHash;
+    @Column(name = "show_email", nullable = false)
+    private Boolean showEmail = true;
 
-    @Column(name = "otp_expires_at")
-    private LocalDateTime otpExpiresAt;
+    @Column(name = "show_phone", nullable = false)
+    private Boolean showPhone = false;
+
+    @Column(name = "show_real_name", nullable = false)
+    private Boolean showRealName = false;
+
+    @Column(name = "auto_rent_on_return", nullable = false)
+    private Boolean autoRentOnReturn = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
 
     public UserAccount() {
     }
 
     @PrePersist
     protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        if (this.createdAt == null) this.createdAt = now;
-        if (this.updatedAt == null) this.updatedAt = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
     }
 
     public Long getUserId() { return userId; }
@@ -100,8 +101,11 @@ public class UserAccount {
     public String getNickname() { return nickname; }
     public void setNickname(String nickname) { this.nickname = nickname; }
 
-    public String getFullName() { return fullName; }
-    public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
@@ -110,35 +114,38 @@ public class UserAccount {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 
     public Integer getFailedLoginCount() { return failedLoginCount; }
-    public void setFailedLoginCount(Integer failedLoginCount) { this.failedLoginCount = failedLoginCount; }
+    public void setFailedLoginCount(Integer c) { this.failedLoginCount = c; }
 
     public LocalDateTime getLockedUntil() { return lockedUntil; }
     public void setLockedUntil(LocalDateTime lockedUntil) { this.lockedUntil = lockedUntil; }
 
     public AccountStatus getAccountStatus() { return accountStatus; }
-    public void setAccountStatus(AccountStatus accountStatus) { this.accountStatus = accountStatus; }
+    public void setAccountStatus(AccountStatus s) { this.accountStatus = s; }
 
     public UserRole getUserRole() { return userRole; }
-    public void setUserRole(UserRole userRole) { this.userRole = userRole; }
+    public void setUserRole(UserRole r) { this.userRole = r; }
 
-    public LocalDateTime getTermsAcceptedAt() { return termsAcceptedAt; }
-    public void setTermsAcceptedAt(LocalDateTime termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
+    public Street getStreet() { return street; }
+    public void setStreet(Street street) { this.street = street; }
 
-    public LocalDateTime getPrivacyAcceptedAt() { return privacyAcceptedAt; }
-    public void setPrivacyAcceptedAt(LocalDateTime privacyAcceptedAt) { this.privacyAcceptedAt = privacyAcceptedAt; }
+    public Boolean getTwoFactorEnabled() { return twoFactorEnabled; }
+    public void setTwoFactorEnabled(Boolean b) { this.twoFactorEnabled = b; }
 
-    public LocalDateTime getEmailVerifiedAt() { return emailVerifiedAt; }
-    public void setEmailVerifiedAt(LocalDateTime emailVerifiedAt) { this.emailVerifiedAt = emailVerifiedAt; }
+    public Boolean getShowLocation() { return showLocation; }
+    public void setShowLocation(Boolean b) { this.showLocation = b; }
 
-    public String getOtpHash() { return otpHash; }
-    public void setOtpHash(String otpHash) { this.otpHash = otpHash; }
+    public Boolean getShowEmail() { return showEmail; }
+    public void setShowEmail(Boolean b) { this.showEmail = b; }
 
-    public LocalDateTime getOtpExpiresAt() { return otpExpiresAt; }
-    public void setOtpExpiresAt(LocalDateTime otpExpiresAt) { this.otpExpiresAt = otpExpiresAt; }
+    public Boolean getShowPhone() { return showPhone; }
+    public void setShowPhone(Boolean b) { this.showPhone = b; }
+
+    public Boolean getShowRealName() { return showRealName; }
+    public void setShowRealName(Boolean b) { this.showRealName = b; }
+
+    public Boolean getAutoRentOnReturn() { return autoRentOnReturn; }
+    public void setAutoRentOnReturn(Boolean b) { this.autoRentOnReturn = b; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

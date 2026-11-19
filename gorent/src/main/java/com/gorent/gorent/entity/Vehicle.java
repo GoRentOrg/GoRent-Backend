@@ -13,10 +13,6 @@ public class Vehicle {
         NOT_RENTABLE, RENTABLE, RENTED
     }
 
-    public enum RegistrationStatus {
-        PENDING, VERIFIED, REJECTED
-    }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "vehicle_id")
@@ -39,18 +35,8 @@ public class Vehicle {
     @Column(name = "ownership_year", nullable = false)
     private Integer ownershipYear;
 
-    @Column(name = "vin", length = 17, nullable = false, unique = true)
-    private String vin;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "registration_status", nullable = false, length = 20)
-    private RegistrationStatus registrationStatus = RegistrationStatus.PENDING;
-
     @Column(name = "base_daily_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal baseDailyPrice;
-
-    @Column(name = "location_city", length = 100, nullable = false)
-    private String locationCity;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "vehicle_status", nullable = false, length = 20)
@@ -89,17 +75,8 @@ public class Vehicle {
     public Integer getOwnershipYear() { return ownershipYear; }
     public void setOwnershipYear(Integer ownershipYear) { this.ownershipYear = ownershipYear; }
 
-    public String getVin() { return vin; }
-    public void setVin(String vin) { this.vin = vin; }
-
-    public RegistrationStatus getRegistrationStatus() { return registrationStatus; }
-    public void setRegistrationStatus(RegistrationStatus registrationStatus) { this.registrationStatus = registrationStatus; }
-
     public BigDecimal getBaseDailyPrice() { return baseDailyPrice; }
     public void setBaseDailyPrice(BigDecimal baseDailyPrice) { this.baseDailyPrice = baseDailyPrice; }
-
-    public String getLocationCity() { return locationCity; }
-    public void setLocationCity(String locationCity) { this.locationCity = locationCity; }
 
     public VehicleStatus getVehicleStatus() { return vehicleStatus; }
     public void setVehicleStatus(VehicleStatus vehicleStatus) { this.vehicleStatus = vehicleStatus; }
@@ -114,5 +91,5 @@ public class Vehicle {
     public void setAttributes(List<VehicleAttribute> attributes) { this.attributes = attributes; }
 
     public List<VehicleAvailabilityBlock> getAvailabilityBlocks() { return availabilityBlocks; }
-    public void setAvailabilityBlocks(List<VehicleAvailabilityBlock> availabilityBlocks) { this.availabilityBlocks = availabilityBlocks; }
+    public void setAvailabilityBlocks(List<VehicleAvailabilityBlock> b) { this.availabilityBlocks = b; }
 }

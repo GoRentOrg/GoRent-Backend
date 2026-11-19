@@ -14,8 +14,9 @@ public class RentalTerms {
     @Column(name = "term_id")
     private Long termId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "request_id", nullable = false)
+    // ONE terms row per request (uq_rental_terms_request)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "request_id", nullable = false, unique = true)
     private RentRequest request;
 
     @Column(name = "start_date", nullable = false)
@@ -27,8 +28,11 @@ public class RentalTerms {
     @Column(name = "agreed_cost", nullable = false, precision = 12, scale = 2)
     private BigDecimal agreedCost;
 
-    @Column(name = "pickup_address", length = 255, nullable = false)
-    private String pickupAddress;
+    @Column(name = "pickup_lat", nullable = false, precision = 9, scale = 6)
+    private BigDecimal pickupLat;
+
+    @Column(name = "pickup_lon", nullable = false, precision = 9, scale = 6)
+    private BigDecimal pickupLon;
 
     @Column(name = "maintenance_terms", columnDefinition = "TEXT")
     private String maintenanceTerms;
@@ -57,8 +61,11 @@ public class RentalTerms {
     public BigDecimal getAgreedCost() { return agreedCost; }
     public void setAgreedCost(BigDecimal agreedCost) { this.agreedCost = agreedCost; }
 
-    public String getPickupAddress() { return pickupAddress; }
-    public void setPickupAddress(String pickupAddress) { this.pickupAddress = pickupAddress; }
+    public BigDecimal getPickupLat() { return pickupLat; }
+    public void setPickupLat(BigDecimal pickupLat) { this.pickupLat = pickupLat; }
+
+    public BigDecimal getPickupLon() { return pickupLon; }
+    public void setPickupLon(BigDecimal pickupLon) { this.pickupLon = pickupLon; }
 
     public String getMaintenanceTerms() { return maintenanceTerms; }
     public void setMaintenanceTerms(String maintenanceTerms) { this.maintenanceTerms = maintenanceTerms; }

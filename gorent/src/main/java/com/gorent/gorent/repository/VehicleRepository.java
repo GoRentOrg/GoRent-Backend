@@ -15,5 +15,7 @@ public interface VehicleRepository
 
     List<Vehicle> findByVehicleStatus(VehicleStatus status);
 
-    // search(filters) is inherited: services build queries as Specifications
+    // search(filters) is inherited via Specifications.
+    // browse-by-location now joins owner -> street -> city in the
+    // Specification, since location_city was dropped from vehicles.
 }

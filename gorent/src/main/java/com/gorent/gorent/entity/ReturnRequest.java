@@ -22,9 +22,10 @@ public class ReturnRequest {
     @Column(name = "return_request_id")
     private Long returnRequestId;
 
+    // now references the rental REQUEST, not a rentals table
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "rental_id", nullable = false)
-    private Rental rental;
+    @JoinColumn(name = "request_id", nullable = false)
+    private RentRequest request;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "request_type", nullable = false, length = 20)
@@ -34,8 +35,11 @@ public class ReturnRequest {
     @Column(name = "request_status", nullable = false, length = 20)
     private ReturnRequestStatus requestStatus = ReturnRequestStatus.PENDING;
 
-    @Column(name = "pickup_address", length = 255)
-    private String pickupAddress;
+    @Column(name = "pickup_lat", precision = 9, scale = 6)
+    private BigDecimal pickupLat;
+
+    @Column(name = "pickup_lon", precision = 9, scale = 6)
+    private BigDecimal pickupLon;
 
     @Column(name = "proposed_return_date")
     private LocalDate proposedReturnDate;
@@ -59,22 +63,25 @@ public class ReturnRequest {
     }
 
     public Long getReturnRequestId() { return returnRequestId; }
-    public void setReturnRequestId(Long returnRequestId) { this.returnRequestId = returnRequestId; }
+    public void setReturnRequestId(Long id) { this.returnRequestId = id; }
 
-    public Rental getRental() { return rental; }
-    public void setRental(Rental rental) { this.rental = rental; }
+    public RentRequest getRequest() { return request; }
+    public void setRequest(RentRequest request) { this.request = request; }
 
     public ReturnRequestType getRequestType() { return requestType; }
-    public void setRequestType(ReturnRequestType requestType) { this.requestType = requestType; }
+    public void setRequestType(ReturnRequestType t) { this.requestType = t; }
 
     public ReturnRequestStatus getRequestStatus() { return requestStatus; }
-    public void setRequestStatus(ReturnRequestStatus requestStatus) { this.requestStatus = requestStatus; }
+    public void setRequestStatus(ReturnRequestStatus s) { this.requestStatus = s; }
 
-    public String getPickupAddress() { return pickupAddress; }
-    public void setPickupAddress(String pickupAddress) { this.pickupAddress = pickupAddress; }
+    public BigDecimal getPickupLat() { return pickupLat; }
+    public void setPickupLat(BigDecimal pickupLat) { this.pickupLat = pickupLat; }
+
+    public BigDecimal getPickupLon() { return pickupLon; }
+    public void setPickupLon(BigDecimal pickupLon) { this.pickupLon = pickupLon; }
 
     public LocalDate getProposedReturnDate() { return proposedReturnDate; }
-    public void setProposedReturnDate(LocalDate proposedReturnDate) { this.proposedReturnDate = proposedReturnDate; }
+    public void setProposedReturnDate(LocalDate d) { this.proposedReturnDate = d; }
 
     public LocalDate getExtensionEnd() { return extensionEnd; }
     public void setExtensionEnd(LocalDate extensionEnd) { this.extensionEnd = extensionEnd; }
@@ -86,8 +93,8 @@ public class ReturnRequest {
     public void setEarlyReturnFee(BigDecimal earlyReturnFee) { this.earlyReturnFee = earlyReturnFee; }
 
     public LocalDateTime getRenterConfirmAt() { return renterConfirmAt; }
-    public void setRenterConfirmAt(LocalDateTime renterConfirmAt) { this.renterConfirmAt = renterConfirmAt; }
+    public void setRenterConfirmAt(LocalDateTime t) { this.renterConfirmAt = t; }
 
     public LocalDateTime getOwnerConfirmAt() { return ownerConfirmAt; }
-    public void setOwnerConfirmAt(LocalDateTime ownerConfirmAt) { this.ownerConfirmAt = ownerConfirmAt; }
+    public void setOwnerConfirmAt(LocalDateTime t) { this.ownerConfirmAt = t; }
 }

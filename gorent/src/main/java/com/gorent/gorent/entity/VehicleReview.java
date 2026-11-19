@@ -12,9 +12,10 @@ public class VehicleReview {
     @Column(name = "review_id")
     private Long reviewId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "rental_id", nullable = false, unique = true)
-    private Rental rental;
+    // one review per rental REQUEST
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "request_id", nullable = false, unique = true)
+    private RentRequest request;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vehicle_id", nullable = false)
@@ -44,8 +45,8 @@ public class VehicleReview {
     public Long getReviewId() { return reviewId; }
     public void setReviewId(Long reviewId) { this.reviewId = reviewId; }
 
-    public Rental getRental() { return rental; }
-    public void setRental(Rental rental) { this.rental = rental; }
+    public RentRequest getRequest() { return request; }
+    public void setRequest(RentRequest request) { this.request = request; }
 
     public Vehicle getVehicle() { return vehicle; }
     public void setVehicle(Vehicle vehicle) { this.vehicle = vehicle; }
