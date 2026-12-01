@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Success</title>
 </head>
 <body>
     <p>You successfully registered!!!</p>
+
+    <form method="post" th:action="@{/api/account/logout}">
+        <button type="submit">Logout</button>
+    </form>
 </body>
 </html>

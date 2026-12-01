@@ -10,4 +10,9 @@ public class PublicPageController {
     public String registerPage(){
         return "register";
     }
+
+    @GetMapping ("/login")
+    public String loginPage(){
+        return "login";
+    }
 }

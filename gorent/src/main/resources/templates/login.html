@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/register.css}">
+    <script th:src="@{/js/login.js}" defer></script>
+</head>
+<body>
+<main class="card" th:data-csrf-url="@{/api/csrf}">
+    <h1>Log in</h1>
+    <p id="progress" class="progress">Step 1 of 2</p>
+
+    <!-- Step 1: username and password -->
+    <form id="login-form" class="step" method="post"
+          th:data-url="@{/api/account/login}">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text"
+               maxlength="30" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+               maxlength="72" autocomplete="current-password" required>
+
+        <button type="submit">Log in</button>
+    </form>
+
+    <!-- Step 2: verification (placeholder) -->
+    <form id="verify-form" class="step" method="post"
+          th:data-url="@{/api/otp/verify}"
+          th:data-success-url="@{/success}" hidden>
+        <button type="submit">Verify</button>
+    </form>
+
+    <p id="message" class="message" role="alert"></p>
+</main>
+</body>
+</html>

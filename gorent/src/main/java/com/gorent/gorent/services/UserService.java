@@ -64,4 +64,13 @@ public class UserService {
         tempUserRepo.delete(tempUser);
         return userID;
     }
+
+    public Long login(String username, String password){
+        var user = userRepo.findByUsername(username);
+
+        if(user.isEmpty() || ! passwordEncoder.matches(password, user.get().getPasswordHash()))
+            throw new IllegalStateException("Incorrect username or password");
+        
+        return user.get().getId();
+    }
 }

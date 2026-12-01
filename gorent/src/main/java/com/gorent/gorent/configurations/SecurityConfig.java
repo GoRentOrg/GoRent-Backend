@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.context.DelegatingSecurityContextRepository;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
@@ -24,11 +25,14 @@ public class SecurityConfig {
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                         .requestMatchers("/index.html").permitAll()
                         .requestMatchers("/", "/error", "/login", "/register").permitAll()
-                        .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start").permitAll()
-                        .requestMatchers("/api/otp/verify").hasRole("REG_STARTED")
+                        .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start",
+                                "/api/account/login")
+                        .permitAll()
+                        .requestMatchers("/api/otp/verify").hasAnyRole("REG_STARTED", "LOGIN_STARTED")
                         .requestMatchers("/api/account/register/finish").hasRole("REG_VERIFIED")
                         .anyRequest().hasRole("USER"))
-                .formLogin(Customizer.withDefaults());
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")));
 
         return http.build();
     }
