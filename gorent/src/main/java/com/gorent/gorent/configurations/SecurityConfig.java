@@ -8,22 +8,28 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.DelegatingSecurityContextRepository;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 @Configuration
 public class SecurityConfig {
 
-    @Bean 
-    public SecurityFilterChain filterChain(HttpSecurity http){
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, SecurityContextRepository repo) {
+        http.securityContext(context -> context.securityContextRepository(repo));
         http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/error", "/login").permitAll()
-                .requestMatchers("/index.html").permitAll()
-                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                .anyRequest().authenticated()
-            )
-            .formLogin(Customizer.withDefaults())
-            ;
-        
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                        .requestMatchers("/index.html").permitAll()
+                        .requestMatchers("/", "/error", "/login", "/register").permitAll()
+                        .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start").permitAll()
+                        .requestMatchers("/api/otp/verify").hasRole("REG_STARTED")
+                        .requestMatchers("/api/account/register/finish").hasRole("REG_VERIFIED")
+                        .anyRequest().hasRole("USER"))
+                .formLogin(Customizer.withDefaults());
+
         return http.build();
     }
 
@@ -31,5 +37,12 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         // saltLength, hashLength, parallelism, memory (KiB), iterations
         return new Argon2PasswordEncoder(16, 32, 1, 19 * 1024, 2);
+    }
+
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new DelegatingSecurityContextRepository(
+                new RequestAttributeSecurityContextRepository(),
+                new HttpSessionSecurityContextRepository());
     }
 }

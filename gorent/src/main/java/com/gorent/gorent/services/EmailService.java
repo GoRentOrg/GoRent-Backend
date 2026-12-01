@@ -25,8 +25,12 @@ public class EmailService {
     private final TemplateEngine templateEngine;
     private final String from;
 
-    @Autowired 
-    public EmailService(JavaMailSender mailSender, TemplateEngine templateEngine, @Value("${spring.mail.username}") String from) {
+    @Value("${app.mail.enabled:true}")
+    private boolean mailEnabled;
+
+    @Autowired
+    public EmailService(JavaMailSender mailSender, TemplateEngine templateEngine,
+            @Value("${spring.mail.username}") String from) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
         this.from = from;
@@ -35,6 +39,9 @@ public class EmailService {
     // Plain text
     @Async
     public void sendSimple(String to, String subject, String text) {
+        if (!mailEnabled) {
+            return;
+        }
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(to);
@@ -47,6 +54,9 @@ public class EmailService {
     @Async
     public void sendHtml(String to, String subject, String template,
             Map<String, Object> variables) {
+        if (!mailEnabled) {
+            return;
+        }
         try {
             Context context = new Context();
             context.setVariables(variables);
@@ -61,6 +71,6 @@ public class EmailService {
             mailSender.send(message);
         } catch (MailException | MessagingException e) {
             log.error("Failed to send email using template {}", template, e);
-        } 
+        }
     }
 }

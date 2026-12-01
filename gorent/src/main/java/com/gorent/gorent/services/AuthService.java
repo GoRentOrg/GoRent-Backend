@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gorent.gorent.entity.Otp;
 import com.gorent.gorent.repository.OtpRepository;
@@ -20,6 +21,7 @@ public class AuthService {
         this.otpRepo = otpRepo;
     }
 
+    @Transactional
     public long sendOTPToEmail(String forUser, String email, Otp.Purpose purpose){
         String originalOTP = otpHasher.generateCode();
         
@@ -29,8 +31,13 @@ public class AuthService {
 
         Long otpId = otpRepo.save(otp).getId();
 
-        emailService.sendHtml(email, "Email Verification One-Time passcode", "email/", Map.of("code", originalOTP));
+        emailService.sendHtml(email, "Email Verification One-Time passcode", "email/otp-verification.html", Map.of("code", originalOTP));
         
         return otpId;
+    }
+
+    @Transactional 
+    public void validateOTP(String OTP){
+        
     }
 }

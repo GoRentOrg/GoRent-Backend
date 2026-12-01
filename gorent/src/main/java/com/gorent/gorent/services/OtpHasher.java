@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.gorent.gorent.entity.OTP_Type;
+import com.gorent.gorent.entity.Otp;
 
 @Component 
 public class OtpHasher {
@@ -35,7 +35,7 @@ public class OtpHasher {
     }
 
     /** Binds the code to its purpose and subject, so a code can't be replayed elsewhere. */
-    public String hash(String subjectKey, OTP_Type purpose, String code) {
+    public String hash(String subjectKey, Otp.Purpose purpose, String code) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);   // Mac is not thread-safe, so one per call
             mac.init(key);
@@ -50,7 +50,7 @@ public class OtpHasher {
         }
     }
 
-    public boolean matches(String subjectKey, OTP_Type purpose, String code, String storedHash) {
+    public boolean matches(String subjectKey, Otp.Purpose purpose, String code, String storedHash) {
         byte[] expected = hash(subjectKey, purpose, code).getBytes(StandardCharsets.UTF_8);
         byte[] actual = storedHash.getBytes(StandardCharsets.UTF_8);
         return MessageDigest.isEqual(expected, actual);   // constant-time compare

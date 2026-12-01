@@ -1,5 +1,67 @@
 package com.gorent.gorent.services;
 
-public class UserService {
+import java.time.Instant;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.gorent.gorent.DTOs.FinishRegistrationRequest;
+import com.gorent.gorent.entity.TempUser;
+import com.gorent.gorent.entity.User;
+import com.gorent.gorent.exceptions.ResourceNotFoundException;
+import com.gorent.gorent.exceptions.UserExistsException;
+import com.gorent.gorent.repository.TempUserRepository;
+import com.gorent.gorent.repository.UserRepository;
+
+@Service 
+public class UserService {
+    private final UserRepository userRepo;
+    private final TempUserRepository tempUserRepo;
+    private final PasswordEncoder passwordEncoder;
+    
+    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder) {
+        this.userRepo = userRepo;
+        this.tempUserRepo = tempUserRepo;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    /**
+     * Starts the registration process: will generate a temporary user with username, email and time to live for 10 minutes
+     * @param username username of user to be added to the database
+     * @param email email of user that will be verified
+     * @return the temp user id
+     */
+    @Transactional 
+    public long registerStart(String username, String email){
+        {
+            boolean existsByUsername = userRepo.existsByUsername(username);
+            boolean existsByEmail = userRepo.existsByEmail(email);
+        if (existsByUsername || existsByEmail)
+            // user email or username already exists
+            throw new UserExistsException(true, existsByUsername, false, existsByEmail);
+        }
+        if (tempUserRepo.existsByUsername(username))
+            // username exists in temp storage, 
+            throw new UserExistsException(true, true, true, false);
+        
+        // add temp user with 10 minute expire time
+        var tempUser = new TempUser(username, Instant.now().plusSeconds(60 * 10), email);
+
+        return tempUserRepo.save(tempUser).getId();
+    }
+
+    @Transactional 
+    public long registerFinish(Long id, FinishRegistrationRequest finRegReq){
+        TempUser tempUser = tempUserRepo.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Temp user " + id));
+        
+        if(tempUser.getExpireAt().isBefore(Instant.now())){
+            throw new IllegalStateException("Temp user expired");
+        }
+
+        User user = new User(tempUser.getUsername(), tempUser.getEmail(), passwordEncoder.encode(finRegReq.getPassword()));
+        Long userID = userRepo.save(user).getId();
+        tempUserRepo.delete(tempUser);
+        return userID;
+    }
 }
