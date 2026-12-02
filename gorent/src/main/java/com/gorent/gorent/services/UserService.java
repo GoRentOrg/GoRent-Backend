@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
+import com.gorent.gorent.DTOs.UserInfo;
 import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
@@ -72,5 +73,23 @@ public class UserService {
             throw new IllegalStateException("Incorrect username or password");
         
         return user.get().getId();
+    }
+
+    public UserInfo getUserInformation(Long id){
+        User user = userRepo.findById(id)
+            .orElseThrow(()->new ResourceNotFoundException("User", id));
+        
+        return getUserInfoHelper(user);
+    }
+
+    private UserInfo getUserInfoHelper(User user){
+        return new UserInfo(user.getUsername(), user.getEmail());
+    }
+
+    public UserInfo getUserInformation(String username){
+        User user = userRepo.findByUsername(username)
+            .orElseThrow(()->new ResourceNotFoundException("User", username));
+        
+        return getUserInfoHelper(user);
     }
 }
