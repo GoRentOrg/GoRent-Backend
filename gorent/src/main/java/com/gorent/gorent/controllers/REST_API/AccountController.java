@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
 import com.gorent.gorent.DTOs.LoginRequest;
+import com.gorent.gorent.DTOs.OtpInfo;
 import com.gorent.gorent.DTOs.RegisterRequest;
+import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.entity.Otp;
 import com.gorent.gorent.services.AuthService;
 import com.gorent.gorent.services.SessionService;
@@ -44,9 +46,11 @@ public class AccountController {
         
         sessionService.createSession(String.valueOf(tempUserID), "REG_STARTED", request, response);
         
-        Long otpId = authService.sendOTPToEmail(reg_req.getUsername(), reg_req.getEmail(), Otp.Purpose.SIGNUP);
+        OtpInfo otpInfo = authService.createOTP(String.valueOf(tempUserID), reg_req.getEmail(), Otp.Purpose.SIGNUP);
 
-        request.getSession(false).setAttribute("OTP_ID", otpId);
+        authService.sendOTPToEmail(otpInfo.getOriginalCode(), reg_req.getEmail());
+
+        request.getSession(false).setAttribute("OTP_ID", otpInfo.getOtpId());
 
         return ResponseEntity.ok().build();
     }
@@ -64,28 +68,16 @@ public class AccountController {
     public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest logReq, HttpServletRequest request,
             HttpServletResponse response) {
 
-        Long userId = userService.login(logReq.getUsername(), logReq.getPassword());
+        ShortUserInfo userInfo = userService.login(logReq.getUsername(), logReq.getPassword());
 
-        sessionService.createSession(String.valueOf(userId), "LOGIN_STARTED", request, response);
+        sessionService.createSession(String.valueOf(userInfo.getUserID()), "LOGIN_STARTED", request, response);
+
+        OtpInfo otpInfo = authService.createOTP(String.valueOf(userInfo.getUserID()), userInfo.getEmail(), Otp.Purpose.LOGIN);
+
+        authService.sendOTPToEmail(otpInfo.getOriginalCode(), userInfo.getEmail());
+
+        request.getSession(false).setAttribute("OTP_ID", otpInfo.getOtpId());
 
         return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("logout")
-    public ResponseEntity<Void> logout(HttpServletRequest request) {
-        HttpSession session = request.getSession(false); // null if there is none
-        if (session == null) {
-            return ResponseEntity
-                    .status(HttpStatus.SEE_OTHER)
-                    .location(URI.create("/login"))
-                    .build();
-        }
-
-        session.invalidate();
-
-        return ResponseEntity
-                .status(HttpStatus.SEE_OTHER)
-                .location(URI.create("/login"))
-                .build();
     }
 }

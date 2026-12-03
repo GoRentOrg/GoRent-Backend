@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
+import com.gorent.gorent.DTOs.RegisterRequest;
+import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.DTOs.UserInfo;
 import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
@@ -66,13 +68,14 @@ public class UserService {
         return userID;
     }
 
-    public Long login(String username, String password){
+    public ShortUserInfo login(String username, String password){
         var user = userRepo.findByUsername(username);
 
         if(user.isEmpty() || ! passwordEncoder.matches(password, user.get().getPasswordHash()))
             throw new IllegalStateException("Incorrect username or password");
         
-        return user.get().getId();
+
+        return new ShortUserInfo(user.get().getId(), user.get().getUsername(), user.get().getEmail(), null);
     }
 
     public UserInfo getUserInformation(Long id){

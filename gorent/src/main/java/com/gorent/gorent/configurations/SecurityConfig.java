@@ -3,7 +3,6 @@ package com.gorent.gorent.configurations;
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,9 +27,15 @@ public class SecurityConfig {
                         .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start",
                                 "/api/account/login")
                         .permitAll()
-                        .requestMatchers("/api/otp/verify").hasAnyRole("REG_STARTED", "LOGIN_STARTED")
+                        .requestMatchers("/api/otp/verify", "/api/otp/regenerate")
+                        .hasAnyRole("REG_STARTED", "LOGIN_STARTED")
                         .requestMatchers("/api/account/register/finish").hasRole("REG_VERIFIED")
                         .anyRequest().hasRole("USER"))
+                .logout(logout -> logout
+                        .logoutUrl("/logout") // default, shown for clarity
+                        .logoutSuccessUrl("/login")
+                        .invalidateHttpSession(true) // default
+                        .deleteCookies("SESSION")) // Spring Session's cookie name
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")));
 

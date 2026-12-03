@@ -46,7 +46,7 @@ public class AuthController {
         else
             throw new IllegalStateException("OTP_ID not exists");
 
-        Otp.Purpose purpose = authService.validateOTP(otpID, auth.getName(), otpReq.getCode());
+        Otp.Purpose purpose = authService.validateOTP(otpID, auth.getName(), otpReq.getOtp());
 
         if (hasRole("LOGIN_STARTED") && purpose.compareTo(Otp.Purpose.LOGIN) == 0) {
             sessionService.createSession(auth.getName(), "USER", request, response);

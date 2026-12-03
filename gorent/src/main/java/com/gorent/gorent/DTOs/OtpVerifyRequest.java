@@ -6,18 +6,17 @@ import jakarta.validation.constraints.Size;
 public class OtpVerifyRequest {
     @NotBlank(message = "OTP cannot be empty")
     @Size(min = 6, max = 6)
-    private String code;
+    private String otp;
 
-    public OtpVerifyRequest(@NotBlank(message = "OTP cannot be empty") @Size(min = 6, max = 6) String code) {
-        this.code = code;
+    public OtpVerifyRequest(@NotBlank(message = "OTP cannot be empty") @Size(min = 6, max = 6) String otp) {
+        this.otp = otp;
     }
 
-    public String getCode() {
-        return code;
+    public String getOtp() {
+        return otp;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setOtp(String otp) {
+        this.otp = otp;
     }
-
 }

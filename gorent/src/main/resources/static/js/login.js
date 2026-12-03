@@ -1,8 +1,23 @@
 const loginForm = document.getElementById("login-form");
 const verifyForm = document.getElementById("verify-form");
+const resendButton = document.getElementById("resend");
 const progress = document.getElementById("progress");
 const message = document.getElementById("message");
 const csrfUrl = document.querySelector("main").dataset.csrfUrl;
+
+const OTP_LENGTH = 6;
+
+function setMessage(text, ok = false) {
+    message.textContent = text;
+    message.classList.toggle("ok", ok);
+}
+
+function errorText(error) {
+    // fetch throws TypeError when the server cannot be reached
+    return error instanceof TypeError
+        ? "Cannot reach the server. Check your connection."
+        : error.message;
+}
 
 // Fetched before every POST: Spring Security can issue a new token after login
 async function getCsrf() {
@@ -36,20 +51,17 @@ async function post(url, data) {
 
 // Disables the button while waiting, and only continues on success
 async function submitStep(form, data, onSuccess) {
-    const button = form.querySelector("button");
+    const button = form.querySelector('button[type="submit"]');
     const label = button.textContent;
     button.disabled = true;
     button.textContent = "Please wait...";
-    message.textContent = "";
+    setMessage("");
 
     try {
         await post(form.dataset.url, data);
         onSuccess();
     } catch (error) {
-        // fetch throws TypeError when the server cannot be reached
-        message.textContent = error instanceof TypeError
-            ? "Cannot reach the server. Check your connection."
-            : error.message;
+        setMessage(errorText(error));
     } finally {
         button.disabled = false;
         button.textContent = label;
@@ -65,12 +77,34 @@ loginForm.addEventListener("submit", event => {
         loginForm.hidden = true;
         verifyForm.hidden = false;
         progress.textContent = "Step 2 of 2";
-        verifyForm.querySelector("button").focus();
+        verifyForm.elements.otp.focus();
     });
 });
 
 verifyForm.addEventListener("submit", event => {
     event.preventDefault();
-    submitStep(verifyForm, null,
+    const otp = verifyForm.elements.otp.value.trim();
+
+    if (otp.length !== OTP_LENGTH) {
+        setMessage(`The code must be ${OTP_LENGTH} characters.`);
+        return;
+    }
+
+    submitStep(verifyForm, { otp },
         () => window.location.assign(verifyForm.dataset.successUrl));
+});
+
+resendButton.addEventListener("click", async () => {
+    resendButton.disabled = true;
+    setMessage("");
+
+    try {
+        await post(verifyForm.dataset.regenerateUrl, null);
+        verifyForm.elements.otp.value = "";
+        setMessage("A new code was sent to your email.", true);
+    } catch (error) {
+        setMessage(errorText(error));
+    } finally {
+        resendButton.disabled = false;
+    }
 });

@@ -29,8 +29,16 @@
     <!-- Step 2: verification (placeholder) -->
     <form id="verify-form" class="step" method="post"
           th:data-url="@{/api/otp/verify}"
+          th:data-regenerate-url="@{/api/otp/regenerate}"
           th:data-success-url="@{/success}" hidden>
+        <label for="otp">Verification code</label>
+        <input id="otp" name="otp" type="text"
+               minlength="6" maxlength="6" autocomplete="one-time-code"
+               autocapitalize="off" spellcheck="false" required>
+        <small>Enter the 6-character code we sent to your email.</small>
+
         <button type="submit">Verify</button>
+        <button type="button" id="resend" class="secondary">Resend code</button>
     </form>
 
     <p id="message" class="message" role="alert"></p>
