@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gorent.gorent.DTOs.OtpVerifyRequest;
 import com.gorent.gorent.entity.Otp;
+import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.services.AuthService;
 import com.gorent.gorent.services.SessionService;
 
@@ -48,11 +49,18 @@ public class AuthController {
 
         Otp.Purpose purpose = authService.validateOTP(otpID, auth.getName(), otpReq.getOtp());
 
+        if (purpose == null)
+            throw new ResourceNotFoundException("OTP");
+
         if (hasRole("LOGIN_STARTED") && purpose.compareTo(Otp.Purpose.LOGIN) == 0) {
-            sessionService.createSession(auth.getName(), "USER", request, response);
+            sessionService.createSession(auth.getName(), request, response, "USER");
         } else if (hasRole("REG_STARTED") && purpose.compareTo(Otp.Purpose.SIGNUP) == 0) {
-            sessionService.createSession(auth.getName(), "REG_VERIFIED", request, response);
+            sessionService.createSession(auth.getName(), request, response, "REG_VERIFIED");
+        } else {
+            throw new IllegalStateException("Purpose not registered");
         }
+        session = request.getSession(false);
+        session.removeAttribute("OTP_ID");
         return ResponseEntity.ok().build();
     }
 

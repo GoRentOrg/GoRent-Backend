@@ -1,14 +1,15 @@
 package com.gorent.gorent.services;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import java.util.Set;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,6 +17,10 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
 import org.springframework.stereotype.Service;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @Service
 public class SessionService {
@@ -29,8 +34,8 @@ public class SessionService {
         this.sessions = sessions;
     }
 
-    public void createSession(String username, String role,
-            HttpServletRequest request, HttpServletResponse response) {
+    public void createSession(String username, HttpServletRequest request,
+            HttpServletResponse response, String... roles) {
 
         Authentication previous = SecurityContextHolder.getContext().getAuthentication();
         HttpSession existing = request.getSession(false);
@@ -42,8 +47,11 @@ public class SessionService {
             existing.invalidate(); // a different user: discard their data
         }
         // 1. Describe who the user is and what they may access
-        var auth = UsernamePasswordAuthenticationToken.authenticated(
-                username, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
+        List<GrantedAuthority> authorities = Arrays.stream(roles)
+                .<GrantedAuthority>map(r -> new SimpleGrantedAuthority("ROLE_" + r))
+                .toList();
+
+        var auth = UsernamePasswordAuthenticationToken.authenticated(username, null, authorities);
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);
@@ -60,6 +68,24 @@ public class SessionService {
         request.changeSessionId();
 
         // 5. Apply the identity now and save it for later requests
+        SecurityContextHolder.setContext(context);
+        repository.saveContext(context, request, response);
+    }
+
+    public void updateRoles(Authentication current, Collection<String> add, Collection<String> remove,
+            HttpServletRequest request, HttpServletResponse response) {
+
+        Set<GrantedAuthority> authorities = new HashSet<>(current.getAuthorities());
+        remove.forEach(r -> authorities.remove(new SimpleGrantedAuthority("ROLE_" + r)));
+        add.forEach(r -> authorities.add(new SimpleGrantedAuthority("ROLE_" + r)));
+
+        var auth = UsernamePasswordAuthenticationToken.authenticated(
+                current.getPrincipal(), null, authorities);
+
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+
+        request.changeSessionId();
         SecurityContextHolder.setContext(context);
         repository.saveContext(context, request, response);
     }

@@ -44,7 +44,7 @@ public class AccountController {
             HttpServletResponse response) {
         long tempUserID = userService.registerStart(reg_req.getUsername(), reg_req.getEmail());
         
-        sessionService.createSession(String.valueOf(tempUserID), "REG_STARTED", request, response);
+        sessionService.createSession(String.valueOf(tempUserID), request, response, "REG_STARTED");
         
         OtpInfo otpInfo = authService.createOTP(String.valueOf(tempUserID), reg_req.getEmail(), Otp.Purpose.SIGNUP);
 
@@ -60,7 +60,7 @@ public class AccountController {
             Authentication auth, HttpServletRequest request,
             HttpServletResponse response) {
         Long userID = userService.registerFinish(Long.parseLong(auth.getName()), finRegReq);
-        sessionService.createSession(String.valueOf(userID), "USER", request, response);
+        sessionService.createSession(String.valueOf(userID), request, response, "USER");
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
@@ -70,7 +70,7 @@ public class AccountController {
 
         ShortUserInfo userInfo = userService.login(logReq.getUsername(), logReq.getPassword());
 
-        sessionService.createSession(String.valueOf(userInfo.getUserID()), "LOGIN_STARTED", request, response);
+        sessionService.createSession(String.valueOf(userInfo.getUserID()), request, response, "LOGIN_STARTED");
 
         OtpInfo otpInfo = authService.createOTP(String.valueOf(userInfo.getUserID()), userInfo.getEmail(), Otp.Purpose.LOGIN);
 

@@ -25,7 +25,7 @@ public class SecurityConfig {
                         .requestMatchers("/index.html").permitAll()
                         .requestMatchers("/", "/error", "/login", "/register").permitAll()
                         .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start",
-                                "/api/account/login")
+                                "/api/account/login", "/api/vehicle/get/**", "/api/vehicle/get-short/**")
                         .permitAll()
                         .requestMatchers("/api/otp/verify", "/api/otp/regenerate")
                         .hasAnyRole("REG_STARTED", "LOGIN_STARTED")

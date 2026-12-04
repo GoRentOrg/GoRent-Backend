@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
-import com.gorent.gorent.DTOs.RegisterRequest;
 import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.DTOs.UserInfo;
 import com.gorent.gorent.entity.TempUser;

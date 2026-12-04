@@ -58,11 +58,16 @@ public class AuthService {
         if(otp.getExpiresAt().isBefore(Instant.now()))
             throw new IllegalStateException("OTP has expired");
 
-        if(!otpHasher.matches(forUser, otp.getPurpose(), OtpCode, otp.getCodeHash()))
-            throw new ResourceNotFoundException("OTP", otpID);
+        if(!otpHasher.matches(forUser, otp.getPurpose(), OtpCode, otp.getCodeHash())){
+            otp.setAttempts(otp.getAttempts() + 1);   
+            otpRepo.save(otp); 
+            return null;
+        }
 
-        otp.setAttempts(otp.getAttempts() + 1);
-        return otpRepo.save(otp).getPurpose();
+        Otp.Purpose purpose = otp.getPurpose();
+        otpRepo.delete(otp);
+        
+        return purpose;
     }
 
     @Transactional 
