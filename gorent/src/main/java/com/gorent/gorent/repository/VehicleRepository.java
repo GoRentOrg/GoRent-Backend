@@ -1,0 +1,52 @@
+package com.gorent.gorent.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.gorent.gorent.entity.Vehicle;
+import com.gorent.gorent.entity.VehicleDetails;
+import com.gorent.gorent.entity.VehicleSummary;
+
+@Repository
+public interface VehicleRepository
+        extends JpaRepository<Vehicle, Long>,
+        JpaSpecificationExecutor<Vehicle> {
+
+    @Query("""
+        SELECT new com.gorent.gorent.entity.VehicleDetails(
+            v.id, u.id, u.username, v.description, v.model, v.make, c.name, v.ownershipYear, v.baseDailyPrice, v.vehicleStatus
+        )
+        FROM Vehicle v
+        JOIN v.owner u
+        JOIN v.category c
+        WHERE v.id = :id
+        """)
+    Optional<VehicleDetails> findDetailsById(Long id);
+
+    @Query("""
+        SELECT new com.gorent.gorent.entity.VehicleSummary(
+            v.id, u.username, v.model, v.make, c.name, v.baseDailyPrice
+        )
+        FROM Vehicle v
+        JOIN v.owner u
+        JOIN v.category c
+        WHERE v.id = :id
+        """)
+    Optional<VehicleSummary> findSummaryById(Long id);
+    
+    @Query("""
+        SELECT new com.gorent.gorent.entity.VehicleSummary(
+            v.id, u.username, v.model, v.make, c.name, v.baseDailyPrice
+        )
+        FROM Vehicle v
+        JOIN v.owner u
+        JOIN v.category c
+        """)
+    Page<VehicleSummary> findSummaries(Pageable pageable);
+}

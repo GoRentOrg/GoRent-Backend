@@ -46,6 +46,36 @@
     <form id="finish-form" class="step" method="post"
           th:data-url="@{/api/account/register/finish}"
           th:data-success-url="@{/success}" hidden>
+        <div class="row">
+            <div>
+                <label for="fname">First name</label>
+                <input id="fname" name="fname" type="text"
+                       maxlength="50" autocomplete="given-name" required>
+            </div>
+            <div>
+                <label for="lname">Last name</label>
+                <input id="lname" name="lname" type="text"
+                       maxlength="50" autocomplete="family-name" required>
+            </div>
+        </div>
+
+        <label for="dob">Date of birth</label>
+        <input id="dob" name="dob" type="date" min="1900-01-01"
+               autocomplete="bday" required>
+
+        <!-- Filled by the server. The city only narrows the street list; it is not sent. -->
+        <label for="city">City</label>
+        <select id="city" required>
+            <option value="" disabled selected>Select city</option>
+            <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}"></option>
+        </select>
+
+        <label for="street">Street</label>
+        <select id="street" name="location" required disabled>
+            <option value="" disabled selected>Select city first</option>
+            <option th:each="street : ${streets}" th:value="${street.id}" th:text="${street.name}" th:data-city="${street.cityId}" hidden></option>
+        </select>
+
         <label for="password">Password</label>
         <input id="password" name="password" type="password"
                minlength="8" maxlength="72" autocomplete="new-password" required>

@@ -4,11 +4,10 @@ import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public class FinishRegistrationRequest {
@@ -18,15 +17,25 @@ public class FinishRegistrationRequest {
     @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).*$", message = "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character")
     private String password;
 
-    /*@Size(min = 3, max = 100, message = "Nickname must be between 3 and 100 characters")
-    @Pattern(regexp = ".*\\S.*", message = "Nickname must not be blank")
-    private String nickname;
+    @NotBlank
+    @Size(min = 2, max = 50, message = "Nickname must be between 3 and 100 characters")
+    private String fname;
+
+    @NotBlank
+    @Size(min = 2, max = 50, message = "Nickname must be between 3 and 100 characters")
+    private String lname;
+
+    @NotNull
+    @PositiveOrZero
+    private Long location;
+
+
 
     // Date of birth
     @NotNull(message = "Date of birth is required")
     @AgeRange(min = 18, max = 120)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    private LocalDate dateOfBirth;*/
+    private LocalDate dob;
 
     public String getPassword() {
         return password;
@@ -36,19 +45,35 @@ public class FinishRegistrationRequest {
         this.password = password;
     }
 
-    /*public String getNickname() {
-        return nickname;
+    public String getFname() {
+        return fname;
     }
 
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
+    public void setFname(String fname) {
+        this.fname = fname;
     }
 
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
+    public String getLname() {
+        return lname;
     }
 
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-    }*/
+    public void setLname(String lname) {
+        this.lname = lname;
+    }
+
+    public Long getLocation() {
+        return location;
+    }
+
+    public void setLocation(Long location) {
+        this.location = location;
+    }
+
+    public LocalDate getDob() {
+        return dob;
+    }
+
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
+    }
 }

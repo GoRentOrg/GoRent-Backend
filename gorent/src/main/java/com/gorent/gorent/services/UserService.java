@@ -12,6 +12,7 @@ import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.exceptions.UserExistsException;
+import com.gorent.gorent.repository.StreetRepository;
 import com.gorent.gorent.repository.TempUserRepository;
 import com.gorent.gorent.repository.UserRepository;
 
@@ -20,11 +21,13 @@ public class UserService {
     private final UserRepository userRepo;
     private final TempUserRepository tempUserRepo;
     private final PasswordEncoder passwordEncoder;
+    private final StreetRepository streetRepo;
     
-    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder, StreetRepository streetRepo) {
         this.userRepo = userRepo;
         this.tempUserRepo = tempUserRepo;
         this.passwordEncoder = passwordEncoder;
+        this.streetRepo = streetRepo;
     }
 
     /**
@@ -47,7 +50,7 @@ public class UserService {
             throw new UserExistsException(true, true, true, false);
         
         // add temp user with 10 minute expire time
-        var tempUser = new TempUser(username, Instant.now().plusSeconds(60 * 10), email);
+        var tempUser = new TempUser(username, email, Instant.now().plusSeconds(60 * 10));
 
         return tempUserRepo.save(tempUser).getId();
     }
@@ -61,7 +64,15 @@ public class UserService {
             throw new IllegalStateException("Temp user expired");
         }
 
-        User user = new User(tempUser.getUsername(), tempUser.getEmail(), passwordEncoder.encode(finRegReq.getPassword()));
+        User user = new User(
+            tempUser.getUsername(), 
+            tempUser.getEmail(), 
+            finRegReq.getFname(), 
+            finRegReq.getLname(), 
+            passwordEncoder.encode(finRegReq.getPassword()), 
+            streetRepo.getReferenceById(finRegReq.getLocation()), 
+            finRegReq.getDob()
+            );
         Long userID = userRepo.save(user).getId();
         tempUserRepo.delete(tempUser);
         return userID;

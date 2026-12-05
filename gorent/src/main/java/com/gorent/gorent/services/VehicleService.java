@@ -19,7 +19,7 @@ public class VehicleService {
     }
 
     public VehicleDetails getVehicle(Long id){
-        VehicleDetails vehicleInfo = vehicleRepo.findDetailById(id)
+        VehicleDetails vehicleInfo = vehicleRepo.findDetailsById(id)
                             .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id));
         return vehicleInfo;
     }
@@ -31,7 +31,7 @@ public class VehicleService {
     }
 
     public Page<VehicleSummary> getVehicleSummaries(int page){
-        return vehicleRepo.findSummariesBy(PageRequest.of(page, 30, Sort.by("id")));
+        return vehicleRepo.findSummaries(PageRequest.of(page, 30, Sort.by("id")));
     }
 
 }

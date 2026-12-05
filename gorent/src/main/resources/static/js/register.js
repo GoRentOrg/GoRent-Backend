@@ -4,6 +4,33 @@ const finishForm = document.getElementById("finish-form");
 const resendButton = document.getElementById("resend");
 const progress = document.getElementById("progress");
 const message = document.getElementById("message");
+const dobInput = document.getElementById("dob");
+const citySelect = document.getElementById("city");
+const streetSelect = document.getElementById("street");
+
+// Street options come from the server with a data-city attribute. They are kept
+// aside and only the ones for the selected city are put into the select.
+const streetPlaceholder = streetSelect.querySelector('option[value=""]');
+const allStreets = Array.from(streetSelect.querySelectorAll("option[data-city]"));
+
+// Local date as yyyy-mm-dd, used to stop future birth dates
+const today = new Date().toLocaleDateString("en-CA");
+dobInput.max = today;
+
+function fillStreets() {
+    const cityId = citySelect.value;
+    const matching = allStreets.filter(option => option.dataset.city === cityId);
+
+    matching.forEach(option => option.hidden = false);
+    streetPlaceholder.textContent = !cityId ? "Select city first"
+        : matching.length ? "Select street" : "No streets for this city";
+    streetSelect.replaceChildren(streetPlaceholder, ...matching);
+    streetSelect.selectedIndex = 0;
+    streetSelect.disabled = matching.length === 0;
+}
+
+citySelect.addEventListener("change", fillStreets);
+fillStreets();
 
 const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
 const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
@@ -109,13 +136,29 @@ resendButton.addEventListener("click", async () => {
 
 finishForm.addEventListener("submit", event => {
     event.preventDefault();
+    const fname = finishForm.elements.fname.value.trim();
+    const lname = finishForm.elements.lname.value.trim();
+    const dob = dobInput.value; // yyyy-mm-dd
+    const location = streetSelect.value; // street id; the city is not sent
     const password = finishForm.elements.password.value;
 
+    if (!fname || !lname) {
+        setMessage("Enter your first and last name.");
+        return;
+    }
+    if (!dob || dob > today || dob < dobInput.min) {
+        setMessage("Enter a valid date of birth.");
+        return;
+    }
+    if (!location) {
+        setMessage("Select your city and street.");
+        return;
+    }
     if (!PASSWORD_RULE.test(password)) {
         setMessage("Password does not meet the requirements.");
         return;
     }
 
-    submitStep(finishForm, { password },
+    submitStep(finishForm, { password, fname, lname, dob, location },
         () => window.location.assign(finishForm.dataset.successUrl));
 });

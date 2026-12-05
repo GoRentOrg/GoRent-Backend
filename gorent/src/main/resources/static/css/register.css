@@ -43,7 +43,25 @@ small {
     display: none !important;
 }
 
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+select:disabled {
+    opacity: 0.6;
+}
+
 input,
+select,
 button {
     width: 100%;
     padding: 10px 12px;
@@ -51,8 +69,10 @@ button {
     border-radius: 8px;
 }
 
-input {
+input,
+select {
     border: 1px solid #d1d5db;
+    background: #fff;
 }
 
 button {
