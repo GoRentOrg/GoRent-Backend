@@ -1,11 +1,13 @@
 package com.gorent.gorent.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicUpdate;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@DynamicUpdate
 @Table(name = "return_requests")
 public class ReturnRequest {
 
@@ -22,7 +24,6 @@ public class ReturnRequest {
     @Column(name = "return_request_id")
     private Long returnRequestId;
 
-    // now references the rental REQUEST, not a rentals table
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "request_id", nullable = false)
     private RentRequest request;
@@ -35,10 +36,10 @@ public class ReturnRequest {
     @Column(name = "request_status", nullable = false, length = 20)
     private ReturnRequestStatus requestStatus = ReturnRequestStatus.PENDING;
 
-    @Column(name = "pickup_lat", precision = 9, scale = 6)
+    @Column(name = "lat", precision = 9, scale = 6)
     private BigDecimal pickupLat;
 
-    @Column(name = "pickup_lon", precision = 9, scale = 6)
+    @Column(name = "lon", precision = 9, scale = 6)
     private BigDecimal pickupLon;
 
     @Column(name = "proposed_return_date")

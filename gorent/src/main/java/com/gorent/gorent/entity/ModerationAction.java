@@ -1,9 +1,11 @@
 package com.gorent.gorent.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicUpdate;
 import java.time.LocalDateTime;
 
 @Entity
+@DynamicUpdate
 @Table(name = "moderation_actions")
 public class ModerationAction {
 

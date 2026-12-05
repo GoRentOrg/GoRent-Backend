@@ -1,10 +1,14 @@
 package com.gorent.gorent.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicInsert;
+import org.hibernate.annotations.DynamicUpdate;
 import java.time.LocalDate;
 
 /** One outstanding OTP per user (PK = user_id). Hash stored raw-binary. */
 @Entity
+@DynamicUpdate
+@DynamicInsert
 @Table(name = "OTPRequests")
 public class OTPRequest {
 

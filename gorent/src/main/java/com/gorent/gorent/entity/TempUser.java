@@ -1,9 +1,13 @@
 package com.gorent.gorent.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicInsert;
+import org.hibernate.annotations.DynamicUpdate;
 import java.time.LocalDateTime;
 
 @Entity
+@DynamicUpdate
+@DynamicInsert
 @Table(name = "temp_users",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uq_temp_users_username", columnNames = "username"),

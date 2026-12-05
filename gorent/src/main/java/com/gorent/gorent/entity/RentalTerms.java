@@ -1,11 +1,13 @@
 package com.gorent.gorent.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicUpdate;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@DynamicUpdate
 @Table(name = "rental_terms")
 public class RentalTerms {
 
@@ -28,10 +30,10 @@ public class RentalTerms {
     @Column(name = "agreed_cost", nullable = false, precision = 12, scale = 2)
     private BigDecimal agreedCost;
 
-    @Column(name = "pickup_lat", nullable = false, precision = 9, scale = 6)
+    @Column(name = "lat", nullable = false, precision = 9, scale = 6)
     private BigDecimal pickupLat;
 
-    @Column(name = "pickup_lon", nullable = false, precision = 9, scale = 6)
+    @Column(name = "lon", nullable = false, precision = 9, scale = 6)
     private BigDecimal pickupLon;
 
     @Column(name = "maintenance_terms", columnDefinition = "TEXT")
