@@ -3,6 +3,7 @@ package com.gorent.gorent.entity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.DynamicInsert;
 import org.hibernate.annotations.DynamicUpdate;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -39,6 +40,9 @@ public class UserAccount {
     @Column(name = "last_name", length = 50, nullable = false)
     private String lastName;
 
+    @Column(name = "dob")
+    private LocalDate dob;
+
     @Column(name = "phone", length = 20)
     private String phone;
 
@@ -60,12 +64,15 @@ public class UserAccount {
     private UserRole userRole = UserRole.USER;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "streetID", nullable = false)
+    @JoinColumn(name = "street_id", nullable = false)
     private Street street;
 
     // --- settings, merged from the old user_settings table ---
     @Column(name = "two_factor_enabled", nullable = false)
     private Boolean twoFactorEnabled = true;
+
+    @Column(name = "show_real_name", nullable = false)
+    private Boolean showRealName = false;
 
     @Column(name = "show_location", nullable = false)
     private Boolean showLocation = false;
@@ -75,9 +82,6 @@ public class UserAccount {
 
     @Column(name = "show_phone", nullable = false)
     private Boolean showPhone = false;
-
-    @Column(name = "show_real_name", nullable = false)
-    private Boolean showRealName = false;
 
     @Column(name = "auto_rent_on_return", nullable = false)
     private Boolean autoRentOnReturn = false;
@@ -111,6 +115,9 @@ public class UserAccount {
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
 
+    public LocalDate getDob() { return dob; }
+    public void setDob(LocalDate dob) { this.dob = dob; }
+
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
 
@@ -135,6 +142,9 @@ public class UserAccount {
     public Boolean getTwoFactorEnabled() { return twoFactorEnabled; }
     public void setTwoFactorEnabled(Boolean b) { this.twoFactorEnabled = b; }
 
+    public Boolean getShowRealName() { return showRealName; }
+    public void setShowRealName(Boolean b) { this.showRealName = b; }
+
     public Boolean getShowLocation() { return showLocation; }
     public void setShowLocation(Boolean b) { this.showLocation = b; }
 
@@ -143,9 +153,6 @@ public class UserAccount {
 
     public Boolean getShowPhone() { return showPhone; }
     public void setShowPhone(Boolean b) { this.showPhone = b; }
-
-    public Boolean getShowRealName() { return showRealName; }
-    public void setShowRealName(Boolean b) { this.showRealName = b; }
 
     public Boolean getAutoRentOnReturn() { return autoRentOnReturn; }
     public void setAutoRentOnReturn(Boolean b) { this.autoRentOnReturn = b; }

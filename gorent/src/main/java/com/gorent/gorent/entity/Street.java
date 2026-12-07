@@ -3,19 +3,19 @@ package com.gorent.gorent.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Street")
+@Table(name = "street")
 public class Street {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "streetID")
+    @Column(name = "street_id")
     private Long streetId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "cityID", nullable = false)
+    @JoinColumn(name = "city_id", nullable = false)
     private City city;
 
-    @Column(name = "streetName", nullable = false)
+    @Column(name = "street_name", nullable = false)
     private String streetName;
 
     public Street() {

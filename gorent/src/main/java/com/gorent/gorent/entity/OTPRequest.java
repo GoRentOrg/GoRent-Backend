@@ -3,55 +3,58 @@ package com.gorent.gorent.entity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.DynamicInsert;
 import org.hibernate.annotations.DynamicUpdate;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-/** One outstanding OTP per user (PK = user_id). Hash stored raw-binary. */
+/**
+ * Standalone OTP row (own request_id). user_id is nullable:
+ * REGISTER OTPs belong to a pending temp registration, not a user yet.
+ * otp_hash stores the hex-encoded SHA-256 of the code.
+ */
 @Entity
 @DynamicUpdate
 @DynamicInsert
-@Table(name = "OTPRequests")
+@Table(name = "otp_request")
 public class OTPRequest {
 
     public enum OtpType {
-        LOGIN, REGISTER, EMAIL_CHANGE
+        LOGIN, REGISTER, EMAIL_CHANGE, PASSWORD_CHANGE
     }
 
     @Id
-    @Column(name = "user_id")
-    private Long userId;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "request_id")
+    private Long requestId;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId
+    @Column(name = "otp_hash", length = 100, nullable = false)
+    private String otpHash;
+
+    // NULL for REGISTER-type OTPs (temp registration has no user row yet)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private UserAccount user;
 
-    @Column(name = "OTPHashed", nullable = false, columnDefinition = "BINARY(126)")
-    private byte[] otpHashed;
-
     @Enumerated(EnumType.STRING)
-    @Column(name = "OTPType", nullable = false, length = 20)
+    @Column(name = "otp_type", nullable = false, length = 20)
     private OtpType otpType;
 
-    @Column(name = "TTL", nullable = false)
-    private LocalDate ttl;
+    @Column(name = "ttl", nullable = false)
+    private LocalDateTime ttl;
 
     public OTPRequest() {
     }
 
-    public Long getUserId() { return userId; }
-    public void setUserId(Long userId) { this.userId = userId; }
+    public Long getRequestId() { return requestId; }
+    public void setRequestId(Long requestId) { this.requestId = requestId; }
+
+    public String getOtpHash() { return otpHash; }
+    public void setOtpHash(String otpHash) { this.otpHash = otpHash; }
 
     public UserAccount getUser() { return user; }
     public void setUser(UserAccount user) { this.user = user; }
 
-    public byte[] getOtpHashed() { return otpHashed; }
-    public void setOtpHashed(byte[] otpHashed) { this.otpHashed = otpHashed; }
-
     public OtpType getOtpType() { return otpType; }
     public void setOtpType(OtpType otpType) { this.otpType = otpType; }
 
-    public LocalDate getTtl() { return ttl; }
-    public void setTtl(LocalDate ttl) { this.ttl = ttl; }
+    public LocalDateTime getTtl() { return ttl; }
+    public void setTtl(LocalDateTime ttl) { this.ttl = ttl; }
 }
-// must change names in schema
-//change userID to user_id

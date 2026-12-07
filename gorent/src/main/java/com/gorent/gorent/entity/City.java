@@ -3,15 +3,15 @@ package com.gorent.gorent.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "City")
+@Table(name = "city")
 public class City {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "cityID")
+    @Column(name = "city_id")
     private Long cityId;
 
-    @Column(name = "cityName", length = 50, nullable = false)
+    @Column(name = "city_name", length = 50, nullable = false)
     private String cityName;
 
     public City() {
