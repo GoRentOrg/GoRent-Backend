@@ -1,0 +1,97 @@
+<!doctype html>
+<html data-theme="dark" dir="ltr" lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Browse and rent motor vehicles directly from local owners in Saudi Arabia." name="description"/>
+<title>Peer-to-Peer Vehicle Rental | GoRent</title>
+<link href="/css/theme.css" rel="stylesheet" th:href="@{/css/theme.css}"/>
+<link href="/css/pages.css" rel="stylesheet" th:href="@{/css/pages.css}"/>
+<link href="/css/shared.css" rel="stylesheet" th:href="@{/css/shared.css}"/>
+<script>try{if(localStorage.getItem('gorent-theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
+<script defer="" src="/js/app.js" th:src="@{/js/app.js}"></script>
+<meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}"/><meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}"/></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-car" viewbox="0 0 24 24"><path d="M5 17h14l1-6-2-5H6l-2 5 1 6Z"></path><path d="M4.5 11h15M7 17v2m10-2v2M7 14h1m8 0h1"></path></symbol>
+
+<symbol id="i-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="i-check" viewbox="0 0 24 24"><path d="m4.5 12.5 5 5L20 6"></path></symbol>
+<symbol id="i-shield" viewbox="0 0 24 24"><path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6L12 2Z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+<symbol id="i-key" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 10-10m-5 5 3 3m-6 0 3 3"></path></symbol>
+<symbol id="i-clock" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v6l4 2"></path></symbol>
+<symbol id="i-pin" viewbox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></symbol>
+<symbol id="i-menu" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol>
+<symbol id="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M2 12h2m16 0h2M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"></path></symbol>
+<symbol id="i-camera" viewbox="0 0 24 24"><rect height="15" rx="3" width="20" x="2" y="6"></rect><circle cx="12" cy="13" r="4"></circle><path d="m7 6 2-3h6l2 3"></path></symbol>
+<symbol id="i-file" viewbox="0 0 24 24"><path d="M6 2h8l5 5v15H6V2Z"></path><path d="M14 2v6h5M9 13h7M9 17h7"></path></symbol>
+<symbol id="i-users" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M2 20v-2a7 7 0 0 1 14 0v2M17 5a3 3 0 0 1 0 6m2 9v-2a6 6 0 0 0-2.5-5"></path></symbol>
+<symbol id="i-clipboard" viewbox="0 0 24 24"><rect height="17" rx="2" width="16" x="4" y="5"></rect><path d="M9 5V2h6v3M8 12h8M8 16h6"></path></symbol>
+<symbol id="i-rotate" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7M3 3v5h5"></path></symbol>
+<symbol id="i-play" viewbox="0 0 24 24"><path d="m9 5 10 7-10 7V5Z"></path></symbol>
+<symbol id="i-mail" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="m3 7 9 7 9-7"></path></symbol>
+<symbol id="i-lock" viewbox="0 0 24 24"><rect height="11" rx="2" width="16" x="4" y="11"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></symbol>
+<symbol id="i-info" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10v1"></path></symbol>
+<symbol id="i-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m12 2 1.5 3.2 3.4.8.4 3.2 3 2.8-3 2.7-.4 3.3-3.4.8L12 22l-1.5-3.2-3.4-.8-.4-3.3-3-2.7 3-2.8.4-3.2 3.4-.8L12 2Z"></path></symbol>
+</svg>
+<header class="navbar site-header">
+<div class="shell header-inner">
+<a aria-label="GoRent Home" class="brand" href="/" th:href="@{/}"><span class="brand-mark"><svg aria-hidden="true" class="icon lg"><use href="#i-car"></use></svg></span><span>GoRent</span><span class="ksa">KSA</span></a>
+<nav aria-label="Main navigation" class="nav-links" id="site-navigation">
+<a href="/#fleet" th:href="@{/#fleet}">Explore Vehicles</a><a href="/#how-it-works" th:href="@{/#how-it-works}">How It Works</a><a href="/#host-your-car" th:href="@{/#host-your-car}">List Your Car</a>
+<a href="/terms-of-service" th:href="@{/terms-of-service}">Terms</a>
+<a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy</a>
+</nav>
+<div class="nav-actions"><button aria-label="Toggle Theme" class="icon-action" data-theme-toggle="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-sun"></use></svg></button>
+<a class="site-btn ghost login-link" href="/login" th:href="@{/login}">Log In</a>
+<a class="site-btn primary-button signup-link" href="/register" th:href="@{/register}">Register</a>
+<button aria-controls="site-navigation" aria-expanded="false" aria-label="Menu" class="icon-action menu-button" data-menu-button="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-menu"></use></svg></button></div>
+</div></header><main id="main-content">
+<section class="hero"><div class="shell">
+<div class="badge"><svg aria-hidden="true" class="icon xs"><use href="#i-car"></use></svg> PEER-TO-PEER VEHICLE RENTAL</div>
+<h1>Rent a Car from <span class="blue">Local Vehicle Owners</span> Across Saudi Arabia</h1>
+<p class="lead">GoRent helps people find motor vehicles offered by other users. Browse listings, send a rental request, agree on the conditions with the owner, and manage the rental and return through your account.</p>
+<div class="hero-buttons"><a class="site-btn primary-button" href="/register" th:href="@{/register}">Register Now <svg aria-hidden="true" class="icon xs"><use href="#i-arrow"></use></svg></a><a class="site-btn secondary-button" href="/login" th:href="@{/login}">Log In</a><a class="site-btn ghost" href="#fleet"><svg aria-hidden="true" class="icon xs"><use href="#i-car"></use></svg> Explore Example Vehicles</a></div>
+</div></section>
+<div class="feature-strip"><div class="shell feature-grid"><div class="feature"><strong>Vehicle Listings</strong><span>Owners add vehicles for other users to discover</span></div><div class="feature"><strong>Owner Approval</strong><span>Requests are reviewed by the vehicle owner</span></div><div class="feature"><strong>Agreed Terms</strong><span>Price, duration and conditions accepted by both sides</span></div><div class="feature"><strong>Rental &amp; Return</strong><span>Manage active rentals and return requests</span></div></div></div>
+<section class="section" id="fleet"><div class="shell"><div class="section-head"><div><div class="eyebrow">Vehicle browsing preview</div><h2>Explore Vehicles Available for Rent</h2><p>These cards demonstrate the vehicle listing layout. Actual images, prices and availability will be supplied by vehicle owners.</p></div><a class="site-btn secondary-button" href="/vehicles" th:href="@{/vehicles}">Open Vehicle Browser <svg aria-hidden="true" class="icon xs"><use href="#i-arrow"></use></svg></a></div>
+<div class="vehicle-grid"><article class="vehicle-card card" data-type="suv">
+<div class="vehicle-image"><img alt="Illustrative vehicle preview: Genesis GV80 Prestige" loading="lazy" src="/assets/vehicle-example-1.webp" th:src="@{/assets/vehicle-example-1.webp}"/><span class="image-badge"><svg aria-hidden="true" class="icon xs"><use href="#i-pin"></use></svg> Riyadh — Al Olaya</span></div>
+<div class="vehicle-info"><div class="vehicle-label">Example vehicle preview</div><h3>Genesis GV80 Prestige</h3><div class="vehicle-specs"><span>Luxury SUV</span><span>7 seats</span><span>Sample image</span></div>
+<div class="vehicle-bottom"><small>Rental rate: <b class="placeholder">[Owner's rate]</b></small><a class="site-btn primary-button" href="/vehicles" th:href="@{/vehicles}">Vehicle Details</a></div></div></article><article class="vehicle-card card" data-type="suv">
+<div class="vehicle-image"><img alt="Illustrative vehicle preview: Toyota Land Cruiser GR Sport" loading="lazy" src="/assets/vehicle-example-2.webp" th:src="@{/assets/vehicle-example-2.webp}"/><span class="image-badge"><svg aria-hidden="true" class="icon xs"><use href="#i-pin"></use></svg> Jeddah</span></div>
+<div class="vehicle-info"><div class="vehicle-label">Example vehicle preview</div><h3>Toyota Land Cruiser GR Sport</h3><div class="vehicle-specs"><span>SUV &amp; 4x4</span><span>7 seats</span><span>Sample image</span></div>
+<div class="vehicle-bottom"><small>Rental rate: <b class="placeholder">[Owner's rate]</b></small><a class="site-btn primary-button" href="/vehicles" th:href="@{/vehicles}">Vehicle Details</a></div></div></article><article class="vehicle-card card" data-type="electric">
+<div class="vehicle-image"><img alt="Illustrative vehicle preview: Lucid Air Pure" loading="lazy" src="/assets/vehicle-example-3.webp" th:src="@{/assets/vehicle-example-3.webp}"/><span class="image-badge"><svg aria-hidden="true" class="icon xs"><use href="#i-pin"></use></svg> Riyadh</span></div>
+<div class="vehicle-info"><div class="vehicle-label">Example vehicle preview</div><h3>Lucid Air Pure</h3><div class="vehicle-specs"><span>Electric</span><span>5 seats</span><span>Sample image</span></div>
+<div class="vehicle-bottom"><small>Rental rate: <b class="placeholder">[Owner's rate]</b></small><a class="site-btn primary-button" href="/vehicles" th:href="@{/vehicles}">Vehicle Details</a></div></div></article></div></div></section>
+<section class="section alt" id="how-it-works"><div class="shell"><div class="section-head center"><div class="eyebrow">Simple rental process</div><h2>How GoRent Works</h2><p>Whether you want to rent a vehicle or offer your own, each agreement goes through clear steps inside the platform.</p></div>
+<div class="tabs" role="tablist"><button aria-selected="true" class="tab" data-steps-tab="renter" role="tab" type="button">For Renters</button><button aria-selected="false" class="tab" data-steps-tab="host" role="tab" type="button">For Vehicle Owners</button></div>
+<div class="steps-grid" data-steps-panel="renter"><article class="step-card card"><div class="step-num">01</div><h3>Browse vehicles</h3><p>Explore available motor vehicles by category and location. Open a listing to review its details.</p><div class="step-tag"><svg aria-hidden="true" class="icon xs"><use href="#i-check"></use></svg> Browse listings</div></article><article class="step-card card"><div class="step-num">02</div><h3>Send a rental request</h3><p>Send your request to the vehicle owner. The owner can approve or decline it.</p><div class="step-tag"><svg aria-hidden="true" class="icon xs"><use href="#i-check"></use></svg> Owner approval</div></article><article class="step-card card"><div class="step-num">03</div><h3>Agree and confirm</h3><p>Discuss the rental period, cost and conditions. The rental starts after both sides accept.</p><div class="step-tag"><svg aria-hidden="true" class="icon xs"><use href="#i-check"></use></svg> Mutual acceptance</div></article></div><div class="steps-grid" data-steps-panel="host" hidden=""><article class="step-card card"><div class="step-num">01</div><h3>List your vehicle</h3><p>Provide vehicle information and photos, then set its availability for rental requests.</p><div class="step-tag"><svg aria-hidden="true" class="icon xs"><use href="#i-check"></use></svg> Vehicle management</div></article><article class="step-card card"><div class="step-num">02</div><h3>Review requests</h3><p>See incoming requests and decide whether to accept or decline them.</p><div class="step-tag"><svg aria-hidden="true" class="icon xs"><use href="#i-check"></use></svg> Request management</div></article><article class="step-card card"><div class="step-num">03</div><h3>Confirm rental terms</h3><p>Set the cost, duration and conditions for the renter to review and accept.</p><div class="step-tag"><svg aria-hidden="true" class="icon xs"><use href="#i-check"></use></svg> Agreement record</div></article></div></div></section>
+<section class="section" id="host-your-car"><div class="shell"><div class="host-panel"><div><div class="badge"><svg aria-hidden="true" class="icon xs"><use href="#i-car"></use></svg> LIST YOUR OWN VEHICLE</div><h2>Have a car you would like to rent out?</h2><p>GoRent lets vehicle owners list motor vehicles, manage availability and review rental requests. The owner and renter agree on price and conditions before a rental begins.</p>
+<div class="host-chips"><div class="host-chip"><strong>Vehicle management</strong><small>Update vehicle information and availability.</small></div><div class="host-chip"><strong>Rental agreement</strong><small>Both parties accept the rental terms.</small></div></div></div>
+<div class="calculator"><div class="calculator-head"><strong>Example Rental Calculation</strong><span class="badge">Illustrative only</span></div>
+<div class="line-item"><span>Example daily price</span><strong>250 SAR</strong></div><div class="line-item"><label for="sample-days">Rental duration</label><strong id="sample-days-value">7 days</strong></div>
+<input aria-label="Example rental duration in days" id="sample-days" max="30" min="1" type="range" value="7"/>
+<div class="line-item"><span>Example range</span><span>1 to 30 days</span></div>
+<div class="calculator-result"><div><b>Example Rental Cost</b><small>Daily amount × duration. Not a quote or a guaranteed payout.</small></div><strong id="sample-total">1,750 SAR</strong></div>
+<a class="site-btn primary-button" href="/register" th:href="@{/register}">Register to List a Vehicle <svg aria-hidden="true" class="icon xs"><use href="#i-arrow"></use></svg></a></div></div></div></section>
+<section class="section alt" id="walkthrough"><div class="shell"><div class="video-box"><div class="video-preview"><div><div class="play-icon"><svg aria-hidden="true" class="icon lg"><use href="#i-play"></use></svg></div><h2>GoRent Walkthrough</h2><p>[Introduction video — to be provided by the team]</p></div></div><div class="video-copy"><span class="badge">Video guide</span><h2>See How Renting Works</h2><p>An introductory video will explain browsing, rental requests, owner approval and the return process. The media file will be added when the project video is available.</p><a class="site-btn secondary-button" href="#how-it-works">Read the Steps Instead <svg aria-hidden="true" class="icon xs"><use href="#i-arrow"></use></svg></a></div></div></div></section>
+<section class="section"><div class="shell"><div class="section-head center"><div class="eyebrow">What you can do</div><h2>One Platform for Owners and Renters</h2><p>A GoRent account can be used to rent another person's vehicle and to offer a vehicle you own.</p></div><div class="value-grid">
+<div class="value-card card"><div class="icon-wrap"><svg aria-hidden="true" class="icon lg"><use href="#i-car"></use></svg></div><h3>Browse &amp; Discover</h3><p>Find motor vehicles by location or type and view available listing details.</p></div>
+<div class="value-card card"><div class="icon-wrap"><svg aria-hidden="true" class="icon lg"><use href="#i-clipboard"></use></svg></div><h3>Manage Requests</h3><p>Send, review, accept or decline rental requests and follow their status.</p></div>
+<div class="value-card card"><div class="icon-wrap"><svg aria-hidden="true" class="icon lg"><use href="#i-rotate"></use></svg></div><h3>Return or Extend</h3><p>Request an on-time return, early return or extension when applicable.</p></div>
+</div></div></section>
+<div class="shell"><div class="final-cta"><div><h2>Ready to get started with GoRent?</h2><p>Create your account or log in to manage vehicles and rental requests.</p></div><div class="final-actions"><a class="site-btn primary-button" href="/register" th:href="@{/register}">Register Now</a><a class="site-btn secondary-button" href="/login" th:href="@{/login}">Log In</a></div></div></div>
+</main><footer class="site-footer"><div class="shell">
+<div class="footer-cols">
+<div><a class="brand" href="/" th:href="@{/}"><span class="brand-mark"><svg aria-hidden="true" class="icon lg"><use href="#i-car"></use></svg></span><span>GoRent</span><span class="ksa">KSA</span></a><p>GoRent connects vehicle owners and renters in Saudi Arabia. Discover vehicles, arrange rentals and manage return requests.</p></div>
+<div><h3>Marketplace</h3><ul><li><a href="/" th:href="@{/}">Home</a></li><li><a href="/#fleet" th:href="@{/#fleet}">Vehicles</a></li><li><a href="/#how-it-works" th:href="@{/#how-it-works}">How It Works</a></li><li><a href="/register" th:href="@{/register}">Register</a></li></ul></div>
+<div><h3>Help &amp; Support</h3><ul><li><a href="/#walkthrough" th:href="@{/#walkthrough}">Video Guide</a></li><li><a href="/terms-of-service#contact" th:href="@{/terms-of-service#contact}">Contact</a></li><li><a href="/login" th:href="@{/login}">My Account</a></li></ul></div>
+<div><h3>Legal &amp; Privacy</h3><ul><li><a href="/terms-of-service" th:href="@{/terms-of-service}">Terms of Service</a></li><li><a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy Policy</a></li><li><a href="/privacy-policy#privacy-cookies" th:href="@{/privacy-policy#privacy-cookies}">Cookies &amp; Preferences</a></li><li><button class="footer-cookie-btn" data-open-cookies="" type="button">Cookie Settings</button></li></ul></div>
+</div><div class="footer-meta"><span>© GoRent. All rights reserved.</span><div class="footer-legal"><span>Kingdom of Saudi Arabia</span><a href="/terms-of-service" th:href="@{/terms-of-service}">Terms</a><a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy</a></div></div></div></footer>
+<div aria-label="Cookie preferences" class="cookie-banner" id="cookie-banner" role="dialog">
+<div><strong>Cookie preferences</strong><p>Essential cookies support account sessions. You can choose whether to allow optional cookies when available. <a href="/privacy-policy#privacy-cookies" style="color:var(--primary-color)" th:href="@{/privacy-policy#privacy-cookies}">Details</a></p></div>
+<div class="cookie-actions"><button class="site-btn secondary-button" data-cookie-choice="essential" type="button">Essential only</button><button class="site-btn primary-button" data-cookie-choice="optional" type="button">Allow optional</button></div></div>
+<div aria-live="polite" class="toast" id="app-toast" role="status"></div>
+</body></html>

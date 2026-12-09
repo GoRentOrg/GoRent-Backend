@@ -14,17 +14,15 @@ import java.util.Optional;
 public interface StreetRepository extends JpaRepository<Street, Long> {
     @Query("""
         SELECT new com.gorent.gorent.entity.StreetDetails(
-            s.id, s.name, c.id)
+            s.id, s.name, s.city.id)
         FROM Street s
-        JOIN s.city c
         """)
     List<StreetDetails> findAllDetails();
 
     @Query("""
         SELECT new com.gorent.gorent.entity.StreetDetails(
-            s.id, s.name, c.id)
+            s.id, s.name, s.city.id)
         FROM Street s
-        JOIN s.city c
         WHERE s.id = :id
         """)
     Optional<StreetDetails> findDetailsById(Long id);

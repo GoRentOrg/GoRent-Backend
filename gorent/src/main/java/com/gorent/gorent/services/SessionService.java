@@ -13,6 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
@@ -25,68 +26,82 @@ import jakarta.servlet.http.HttpSession;
 @Service
 public class SessionService {
 
-    private final SecurityContextRepository repository;
-    private final FindByIndexNameSessionRepository<? extends Session> sessions;
+        private final SecurityContextRepository repository;
+        private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
-    public SessionService(SecurityContextRepository repository,
-            FindByIndexNameSessionRepository<? extends Session> sessions) {
-        this.repository = repository;
-        this.sessions = sessions;
-    }
-
-    public void createSession(String username, HttpServletRequest request,
-            HttpServletResponse response, String... roles) {
-
-        Authentication previous = SecurityContextHolder.getContext().getAuthentication();
-        HttpSession existing = request.getSession(false);
-
-        if (existing != null
-                && previous != null
-                && !(previous instanceof AnonymousAuthenticationToken)
-                && !previous.getName().equals(username)) {
-            existing.invalidate(); // a different user: discard their data
+        public SessionService(SecurityContextRepository repository,
+                        FindByIndexNameSessionRepository<? extends Session> sessions) {
+                this.repository = repository;
+                this.sessions = sessions;
         }
-        // 1. Describe who the user is and what they may access
-        List<GrantedAuthority> authorities = Arrays.stream(roles)
-                .<GrantedAuthority>map(r -> new SimpleGrantedAuthority("ROLE_" + r))
-                .toList();
 
-        var auth = UsernamePasswordAuthenticationToken.authenticated(username, null, authorities);
+        public void createSession(String username, HttpServletRequest request,
+                        HttpServletResponse response, String... roles) {
 
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(auth);
+                Authentication previous = SecurityContextHolder.getContext().getAuthentication();
+                HttpSession existing = request.getSession(false);
 
-        // 2. Get this browser's session, creating it if needed
-        String currentId = request.getSession().getId();
+                if (existing != null
+                                && previous != null
+                                && !(previous instanceof AnonymousAuthenticationToken)
+                                && !previous.getName().equals(username)) {
+                        existing.invalidate(); // a different user: discard their data
+                }
+                // 1. Describe who the user is and what they may access
+                List<GrantedAuthority> authorities = Arrays.stream(roles)
+                                .<GrantedAuthority>map(r -> new SimpleGrantedAuthority("ROLE_" + r))
+                                .toList();
 
-        // 3. Delete this user's other sessions
-        sessions.findByPrincipalName(username).keySet().stream()
-                .filter(id -> !id.equals(currentId))
-                .forEach(sessions::deleteById);
+                var auth = UsernamePasswordAuthenticationToken.authenticated(username, null, authorities);
 
-        // 4. Give the current session a new ID
-        request.changeSessionId();
+                SecurityContext context = SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(auth);
 
-        // 5. Apply the identity now and save it for later requests
-        SecurityContextHolder.setContext(context);
-        repository.saveContext(context, request, response);
-    }
+                // 2. Get this browser's session, creating it if needed
+                String currentId = request.getSession().getId();
 
-    public void updateRoles(Authentication current, Collection<String> add, Collection<String> remove,
-            HttpServletRequest request, HttpServletResponse response) {
+                // 3. Delete this user's other sessions
+                sessions.findByPrincipalName(username).keySet().stream()
+                                .filter(id -> !id.equals(currentId))
+                                .forEach(sessions::deleteById);
 
-        Set<GrantedAuthority> authorities = new HashSet<>(current.getAuthorities());
-        remove.forEach(r -> authorities.remove(new SimpleGrantedAuthority("ROLE_" + r)));
-        add.forEach(r -> authorities.add(new SimpleGrantedAuthority("ROLE_" + r)));
+                // 4. Give the current session a new ID
+                request.changeSessionId();
 
-        var auth = UsernamePasswordAuthenticationToken.authenticated(
-                current.getPrincipal(), null, authorities);
+                // 5. Apply the identity now and save it for later requests
+                SecurityContextHolder.setContext(context);
+                repository.saveContext(context, request, response);
+        }
 
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(auth);
+        public void updateRoles(Authentication current, Collection<String> add, Collection<String> remove,
+                        HttpServletRequest request, HttpServletResponse response) {
 
-        request.changeSessionId();
-        SecurityContextHolder.setContext(context);
-        repository.saveContext(context, request, response);
-    }
+                Set<GrantedAuthority> authorities = new HashSet<>(current.getAuthorities());
+                remove.forEach(r -> authorities.remove(new SimpleGrantedAuthority("ROLE_" + r)));
+                add.forEach(r -> authorities.add(new SimpleGrantedAuthority("ROLE_" + r)));
+
+                var auth = UsernamePasswordAuthenticationToken.authenticated(
+                                current.getPrincipal(), null, authorities);
+
+                SecurityContext context = SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(auth);
+
+                request.changeSessionId();
+                SecurityContextHolder.setContext(context);
+                repository.saveContext(context, request, response);
+        }
+
+        public void endSession(HttpServletRequest request, HttpServletResponse response) {
+                new SecurityContextLogoutHandler().logout(request, response,
+                                SecurityContextHolder.getContext().getAuthentication());
+        }
+
+        public boolean hasRole(String role) {
+                Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                return auth != null
+                                && auth.isAuthenticated()
+                                && auth.getAuthorities().stream()
+                                                .anyMatch(a -> a.getAuthority().equals("ROLE_" + role));
+        }
+
 }

@@ -10,4 +10,9 @@ public class VehiclePageController {
     public String vehiclesPage(){
         return "vehicles";
     }
+
+    @GetMapping("/vehicle/add")
+    public String vehicleAddPage(){
+        return "addVehicle";
+    }
 }

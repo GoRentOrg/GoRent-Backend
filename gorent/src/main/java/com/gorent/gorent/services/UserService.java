@@ -1,6 +1,8 @@
 package com.gorent.gorent.services;
 
 import java.time.Instant;
+import java.util.Optional;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,11 +12,13 @@ import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.DTOs.UserInfo;
 import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
+import com.gorent.gorent.entity.User.AccountStatus;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.exceptions.UserExistsException;
 import com.gorent.gorent.repository.StreetRepository;
 import com.gorent.gorent.repository.TempUserRepository;
 import com.gorent.gorent.repository.UserRepository;
+import com.gorent.gorent.configurations.Constants;
 
 @Service 
 public class UserService {
@@ -104,5 +108,10 @@ public class UserService {
             .orElseThrow(()->new ResourceNotFoundException("User", username));
         
         return getUserInfoHelper(user);
+    }
+
+    @Transactional 
+    public void deleteTempUser(Long tempUserId){
+        tempUserRepo.deleteById(tempUserId);
     }
 }

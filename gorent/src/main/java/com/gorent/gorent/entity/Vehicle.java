@@ -35,7 +35,7 @@ public class Vehicle {
     @Column(name = "ownership_year", nullable = false)
     private Integer ownershipYear;
 
-    @Column(name = "base_daily_price", nullable = false, precision = 12, scale = 2)
+    @Column(name = "base_daily_price", nullable = true, precision = 12, scale = 2)
     private BigDecimal baseDailyPrice;
 
     @Enumerated(EnumType.STRING)
@@ -53,6 +53,17 @@ public class Vehicle {
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleAvailabilityBlock> availabilityBlocks = new ArrayList<>();
+
+    public Vehicle(User owner, VehicleCategory category, String make, String model, Integer ownershipYear,
+            BigDecimal baseDailyPrice, String description) {
+        this.owner = owner;
+        this.category = category;
+        this.make = make;
+        this.model = model;
+        this.ownershipYear = ownershipYear;
+        this.baseDailyPrice = baseDailyPrice;
+        this.description = description;
+    }
 
     public Vehicle() {
     }

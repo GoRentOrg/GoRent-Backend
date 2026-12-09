@@ -1,47 +1,238 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="en"
+  dir="ltr"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${#locale.language}"
+  th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}"
+>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login</title>
-    <link rel="stylesheet" th:href="@{/css/register.css}">
-    <script th:src="@{/js/login.js}" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-doc-title="doc.title" th:text="#{login.docTitle}">GoRent - Driver Sign In</title>
+  <meta name="description" content="Sign in to your GoRent account to unlock vehicles, review reservation vouchers, and manage your driver profile.">
+  <!-- Shared Theme CSS -->
+  <link rel="stylesheet" href="/css/shared.css" th:href="@{/css/shared.css}">
+  <!-- Page-Specific CSS -->
+  <link rel="stylesheet" href="/css/login.css" th:href="@{/css/login.css}">
 </head>
-<body>
-<main class="card" th:data-csrf-url="@{/api/csrf}">
-    <h1>Log in</h1>
-    <p id="progress" class="progress">Step 1 of 2</p>
+<body th:classappend="${#locale.language == 'ar'} ? 'rtl' : ''">
+  <!-- Minimal Header: Logo + Language + Theme Only -->
+  <header class="app-navbar">
+    <div class="app-container">
+      <a href="/" th:href="@{/}" class="nav-brand" aria-label="GoRent Home">
+        <img src="/assets/gorent-logo.svg" th:src="@{/assets/gorent-logo.svg}" alt="GoRent" class="brand-logo">
+        <div>
+          <div data-i18n="brand.name" th:text="#{brand.name}">GoRent</div>
+        </div>
+      </a>
 
-    <!-- Step 1: username and password -->
-    <form id="login-form" class="step" method="post"
-          th:data-url="@{/api/account/login}">
-        <label for="username">Username</label>
-        <input id="username" name="username" type="text"
-               maxlength="30" autocomplete="username" required>
+      <div class="nav-actions">
+        <a
+          id="lang-toggle-btn"
+          class="icon-btn"
+          href="?lang=ar"
+          th:href="@{''(lang=${#locale.language == 'ar' ? 'en' : 'ar'})}"
+          th:text="${#locale.language == 'ar' ? 'EN' : 'عربي'}"
+          th:title="#{nav.toggleLanguage}"
+          title="Switch language"
+        >عربي</a>
+        <button
+          id="theme-toggle-btn"
+          class="icon-btn"
+          aria-label="Toggle Theme"
+          th:title="#{nav.toggleTheme}"
+          type="button"
+        >☀️</button>
+      </div>
+    </div>
+  </header>
 
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password"
-               maxlength="72" autocomplete="current-password" required>
+  <!-- Main Content Viewport -->
+  <main class="app-container" style="flex: 1; display: flex; align-items: center; justify-content: center;">
+    <div class="login-wrapper">
+      <!-- Page Header -->
+      <div class="auth-header">
+        <h1 data-i18n="login.heading" th:text="#{login.heading}">Sign In to GoRent</h1>
+        <p data-i18n="login.subtitle" th:text="#{login.subtitle}">Access your vehicles, digital Bluetooth car keys, and rental trip receipts.</p>
+      </div>
 
-        <button type="submit">Log in</button>
-    </form>
+      <!-- Login Card -->
+      <div class="app-card auth-card">
+        <!-- 2-Step Indicator (Step 1: Credentials -> Step 2: Conditional 2FA OTP) -->
+        <div class="login-steps" role="list" aria-label="Sign In Steps">
+          <div id="login-stepper-1" class="login-step-item active" role="listitem">
+            <span class="login-step-dot">1</span>
+            <span data-i18n="login.step1.title" th:text="#{login.step1.title}">Credentials</span>
+          </div>
+          <div id="login-stepper-2" class="login-step-item" role="listitem">
+            <span class="login-step-dot">2</span>
+            <span data-i18n="login.step2.title" th:text="#{login.step2.title}">2FA Verification</span>
+          </div>
+        </div>
 
-    <!-- Step 2: verification (placeholder) -->
-    <form id="verify-form" class="step" method="post"
-          th:data-url="@{/api/otp/verify}"
-          th:data-regenerate-url="@{/api/otp/regenerate}"
-          th:data-success-url="@{/success}" hidden>
-        <label for="otp">Verification code</label>
-        <input id="otp" name="otp" type="text"
-               minlength="6" maxlength="6" autocomplete="one-time-code"
-               autocapitalize="off" spellcheck="false" required>
-        <small>Enter the 6-character code we sent to your email.</small>
+        <!-- Alert Notification Container (supports both Thymeleaf server alerts & client JS alerts) -->
+        <div id="alert-container">
+          <div th:if="${errorMessage}" class="app-alert alert-error" role="alert">
+            <span>⚠️</span>
+            <span th:text="${errorMessage}"></span>
+          </div>
+          <div th:if="${successMessage}" class="app-alert alert-success" role="alert">
+            <span>✓</span>
+            <span th:text="${successMessage}"></span>
+          </div>
+        </div>
 
-        <button type="submit">Verify</button>
-        <button type="button" id="resend" class="secondary">Resend code</button>
-    </form>
+        <!-- STEP 1: Username & Password -->
+        <section id="login-step-1" class="step-panel active">
+          <form id="login-form" th:action="@{/api/account/login}" method="post" novalidate>
+            <div class="app-input-group">
+              <label class="app-label" for="username" data-i18n="login.username.label" th:text="#{login.username.label}">Username</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="app-input"
+                placeholder="Enter your username"
+                data-i18n-placeholder="login.username.placeholder"
+                th:placeholder="#{login.username.placeholder}"
+                autocomplete="username"
+                required
+              >
+              <div class="input-feedback"></div>
+            </div>
 
-    <p id="message" class="message" role="alert"></p>
-</main>
+            <div class="app-input-group">
+              <label class="app-label" for="password" data-i18n="login.password.label" th:text="#{login.password.label}">Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="app-input"
+                  placeholder="Enter your password"
+                  data-i18n-placeholder="login.password.placeholder"
+                  th:placeholder="#{login.password.placeholder}"
+                  autocomplete="current-password"
+                  required
+                >
+                <button type="button" id="toggle-password" class="input-icon-btn" aria-label="Show password">👁️</button>
+              </div>
+              <div class="input-feedback"></div>
+            </div>
+
+            <div class="login-options">
+              <button type="button" id="forgot-btn" class="forgot-btn" data-i18n="login.forgot" th:text="#{login.forgot}">
+                Forgot password?
+              </button>
+            </div>
+
+            <button type="submit" id="submit-btn" class="app-btn-primary" data-i18n="login.submit" th:text="#{login.submit}">
+              Login
+            </button>
+          </form>
+        </section>
+
+        <!-- STEP 2: Conditional 2FA OTP Verification -->
+        <section id="login-step-2" class="step-panel">
+          <div class="otp-context-box">
+            <span data-i18n="login.otp.prompt" th:text="#{login.otp.prompt}">Enter the 6-digit verification code for</span> <strong id="otp-account-label" data-i18n="login.otp.accountPlaceholder" th:text="#{login.otp.accountPlaceholder}">your account</strong>.
+          </div>
+
+          <form id="login-otp-form" th:action="@{/api/otp/verify}" method="post" novalidate>
+            <div class="app-input-group">
+              <label class="app-label" for="login-otp-code" data-i18n="login.otp.label" th:text="#{login.otp.label}">6-Digit Verification Code</label>
+              <input
+                type="text"
+                id="login-otp-code"
+                name="code"
+                class="app-input otp-input"
+                placeholder="000000"
+                data-i18n-placeholder="login.otp.placeholder"
+                th:placeholder="#{login.otp.placeholder}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="\d{6}"
+                maxlength="6"
+                required
+              >
+              <div class="input-feedback"></div>
+            </div>
+
+            <button type="submit" id="verify-login-otp-btn" class="app-btn-primary" data-i18n="login.otp.verify" th:text="#{login.otp.verify}">
+              Verify
+            </button>
+
+            <div class="otp-actions-row">
+              <button type="button" id="resend-login-otp-btn" class="app-btn-secondary" data-i18n="login.otp.resend" th:text="#{login.otp.resend}">
+                Resend
+              </button>
+              <button type="button" id="cancel-login-otp-btn" class="app-btn-cancel" data-i18n="login.otp.cancel" th:text="#{login.otp.cancel}">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Switch to Registration Link -->
+        <div class="auth-switch-link">
+          <span data-i18n="login.noAccount" th:text="#{login.noAccount}">Don't have an account yet?</span>
+          <a href="/register" th:href="@{/register}" data-i18n="login.registerLink" th:text="#{login.registerLink}">Register here</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgot-modal" class="modal-backdrop" style="display: none;">
+    <div class="app-card modal-card">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 800; color: var(--text-color);" data-i18n="login.modal.title" th:text="#{login.modal.title}">Reset Your Password</h3>
+        <button type="button" id="close-forgot-modal" class="close-btn">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted-color); margin-bottom: var(--space-2);" data-i18n="login.modal.desc" th:text="#{login.modal.desc}">
+        Enter your registered GoRent email address to request password assistance.
+      </p>
+      <div id="reset-alert"></div>
+      <form id="forgot-form">
+        <div class="app-input-group">
+          <label class="app-label" for="reset-email" data-i18n="login.modal.emailLabel" th:text="#{login.modal.emailLabel}">Account Email</label>
+          <input
+            type="email"
+            id="reset-email"
+            class="app-input"
+            placeholder="name@example.com"
+            data-i18n-placeholder="login.modal.emailPlaceholder"
+            th:placeholder="#{login.modal.emailPlaceholder}"
+            required
+          >
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+          <button type="submit" class="app-btn-primary" style="width: auto; padding: 10px 18px;" data-i18n="login.modal.submit" th:text="#{login.modal.submit}">
+            Submit Request
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer (Hassan's Design) -->
+  <footer class="app-footer">
+    <div class="app-container">
+      <div>
+        <strong data-i18n="footer.brand" th:text="#{footer.brand}">GoRent Mobility Systems</strong> · <span data-i18n="footer.tagline" th:text="#{footer.tagline}">Premium Vehicle Rental Platform</span>
+      </div>
+      <div class="footer-links">
+        <a href="/login" th:href="@{/login}" data-i18n="nav.login" th:text="#{nav.login}">Login</a>
+        <a href="/register" th:href="@{/register}" data-i18n="nav.register" th:text="#{nav.register}">Register</a>
+        <a href="/dashboard" th:href="@{/dashboard}" data-i18n="nav.profile" th:text="#{nav.profile}">Profile</a>
+        <a href="/settings/settings.html" th:href="@{/settings/settings.html}" data-i18n="nav.settings" th:text="#{nav.settings}">Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/shared.js" th:src="@{/js/shared.js}"></script>
+  <script type="module" src="/js/login.js" th:src="@{/js/login.js}"></script>
 </body>
 </html>

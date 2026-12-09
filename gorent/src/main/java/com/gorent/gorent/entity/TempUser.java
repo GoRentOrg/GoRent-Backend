@@ -6,8 +6,7 @@ import java.time.Instant;
 @Entity
 @Table(name = "temp_users",
         uniqueConstraints = {
-                @UniqueConstraint(name = "uq_temp_users_username", columnNames = "username"),
-                @UniqueConstraint(name = "uq_temp_users_email", columnNames = "email")
+                @UniqueConstraint(name = "uq_temp_users_username", columnNames = "username")
         })
 public class TempUser {
 
@@ -24,6 +23,17 @@ public class TempUser {
 
     @Column(name = "expire_at", nullable = false)
     private Instant expireAt;
+
+    @Column(name = "verified", nullable = false)
+    private Boolean verified = false;
+
+    public Boolean getVerified() {
+        return verified;
+    }
+
+    public void setVerified(Boolean verified) {
+        this.verified = verified;
+    }
 
     public TempUser(String username, String email, Instant expireAt) {
         this.username = username;
@@ -46,11 +56,3 @@ public class TempUser {
     public Instant getExpireAt() { return expireAt; }
     public void setExpireAt(Instant expireAt) { this.expireAt = expireAt; }
 }
-
-//TempUser vs PENDING_VERIFICATION — pick ONE. His DDL comment says "Registration uses a PENDING_VERIFICATION user row before OTP insertion",
-// while your note says add temp_users. These are two homes for the same thing. Also: your 4-field temp_users has no password_hash,
-// so a registration couldn't complete from it. My recommendation: skip temp_users, keep users rows with PENDING_VERIFICATION + an OTPRequests row of type register
-// .  included TempUser.java anyway
-
-//rename 'Login','register','email change LOGIN, REGISTER, EMAIL_CHANGE
-//

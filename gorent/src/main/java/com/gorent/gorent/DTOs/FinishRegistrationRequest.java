@@ -29,8 +29,6 @@ public class FinishRegistrationRequest {
     @PositiveOrZero
     private Long location;
 
-
-
     // Date of birth
     @NotNull(message = "Date of birth is required")
     @AgeRange(min = 18, max = 120)

@@ -2,12 +2,17 @@ package com.gorent.gorent.services;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
+
+import javax.management.RuntimeOperationsException;
+import javax.naming.OperationNotSupportedException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gorent.gorent.DTOs.OtpInfo;
 import com.gorent.gorent.entity.Otp;
+import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.repository.OtpRepository;
@@ -92,5 +97,20 @@ public class AuthService {
         emailService.sendHtml(email, "Email Verification One-Time passcode", "email/otp-verification.html", Map.of("code", newOTP));
 
         return otpId;
+    }
+
+    @Transactional 
+    public void deleteOTP(Long otpID){
+        otpRepo.deleteById(otpID);
+    }
+
+    // currently not supported or implemented
+    public void verifyUser(){
+        throw new UnsupportedOperationException();
+    }
+
+    // currently not supported or implemented
+    public void verifyVehicle(){
+        throw new UnsupportedOperationException();
     }
 }

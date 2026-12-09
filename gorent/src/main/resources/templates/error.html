@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Error | GoRent</title>
+<link rel="stylesheet" href="/css/theme.css" th:href="@{/css/theme.css}">
+<link rel="stylesheet" href="/css/pages.css" th:href="@{/css/pages.css}">
+<link rel="stylesheet" href="/css/shared.css" th:href="@{/css/shared.css}">
+<script>try{if(localStorage.getItem('gorent-theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
+<script defer src="/js/app.js" th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar site-header"><div class="shell header-inner">
+<a class="brand" href="/" th:href="@{/}" aria-label="GoRent Home"><span class="brand-mark" aria-hidden="true">G</span><span>GoRent</span><span class="ksa">KSA</span></a>
+<div class="nav-actions"><button class="icon-action" type="button" data-theme-toggle aria-label="Toggle Theme" title="Toggle theme"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M2 12h2m16 0h2M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button>
+<a class="site-btn ghost" href="/login" th:href="@{/login}">Log In</a><a class="site-btn primary-button" href="/register" th:href="@{/register}">Register</a></div>
+</div></header>
+<main id="main-content" class="error-main"><div class="shell"><div class="error-content">
+<div class="error-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></div>
+<div class="badge">UNEXPECTED ERROR</div>
+<p class="error-code" th:text="${status != null ? status : 'Error'}">Error</p>
+<h1>Something went wrong.</h1><p>We could not complete your request right now. Please return to the home page and try again later.</p>
+<div class="error-buttons"><a class="site-btn primary-button" href="/" th:href="@{/}">Back to Home</a><a class="site-btn secondary-button" href="/privacy-policy" th:href="@{/privacy-policy}">Privacy Policy</a></div>
+<div class="error-help">For your privacy, technical details are not shown here. If the problem continues, please contact support using the details in the Terms of Service.</div>
+</div></div></main>
+<footer class="site-footer"><div class="shell"><div class="footer-meta"><span>GoRent — Peer-to-peer vehicle rental in Saudi Arabia</span><div class="footer-legal"><a href="/terms-of-service" th:href="@{/terms-of-service}">Terms of Service</a><a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy Policy</a></div></div></div></footer>
+</body></html>

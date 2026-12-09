@@ -22,20 +22,22 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                        .requestMatchers("/index.html").permitAll()
-                        .requestMatchers("/", "/error", "/login", "/register").permitAll()
+                        .requestMatchers("/index.html", "/assets/**", "/css/**").permitAll()
+                        .requestMatchers("/", "/error", "/login", "/register", "/pp", "/terms", "/privacy-policy", "/terms-of-service").permitAll()
                         .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start",
                                 "/api/account/login", "/api/vehicle/get/**", "/api/vehicle/get-short/**")
                         .permitAll()
                         .requestMatchers("/api/otp/verify", "/api/otp/regenerate")
-                        .hasAnyRole("REG_STARTED", "LOGIN_STARTED")
-                        .requestMatchers("/api/account/register/finish").hasRole("REG_VERIFIED")
-                        .anyRequest().hasRole("USER"))
+                        .hasAnyRole(Constants.Session.Roles.Registration.STARTED, Constants.Session.Roles.Login.STARTED)
+                        .requestMatchers("/api/account/register/cancel").hasAnyRole(Constants.Session.Roles.Registration.VERIFIED, Constants.Session.Roles.Registration.STARTED)
+                        .requestMatchers("/api/account/login/cancel").hasRole(Constants.Session.Roles.Login.STARTED)
+                        .requestMatchers("/api/account/register/finish").hasRole(Constants.Session.Roles.Registration.VERIFIED)
+                        .anyRequest().hasRole(Constants.Session.Roles.BASIC_USER))
                 .logout(logout -> logout
-                        .logoutUrl("/logout") // default, shown for clarity
+                        .logoutUrl("/logout") 
                         .logoutSuccessUrl("/login")
-                        .invalidateHttpSession(true) // default
-                        .deleteCookies("SESSION")) // Spring Session's cookie name
+                        .invalidateHttpSession(true)
+                        .deleteCookies("SESSION"))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")));
 

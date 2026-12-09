@@ -3,12 +3,12 @@ package com.gorent.gorent.controllers.REST_API;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.gorent.gorent.DTOs.OtpVerifyRequest;
+import com.gorent.gorent.configurations.Constants;
 import com.gorent.gorent.entity.Otp;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.services.AuthService;
@@ -28,12 +28,6 @@ public class AuthController {
         this.authService = authService;
     }
 
-    private boolean hasRole(String role) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_" + role));
-    }
-
     @PostMapping("/api/otp/verify")
     public ResponseEntity<Void> otpVerify(@Valid @RequestBody OtpVerifyRequest otpReq, Authentication auth,
             HttpServletRequest request,
@@ -42,25 +36,25 @@ public class AuthController {
         var session = request.getSession(false);
         Long otpID;
 
-        if (session.getAttribute("OTP_ID") instanceof Long t)
+        if (session.getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long t)
             otpID = t;
         else
             throw new IllegalStateException("OTP_ID not exists");
 
-        Otp.Purpose purpose = authService.validateOTP(otpID, auth.getName(), otpReq.getOtp());
+        Otp.Purpose purpose = authService.validateOTP(otpID, auth.getName(), otpReq.getCode());
 
         if (purpose == null)
             throw new ResourceNotFoundException("OTP");
 
-        if (hasRole("LOGIN_STARTED") && purpose.compareTo(Otp.Purpose.LOGIN) == 0) {
+        if (sessionService.hasRole("LOGIN_STARTED") && purpose.compareTo(Otp.Purpose.LOGIN) == 0) {
             sessionService.createSession(auth.getName(), request, response, "USER");
-        } else if (hasRole("REG_STARTED") && purpose.compareTo(Otp.Purpose.SIGNUP) == 0) {
+        } else if (sessionService.hasRole("REG_STARTED") && purpose.compareTo(Otp.Purpose.SIGNUP) == 0) {
             sessionService.createSession(auth.getName(), request, response, "REG_VERIFIED");
         } else {
             throw new IllegalStateException("Purpose not registered");
         }
         session = request.getSession(false);
-        session.removeAttribute("OTP_ID");
+        session.removeAttribute(Constants.Session.Attributes.OTP_ID);
         return ResponseEntity.ok().build();
     }
 
@@ -68,7 +62,7 @@ public class AuthController {
     public ResponseEntity<Void> otpRegenerate(Authentication auth, HttpServletRequest request) {
         
         var session = request.getSession(false);
-        Long otpID = session.getAttribute("OTP_ID") instanceof Long l? l : null;
+        Long otpID = session.getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long l? l : null;
         
         if (otpID == null)
             throw new IllegalStateException("OTP_ID must be defined");

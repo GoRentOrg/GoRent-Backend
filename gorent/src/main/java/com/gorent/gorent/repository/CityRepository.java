@@ -18,4 +18,6 @@ public interface CityRepository extends JpaRepository<City, Long> {
         FROM City c
         """)
     List<CityDetails> findAllDetails();
+
+    List<CityDetails> findAllByOrderByNameAsc();
 }
