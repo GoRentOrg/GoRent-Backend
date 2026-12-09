@@ -9,6 +9,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import org.springframework.data.jpa.repository.Modifying;
+import com.gorent.gorent.entity.UserAccount.AccountStatus;
+import java.time.LocalDateTime;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -90,4 +94,17 @@ public interface UserRepository extends JpaRepository<UserAccount, Long> {
             "JOIN u.street s JOIN s.city c " +
             "WHERE u.userId IN :userIds")
     List<UserDetails> findDetailsByUserIds(@Param("userIds") List<Long> userIds);
+
+
+    // Scheduled sweep for registrations that never verified.
+// Call from a @Transactional method. OTP rows go with them (ON DELETE CASCADE).
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM UserAccount u WHERE u.accountStatus = :status AND u.createdAt < :before")
+    int deleteUnverifiedBefore(@Param("status") AccountStatus status,
+                               @Param("before") LocalDateTime before);
+
+
+
+
+
 }

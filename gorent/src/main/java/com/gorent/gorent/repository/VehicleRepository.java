@@ -9,7 +9,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,4 +83,16 @@ public interface VehicleRepository
             "FROM Vehicle v JOIN v.owner o JOIN v.category cat " +
             "WHERE o.userId = :ownerId")
     List<VehicleDetails> findDetailsByOwnerId(@Param("ownerId") Long ownerId);
+
+
+
+
+    // Row lock for every operation that changes occupied dates.
+// Must be called inside a @Transactional method.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT v FROM Vehicle v WHERE v.vehicleId = :id")
+    Optional<Vehicle> findByIdForUpdate(@Param("id") Long id);
+
+
+
 }

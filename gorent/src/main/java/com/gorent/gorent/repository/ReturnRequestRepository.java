@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import java.time.LocalDate;
+import com.gorent.gorent.entity.RentalTerms;
 
 import java.util.List;
 
@@ -24,4 +26,15 @@ public interface ReturnRequestRepository extends JpaRepository<ReturnRequest, Lo
             "WHERE rr.requestStatus = :status " +
             "AND (rr.ownerConfirmAt IS NULL OR rr.renterConfirmAt IS NULL)")
     List<ReturnRequest> findOverdue(@Param("status") ReturnRequestStatus status);
+
+    // Truly overdue: still waiting on a confirmation AND the rental end date has passed.
+    @Query("SELECT rr FROM ReturnRequest rr JOIN RentalTerms t ON t.request = rr.request " +
+            "WHERE rr.requestStatus = :status AND t.endDate < :today " +
+            "AND (rr.ownerConfirmAt IS NULL OR rr.renterConfirmAt IS NULL)")
+    List<ReturnRequest> findOverdueAsOf(@Param("status") ReturnRequestStatus status,
+                                        @Param("today") LocalDate today);
+
+
+
+
 }
