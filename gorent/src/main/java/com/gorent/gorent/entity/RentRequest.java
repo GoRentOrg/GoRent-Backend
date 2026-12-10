@@ -43,6 +43,12 @@ public class RentRequest {
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expiresAt;
 
+    public RentRequest(Vehicle vehicle, User renter, LocalDateTime expiresAt) {
+        this.vehicle = vehicle;
+        this.renter = renter;
+        this.expiresAt = expiresAt;
+    }
+
     public RentRequest() {
     }
 

@@ -9,9 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
 import com.gorent.gorent.DTOs.ShortUserInfo;
+import com.gorent.gorent.DTOs.UserEmail;
 import com.gorent.gorent.DTOs.UserInfo;
 import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
+import com.gorent.gorent.entity.UserDetails;
+import com.gorent.gorent.entity.UserSimple;
 import com.gorent.gorent.entity.User.AccountStatus;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.exceptions.UserExistsException;
@@ -92,26 +95,31 @@ public class UserService {
         return new ShortUserInfo(user.get().getId(), user.get().getUsername(), user.get().getEmail(), null);
     }
 
-    public UserInfo getUserInformation(Long id){
-        User user = userRepo.findById(id)
-            .orElseThrow(()->new ResourceNotFoundException("User", id));
-        
-        return getUserInfoHelper(user);
-    }
-
-    private UserInfo getUserInfoHelper(User user){
-        return new UserInfo(user.getUsername(), user.getEmail());
-    }
-
-    public UserInfo getUserInformation(String username){
-        User user = userRepo.findByUsername(username)
+    public UserDetails getUserDetails(String username){
+        return userRepo.findDetailsByUsername(username)
             .orElseThrow(()->new ResourceNotFoundException("User", username));
-        
-        return getUserInfoHelper(user);
+    }
+    public UserDetails getUserDetails(Long id){
+        return userRepo.findDetailsById(id)
+            .orElseThrow(()->new ResourceNotFoundException("User", id));   
+    }
+    public UserDetails getUserDetails(UserEmail email){
+        return userRepo.findDetailsByEmail(email.getEmail())
+            .orElseThrow(()->new ResourceNotFoundException("User", email.getEmail()));   
     }
 
     @Transactional 
     public void deleteTempUser(Long tempUserId){
         tempUserRepo.deleteById(tempUserId);
+    }
+
+    @Transactional 
+    public void deleteUser(Long userId){
+        userRepo.deleteById(userId);
+    }
+
+    public boolean passwordMatches(Long userId, String password){
+        Optional<UserSimple> user = userRepo.findSimpleById(userId);
+        return user.isPresent() && passwordEncoder.matches(password, user.get().getPasswordHash());
     }
 }

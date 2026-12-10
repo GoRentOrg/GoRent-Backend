@@ -1,5 +1,7 @@
 package com.gorent.gorent.controllers.REST_API;
 
+import java.time.Instant;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -36,8 +38,9 @@ public class AuthController {
         var session = request.getSession(false);
         Long otpID;
 
-        if (session.getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long t)
+        if (session.getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long t){
             otpID = t;
+        }
         else
             throw new IllegalStateException("OTP_ID not exists");
 
@@ -50,7 +53,11 @@ public class AuthController {
             sessionService.createSession(auth.getName(), request, response, "USER");
         } else if (sessionService.hasRole("REG_STARTED") && purpose.compareTo(Otp.Purpose.SIGNUP) == 0) {
             sessionService.createSession(auth.getName(), request, response, "REG_VERIFIED");
-        } else {
+        } else if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER) && purpose.compareTo(Otp.Purpose.GENERAL) == 0 ){
+            session.setAttribute(Constants.Session.Attributes.VERIFIED, true);
+            session.setAttribute(Constants.Session.Attributes.VERIFIED_EXPIRE, Instant.now().plusSeconds(60 * 30)); // verified for 30 minutes
+        }
+         else {
             throw new IllegalStateException("Purpose not registered");
         }
         session = request.getSession(false);

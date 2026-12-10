@@ -1,23 +1,35 @@
 package com.gorent.gorent.repository;
 
-import com.gorent.gorent.entity.RentRequest;
-import com.gorent.gorent.entity.RentRequest.RequestStatus;
-import com.gorent.gorent.entity.RentRequest.RentalStatus;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
-import java.util.List;
+import com.gorent.gorent.entity.RentRequest;
+import com.gorent.gorent.entity.RentRequest.RentalStatus;
+import com.gorent.gorent.entity.RentRequest.RequestStatus;
 
 @Repository
 public interface RentRequestRepository extends JpaRepository<RentRequest, Long> {
 
-    @Query("SELECT r FROM RentRequest r " +
-            "WHERE r.renter.id = :renterId AND r.requestStatus IN :statuses")
-    List<RentRequest> findByRenter(@Param("renterId") Long renterId,
-                                   @Param("statuses") List<RequestStatus> statuses);
+    @Query("""
+        SELECT r 
+        FROM RentRequest r 
+        WHERE r.renter.id = :renterId 
+                AND r.requestStatus IN :statuses
+        """)
+    Page<RentRequest> findByRenter(@Param("renterId") Long renterId,
+                                   @Param("statuses") List<RequestStatus> statuses,
+                                        Pageable pageable);
+
+    Page<RentRequest> findByVehicleOwnerId(Long ownerId, Pageable pageable);
 
     @Query("SELECT COUNT(r) > 0 FROM RentRequest r " +
             "WHERE r.renter.id = :renterId " +
@@ -47,4 +59,11 @@ public interface RentRequestRepository extends JpaRepository<RentRequest, Long> 
                                              List<RentalStatus> activeStatuses,
                                              @Param("startDate") LocalDate startDate,
                                              @Param("endDate") LocalDate endDate);
+
+    boolean existsByRequestIdAndRenterId(Long requestId, Long renterId);
+
+    boolean existsByVehicleOwnerIdAndRequestId(Long vehicleOwnerId, Long requestId);
+    boolean existsByRequestIdAndRentalStatusIn(Long requestId, Collection<String> statuses);
+
+    Optional<RentRequest> findByVehicleIdAndRentalStatusIn(Long vehicleId, Collection<RentalStatus> statuses);
 }

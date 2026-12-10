@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Authenticated Application Shared Navigation (from navbar template) -->
+<th:block th:fragment="appNavbar(activePage)">
+  <input type="checkbox" id="theme" class="sr-only" aria-label="Use light theme" th:aria-label="#{nav.toggleTheme}">
+  <input type="checkbox" id="menu-toggle" class="sr-only" aria-label="Open menu" th:aria-label="#{nav.menu}">
+
+  <header class="bar" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}">
+    <a class="brand" href="/" th:href="@{/}">
+      <img src="/assets/logo.svg" th:src="@{/assets/logo.svg}" alt="GoRent" class="brand-logo-sm">
+      <span class="brand-en" data-i18n="brand.name" th:text="#{brand.name}">GoRent</span>
+    </a>
+
+    <div class="panel" id="panel">
+      <nav class="menu" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" aria-label="Main">
+        <a
+          class="nav-btn"
+          href="/dashboard"
+          th:href="@{/dashboard}"
+          th:attr="aria-current=${activePage == 'dashboard' ? 'page' : null}"
+          data-i18n="nav.dashboard"
+          th:text="#{nav.dashboard}"
+        >Dashboard</a>
+        <a
+          class="nav-btn"
+          href="/browse"
+          th:href="@{/browse}"
+          th:attr="aria-current=${activePage == 'browse' ? 'page' : null}"
+          data-i18n="nav.browse"
+          th:text="#{nav.browse}"
+        >Browse</a>
+        <a
+          class="nav-btn"
+          href="/search"
+          th:href="@{/search}"
+          th:attr="aria-current=${activePage == 'search' ? 'page' : null}"
+          data-i18n="nav.search"
+          th:text="#{nav.search}"
+        >Search</a>
+        <a
+          class="nav-btn"
+          href="/rent-request"
+          th:href="@{/rent-request}"
+          th:attr="aria-current=${activePage == 'rent-request' ? 'page' : null}"
+          data-i18n="nav.rentRequest"
+          th:text="#{nav.rentRequest}"
+        >Rent Request</a>
+        <a
+          class="nav-btn"
+          href="/return-request"
+          th:href="@{/return-request}"
+          th:attr="aria-current=${activePage == 'return-request' ? 'page' : null}"
+          data-i18n="nav.returnRequest"
+          th:text="#{nav.returnRequest}"
+        >Return Request</a>
+        <a
+          class="nav-btn"
+          href="/settings"
+          th:href="@{/settings}"
+          th:attr="aria-current=${activePage == 'settings' ? 'page' : null}"
+        >
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span data-i18n="nav.settings" th:text="#{nav.settings}">Settings</span>
+        </a>
+      </nav>
+
+      <div class="tools">
+        <label for="theme" class="icon-btn theme-btn" title="Toggle Theme" th:title="#{nav.toggleTheme}">
+          <span class="when-dark">☀️</span>
+          <span class="when-light">🌙</span>
+        </label>
+        <a
+          id="lang-toggle-btn"
+          class="icon-btn"
+          href="?lang=ar"
+          th:href="@{''(lang=${#locale.language == 'ar' ? 'en' : 'ar'})}"
+          th:text="${#locale.language == 'ar' ? 'EN' : 'عربي'}"
+          th:title="#{nav.toggleLanguage}"
+          title="Switch to Arabic"
+        >عربي</a>
+      </div>
+    </div>
+
+    <label for="menu-toggle" class="icon-btn burger" title="Menu" th:title="#{nav.menu}">
+      <span></span>
+      <span></span>
+      <span></span>
+    </label>
+  </header>
+
+  <label for="menu-toggle" class="backdrop"></label>
+</th:block>
+
+<!-- Public Auth Header for Login & Registration (Logo + Language + Theme only) -->
+<header th:fragment="authNavbar" class="app-navbar">
+  <div class="app-container">
+    <a href="/" th:href="@{/}" class="nav-brand" aria-label="GoRent Home">
+      <img src="/assets/logo.svg" th:src="@{/assets/logo.svg}" alt="GoRent" class="brand-logo">
+      <div>
+        <div data-i18n="brand.name" th:text="#{brand.name}">GoRent</div>
+      </div>
+    </a>
+
+    <div class="nav-actions">
+      <a
+        id="lang-toggle-btn"
+        class="icon-btn"
+        href="?lang=ar"
+        th:href="@{''(lang=${#locale.language == 'ar' ? 'en' : 'ar'})}"
+        th:text="${#locale.language == 'ar' ? 'EN' : 'عربي'}"
+        th:title="#{nav.toggleLanguage}"
+        title="Switch to Arabic"
+      >عربي</a>
+      <button
+        id="theme-toggle-btn"
+        class="icon-btn"
+        aria-label="Toggle Theme"
+        th:aria-label="#{nav.toggleTheme}"
+        th:title="#{nav.toggleTheme}"
+        title="Toggle Theme"
+        type="button"
+      >☀️</button>
+    </div>
+  </div>
+</header>
+
+</body>
+</html>

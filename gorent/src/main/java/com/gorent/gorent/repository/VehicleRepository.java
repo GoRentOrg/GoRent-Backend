@@ -1,5 +1,6 @@
 package com.gorent.gorent.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +19,7 @@ import com.gorent.gorent.entity.VehicleSummary;
 @Repository
 public interface VehicleRepository
         extends JpaRepository<Vehicle, Long>,
-        JpaSpecificationExecutor<Vehicle> {
+        JpaSpecificationExecutor<Vehicle>, VehicleSearchRepository {
 
     @Query("""
         SELECT new com.gorent.gorent.entity.VehicleDetails(
@@ -43,8 +44,9 @@ public interface VehicleRepository
             v.id, v.owner.username, v.model, v.make, v.category.name, v.baseDailyPrice
         )
         FROM Vehicle v
+        WHERE v.vehicleStatus IN :inStatuses
         """)
-    Page<VehicleSummary> findSummaries(Pageable pageable);
+    Page<VehicleSummary> findSummaries(Collection<Vehicle.VehicleStatus> inStatuses, Pageable pageable);
     
     boolean existsByOwnerIdAndId(Long userId, Long id);
 
@@ -53,7 +55,7 @@ public interface VehicleRepository
             v.id, v.owner.username, v.model, v.make, v.category.name, v.baseDailyPrice
         )
         FROM Vehicle v
-        WHERE v.owner.id = :uid
+        WHERE v.owner.id = :uid AND v.vehicleStatus IN :inStatuses
         """)
-    List<VehicleSummary> findSummariesByOwnerId(@Param("uid") Long userId);
+    List<VehicleSummary> findSummariesByOwnerIdAndStatuesIn(@Param("uid") Long userId, Collection<Vehicle.VehicleStatus> inStatuses);
 }

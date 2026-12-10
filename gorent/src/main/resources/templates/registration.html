@@ -1,39 +1,51 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}"
-  th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}">
-
+<html
+  lang="en"
+  dir="ltr"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${#locale.language}"
+  th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}"
+>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n-doc-title="doc.title" th:text="#{reg.docTitle}">GoRent - Driver Registration</title>
-  <meta name="description"
-    content="Register your GoRent driver account in three simple steps with email OTP verification.">
-  <meta name="_csrf" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:content="${_csrf.headerName}">
-  <!-- Shared Theme CSS -->
-  <link rel="stylesheet" th:href="@{/css/sharedLoginRegister.css}">
+  <meta name="description" content="Register your GoRent driver account in three simple steps with email OTP verification.">
+  <meta name="_csrf" th:content="${_csrf?.token}" content="">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}" content="">
+  <!-- Shared Login/Register Theme CSS -->
+  <link rel="stylesheet" href="/css/sharedLoginRegister.css" th:href="@{/css/sharedLoginRegister.css}">
   <!-- Page-Specific CSS -->
-  <link rel="stylesheet" th:href="@{/css/registration.css}">
+  <link rel="stylesheet" href="/css/registration.css" th:href="@{/css/registration.css}">
 </head>
-
-<body th:classappend="${#locale.language == 'ar'} ? 'rtl' : 'ltr'">
-  <!-- Minimal Header: Logo + Language + Theme Only -->
-  <header class="app-navbar">
+<body dir="ltr" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" th:classappend="${#locale.language == 'ar'} ? 'rtl' : ''">
+  <!-- Minimal Header: Logo + Language + Theme Only (Thymeleaf Fragment) -->
+  <header th:replace="~{fragments/navbar :: authNavbar}" class="app-navbar">
     <div class="app-container">
-      <a th:href="@{/}" class="nav-brand" aria-label="GoRent Home">
-        <img th:src="@{/assets/GoRentLogo.svg}" alt="GoRent" class="brand-logo">
+      <a href="/" th:href="@{/}" class="nav-brand" aria-label="GoRent Home">
+        <img src="/assets/gorent-logo.svg" th:src="@{/assets/gorent-logo.svg}" alt="GoRent" class="brand-logo">
         <div>
-          <div data-i18n="brand.name">GoRent</div>
+          <div data-i18n="brand.name" th:text="#{brand.name}">GoRent</div>
         </div>
       </a>
 
       <div class="nav-actions">
-        <a id="lang-toggle-btn" class="icon-btn" href="?lang=ar"
+        <a
+          id="lang-toggle-btn"
+          class="icon-btn"
+          href="?lang=ar"
           th:href="@{''(lang=${#locale.language == 'ar' ? 'en' : 'ar'})}"
-          th:text="${#locale.language == 'ar' ? 'EN' : 'عربي'}" th:title="#{nav.toggleLanguage}"
-          title="Switch language">عربي</a>
-        <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Theme" th:title="#{nav.toggleTheme}"
-          type="button">☀️</button>
+          th:text="${#locale.language == 'ar' ? 'EN' : 'عربي'}"
+          th:title="#{nav.toggleLanguage}"
+          title="Switch language"
+        >عربي</a>
+        <button
+          id="theme-toggle-btn"
+          class="icon-btn"
+          aria-label="Toggle Theme"
+          th:title="#{nav.toggleTheme}"
+          type="button"
+        >☀️</button>
       </div>
     </div>
   </header>
@@ -43,8 +55,8 @@
     <div class="registration-wrapper">
       <!-- Page Header -->
       <div class="auth-header">
-        <h1 data-i18n="reg.heading">Create Driver Account</h1>
-        <p data-i18n="reg.subtitle">Complete the three verification steps below to activate your GoRent account.</p>
+        <h1 data-i18n="reg.heading" th:text="#{reg.heading}">Create Driver Account</h1>
+        <p data-i18n="reg.subtitle" th:text="#{reg.subtitle}">Complete the three verification steps below to activate your GoRent account.</p>
       </div>
 
       <!-- Registration Card -->
@@ -54,22 +66,22 @@
           <div id="stepper-1" class="step-item active" role="listitem">
             <div class="step-number">1</div>
             <div class="step-meta">
-              <span class="step-caption" data-i18n="reg.step1.caption">Step 1</span>
-              <span class="step-title" data-i18n="reg.step1.shortTitle">Account Info</span>
+              <span class="step-caption" data-i18n="reg.step1.caption" th:text="#{reg.step1.caption}">Step 1</span>
+              <span class="step-title" data-i18n="reg.step1.shortTitle" th:text="#{reg.step1.shortTitle}">Account Info</span>
             </div>
           </div>
           <div id="stepper-2" class="step-item" role="listitem">
             <div class="step-number">2</div>
             <div class="step-meta">
-              <span class="step-caption" data-i18n="reg.step2.caption">Step 2</span>
-              <span class="step-title" data-i18n="reg.step2.shortTitle">Email OTP</span>
+              <span class="step-caption" data-i18n="reg.step2.caption" th:text="#{reg.step2.caption}">Step 2</span>
+              <span class="step-title" data-i18n="reg.step2.shortTitle" th:text="#{reg.step2.shortTitle}">Email OTP</span>
             </div>
           </div>
           <div id="stepper-3" class="step-item" role="listitem">
             <div class="step-number">3</div>
             <div class="step-meta">
-              <span class="step-caption" data-i18n="reg.step3.caption">Step 3</span>
-              <span class="step-title" data-i18n="reg.step3.shortTitle">Profile Details</span>
+              <span class="step-caption" data-i18n="reg.step3.caption" th:text="#{reg.step3.caption}">Step 3</span>
+              <span class="step-title" data-i18n="reg.step3.shortTitle" th:text="#{reg.step3.shortTitle}">Profile Details</span>
             </div>
           </div>
         </div>
@@ -89,33 +101,44 @@
         <!-- STEP 1: Start Registration (Username & Email) -->
         <section id="step-1-panel" class="step-panel active" aria-labelledby="step-1-heading">
           <div class="step-intro">
-            <h2 id="step-1-heading" data-i18n="reg.step1.heading" th:text="#{reg.step1.heading}">1. Choose Username &
-              Email</h2>
-            <p data-i18n="reg.step1.desc" th:text="#{reg.step1.desc}">We will send a 6-digit verification code (OTP) to
-              your email address.</p>
+            <h2 id="step-1-heading" data-i18n="reg.step1.heading" th:text="#{reg.step1.heading}">1. Choose Username & Email</h2>
+            <p data-i18n="reg.step1.desc" th:text="#{reg.step1.desc}">We will send a 6-digit verification code (OTP) to your email address.</p>
           </div>
 
-          <form id="step-1-form" th:action="@{/api/account/register/start}" method="post" novalidate>
+          <form id="step-1-form" th:action="@{/api/account/register/start}" th:method="post" method="post" novalidate>
             <div class="app-input-group">
-              <label class="app-label" for="username" data-i18n="reg.username.label"
-                th:text="#{reg.username.label}">Username</label>
-              <input type="text" id="username" name="username" class="app-input" placeholder="e.g. hussain_ahmed"
-                data-i18n-placeholder="reg.username.placeholder" th:placeholder="#{reg.username.placeholder}"
-                autocomplete="username" required>
+              <label class="app-label" for="username" data-i18n="reg.username.label" th:text="#{reg.username.label}">Username</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="app-input"
+                placeholder="e.g. hussain_ahmed"
+                data-i18n-placeholder="reg.username.placeholder"
+                th:placeholder="#{reg.username.placeholder}"
+                autocomplete="username"
+                required
+              >
               <div class="input-feedback"></div>
             </div>
 
             <div class="app-input-group">
-              <label class="app-label" for="email" data-i18n="reg.email.label" th:text="#{reg.email.label}">Email
-                Address</label>
-              <input type="email" id="email" name="email" class="app-input" placeholder="name@example.com"
-                data-i18n-placeholder="reg.email.placeholder" th:placeholder="#{reg.email.placeholder}"
-                autocomplete="email" required>
+              <label class="app-label" for="email" data-i18n="reg.email.label" th:text="#{reg.email.label}">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="app-input"
+                placeholder="name@example.com"
+                data-i18n-placeholder="reg.email.placeholder"
+                th:placeholder="#{reg.email.placeholder}"
+                autocomplete="email"
+                required
+              >
               <div class="input-feedback"></div>
             </div>
 
-            <button type="submit" id="step-1-submit-btn" class="app-btn-primary" data-i18n="reg.step1.submit"
-              th:text="#{reg.step1.submit}">
+            <button type="submit" id="step-1-submit-btn" class="app-btn-primary" data-i18n="reg.step1.submit" th:text="#{reg.step1.submit}">
               Register
             </button>
           </form>
@@ -124,42 +147,45 @@
         <!-- STEP 2: Email OTP Verification -->
         <section id="step-2-panel" class="step-panel" aria-labelledby="step-2-heading">
           <div class="step-intro">
-            <h2 id="step-2-heading" data-i18n="reg.step2.heading" th:text="#{reg.step2.heading}">2. Verify Your Email
-            </h2>
-            <p data-i18n="reg.step2.desc" th:text="#{reg.step2.desc}">Enter the 6-digit OTP sent to your email address
-              to unlock the final step.</p>
+            <h2 id="step-2-heading" data-i18n="reg.step2.heading" th:text="#{reg.step2.heading}">2. Verify Your Email</h2>
+            <p data-i18n="reg.step2.desc" th:text="#{reg.step2.desc}">Enter the 6-digit OTP sent to your email address to unlock the final step.</p>
           </div>
 
           <div class="otp-context-box">
             <div>
-              <span data-i18n="reg.otp.sentTo" th:text="#{reg.otp.sentTo}">OTP sent to</span> <strong
-                id="otp-target-email" data-i18n="reg.otp.emailPlaceholder" th:text="#{reg.otp.emailPlaceholder}">your
-                email</strong>
+              <span data-i18n="reg.otp.sentTo" th:text="#{reg.otp.sentTo}">OTP sent to</span> <strong id="otp-target-email" dir="auto" data-i18n="reg.otp.emailPlaceholder" th:text="#{reg.otp.emailPlaceholder}">your email</strong>
             </div>
           </div>
 
-          <form id="step-2-form" th:action="@{/api/otp/verify}" method="post" novalidate>
+          <form id="step-2-form" th:action="@{/api/otp/verify}" th:method="post" method="post" novalidate>
             <div class="app-input-group">
-              <label class="app-label" for="otp-code" data-i18n="reg.otp.label" th:text="#{reg.otp.label}">6-Digit
-                Verification Code (OTP)</label>
-              <input type="text" id="otp-code" name="code" class="app-input otp-input" placeholder="000000"
-                data-i18n-placeholder="reg.otp.placeholder" th:placeholder="#{reg.otp.placeholder}" inputmode="numeric"
-                autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required>
+              <label class="app-label" for="otp-code" data-i18n="reg.otp.label" th:text="#{reg.otp.label}">6-Digit Verification Code (OTP)</label>
+              <input
+                type="text"
+                id="otp-code"
+                name="code"
+                class="app-input otp-input"
+                placeholder="000000"
+                data-i18n-placeholder="reg.otp.placeholder"
+                th:placeholder="#{reg.otp.placeholder}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="\d{6}"
+                maxlength="6"
+                required
+              >
               <div class="input-feedback"></div>
             </div>
 
-            <button type="submit" id="verify-otp-btn" class="app-btn-primary" data-i18n="reg.otp.verify"
-              th:text="#{reg.otp.verify}">
+            <button type="submit" id="verify-otp-btn" class="app-btn-primary" data-i18n="reg.otp.verify" th:text="#{reg.otp.verify}">
               Verify
             </button>
 
             <div class="otp-actions-row">
-              <button type="button" id="resend-otp-btn" class="app-btn-secondary" data-i18n="reg.otp.resend"
-                th:text="#{reg.otp.resend}">
+              <button type="button" id="resend-otp-btn" class="app-btn-secondary" data-i18n="reg.otp.resend" th:text="#{reg.otp.resend}">
                 Resend
               </button>
-              <button type="button" id="cancel-step-2-btn" class="app-btn-cancel" data-i18n="reg.cancel"
-                th:text="#{reg.cancel}">
+              <button type="button" id="cancel-step-2-btn" class="app-btn-cancel" data-i18n="reg.cancel" th:text="#{reg.cancel}">
                 Cancel
               </button>
             </div>
@@ -169,37 +195,55 @@
         <!-- STEP 3: Finish Registration -->
         <section id="step-3-panel" class="step-panel" aria-labelledby="step-3-heading">
           <div class="step-intro">
-            <h2 id="step-3-heading" data-i18n="reg.step3.heading" th:text="#{reg.step3.heading}">3. Finish Registration
-            </h2>
-            <p data-i18n="reg.step3.desc" th:text="#{reg.step3.desc}">Provide your personal details, city and street,
-              and account password.</p>
+            <h2 id="step-3-heading" data-i18n="reg.step3.heading" th:text="#{reg.step3.heading}">3. Finish Registration</h2>
+            <p data-i18n="reg.step3.desc" th:text="#{reg.step3.desc}">Provide your personal details, city and street, and account password.</p>
           </div>
 
-          <form id="step-3-form" th:action="@{/api/account/register/finish}" method="post" novalidate>
+          <form id="step-3-form" th:action="@{/api/account/register/finish}" th:method="post" method="post" novalidate>
             <div class="form-grid-2">
               <div class="app-input-group">
-                <label class="app-label" for="fname" data-i18n="reg.fname.label" th:text="#{reg.fname.label}">First
-                  Name</label>
-                <input type="text" id="fname" name="fname" class="app-input" placeholder="First name"
-                  data-i18n-placeholder="reg.fname.placeholder" th:placeholder="#{reg.fname.placeholder}"
-                  autocomplete="given-name" required>
+                <label class="app-label" for="fname" data-i18n="reg.fname.label" th:text="#{reg.fname.label}">First Name</label>
+                <input
+                  type="text"
+                  id="fname"
+                  name="fname"
+                  class="app-input"
+                  placeholder="First name"
+                  data-i18n-placeholder="reg.fname.placeholder"
+                  th:placeholder="#{reg.fname.placeholder}"
+                  autocomplete="given-name"
+                  required
+                >
                 <div class="input-feedback"></div>
               </div>
 
               <div class="app-input-group">
-                <label class="app-label" for="lname" data-i18n="reg.lname.label" th:text="#{reg.lname.label}">Last
-                  Name</label>
-                <input type="text" id="lname" name="lname" class="app-input" placeholder="Last name"
-                  data-i18n-placeholder="reg.lname.placeholder" th:placeholder="#{reg.lname.placeholder}"
-                  autocomplete="family-name" required>
+                <label class="app-label" for="lname" data-i18n="reg.lname.label" th:text="#{reg.lname.label}">Last Name</label>
+                <input
+                  type="text"
+                  id="lname"
+                  name="lname"
+                  class="app-input"
+                  placeholder="Last name"
+                  data-i18n-placeholder="reg.lname.placeholder"
+                  th:placeholder="#{reg.lname.placeholder}"
+                  autocomplete="family-name"
+                  required
+                >
                 <div class="input-feedback"></div>
               </div>
             </div>
 
             <div class="app-input-group">
-              <label class="app-label" for="dob" data-i18n="reg.dob.label" th:text="#{reg.dob.label}">Date of
-                Birth</label>
-              <input type="date" id="dob" name="dob" class="app-input" autocomplete="bday" required>
+              <label class="app-label" for="dob" data-i18n="reg.dob.label" th:text="#{reg.dob.label}">Date of Birth</label>
+              <input
+                type="date"
+                id="dob"
+                name="dob"
+                class="app-input"
+                autocomplete="bday"
+                required
+              >
               <div class="input-feedback"></div>
             </div>
 
@@ -207,30 +251,23 @@
             <div class="location-section">
               <div class="location-header">
                 <span data-i18n="reg.location.heading" th:text="#{reg.location.heading}">Location</span>
-                <span class="location-region-tag" data-i18n="reg.location.country"
-                  th:text="#{reg.location.country}">Saudi Arabia</span>
+                <span class="location-region-tag" data-i18n="reg.location.country" th:text="#{reg.location.country}">Saudi Arabia</span>
               </div>
               <div class="form-grid-2">
                 <div class="app-input-group">
-                  <label class="app-label" for="city" data-i18n="reg.city.label"
-                    th:text="#{reg.city.label}">City</label>
+                  <label class="app-label" for="city" data-i18n="reg.city.label" th:text="#{reg.city.label}">City</label>
                   <select id="city" name="city" class="app-input" required>
-                    <option value="" data-i18n="reg.city.placeholder" th:text="#{reg.city.placeholder}">Select City
-                    </option>
-                    <option th:if="${cities != null}" th:each="city : ${cities}" th:value="${city.id}"
-                      th:text="${city.name}"></option>
+                    <option value="" data-i18n="reg.city.placeholder" th:text="#{reg.city.placeholder}">Select City</option>
+                    <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}"></option>
                   </select>
                   <div class="input-feedback"></div>
                 </div>
 
                 <div class="app-input-group">
-                  <label class="app-label" for="street" data-i18n="reg.street.label"
-                    th:text="#{reg.street.label}">Street</label>
+                  <label class="app-label" for="street" data-i18n="reg.street.label" th:text="#{reg.street.label}">Street</label>
                   <select id="street" name="location" class="app-input" disabled required>
-                    <option value="" data-i18n="reg.street.placeholderFirst" th:text="#{reg.street.placeholderFirst}">
-                      Select City First</option>
-                    <option th:if="${streets != null}" th:each="street : ${streets}" th:value="${street.id}"
-                      th:text="${street.name}" th:attr="data-city-id=${street.cityId}"></option>
+                    <option value="" data-i18n="reg.street.placeholderFirst" th:text="#{reg.street.placeholderFirst}">Select City First</option>
+                    <option th:each="street : ${streets}" th:value="${street.id}" th:text="${street.name}" th:attr="data-city-id=${street.cityId}"></option>
                   </select>
                   <div class="input-feedback"></div>
                 </div>
@@ -238,14 +275,20 @@
             </div>
 
             <div class="app-input-group">
-              <label class="app-label" for="password" data-i18n="reg.password.label"
-                th:text="#{reg.password.label}">Password</label>
+              <label class="app-label" for="password" data-i18n="reg.password.label" th:text="#{reg.password.label}">Password</label>
               <div class="input-wrapper">
-                <input type="password" id="password" name="password" class="app-input" placeholder="Min 8 characters"
-                  data-i18n-placeholder="reg.password.placeholder" th:placeholder="#{reg.password.placeholder}"
-                  autocomplete="new-password" required>
-                <button type="button" id="toggle-password" class="input-icon-btn"
-                  aria-label="Show password">👁️</button>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="app-input"
+                  placeholder="Min 8 characters"
+                  data-i18n-placeholder="reg.password.placeholder"
+                  th:placeholder="#{reg.password.placeholder}"
+                  autocomplete="new-password"
+                  required
+                >
+                <button type="button" id="toggle-password" class="input-icon-btn" aria-label="Show password">👁️</button>
               </div>
               <div class="password-strength-container">
                 <div class="strength-bars">
@@ -263,12 +306,10 @@
             </div>
 
             <div class="step-actions-row">
-              <button type="submit" id="step-3-submit-btn" class="app-btn-primary" data-i18n="reg.step3.submit"
-                th:text="#{reg.step3.submit}">
+              <button type="submit" id="step-3-submit-btn" class="app-btn-primary" data-i18n="reg.step3.submit" th:text="#{reg.step3.submit}">
                 Finish
               </button>
-              <button type="button" id="cancel-step-3-btn" class="app-btn-cancel" data-i18n="reg.cancel"
-                th:text="#{reg.cancel}">
+              <button type="button" id="cancel-step-3-btn" class="app-btn-cancel" data-i18n="reg.cancel" th:text="#{reg.cancel}">
                 Cancel
               </button>
             </div>
@@ -284,19 +325,17 @@
     </div>
   </main>
 
-  <!-- Footer (Hassan's Design) -->
-  <footer class="app-footer">
+  <!-- Footer (Thymeleaf Fragment matching Hassan's Design) -->
+  <footer th:replace="~{fragments/footer :: authFooter}" class="app-footer">
     <div class="app-container">
       <div>
-        <strong data-i18n="footer.brand" th:text="#{footer.brand}">GoRent Mobility Systems</strong> · <span
-          data-i18n="footer.tagline" th:text="#{footer.tagline}">Premium Vehicle Rental Platform</span>
+        <strong data-i18n="footer.brand" th:text="#{footer.brand}">GoRent Mobility Systems</strong> · <span data-i18n="footer.tagline" th:text="#{footer.tagline}">Premium Vehicle Rental Platform</span>
       </div>
       <div class="footer-links">
         <a href="/login" th:href="@{/login}" data-i18n="nav.login" th:text="#{nav.login}">Login</a>
         <a href="/register" th:href="@{/register}" data-i18n="nav.register" th:text="#{nav.register}">Register</a>
         <a href="/dashboard" th:href="@{/dashboard}" data-i18n="nav.profile" th:text="#{nav.profile}">Profile</a>
-        <a href="/settings/settings.html" th:href="@{/settings/settings.html}" data-i18n="nav.settings"
-          th:text="#{nav.settings}">Settings</a>
+        <a href="/settings" th:href="@{/settings}" data-i18n="nav.settings" th:text="#{nav.settings}">Settings</a>
       </div>
     </div>
   </footer>
@@ -311,5 +350,4 @@
   <script type="module" src="/js/shared.js" th:src="@{/js/shared.js}"></script>
   <script type="module" src="/js/registration.js" th:src="@{/js/registration.js}"></script>
 </body>
-
 </html>

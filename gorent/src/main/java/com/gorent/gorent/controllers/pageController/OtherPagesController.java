@@ -5,9 +5,4 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller 
 public class OtherPagesController {
-
-    @GetMapping("/success")
-    public String successPage(){
-        return "success";
-    }
 }

@@ -2,11 +2,21 @@ package com.gorent.gorent.DTOs;
 
 import java.math.BigDecimal;
 
-import com.gorent.gorent.entity.Vehicle.VehicleStatus;
-
 import jakarta.validation.constraints.*;
 
 public class VehicleModificationRequest {
+    @NotNull (message = "id cannot be empty")
+    @PositiveOrZero (message = "id must not be negative")
+    private Long id;
+    
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     @ExistingVehicleCategory
     private Long category;
 
@@ -26,8 +36,6 @@ public class VehicleModificationRequest {
     @DecimalMax(value = "999999.00", inclusive = true, message = "Must be less than 999999.00")
     @Digits(integer = 6, fraction = 2, message = "Up to 6 digits and 2 decimal places")
     private BigDecimal baseDailyPrice;
-    
-    private VehicleStatus vehicleStatus;
 
     @Size(max = 1024, message = "Must be at most 1024 characters")
     private String description;
@@ -70,14 +78,6 @@ public class VehicleModificationRequest {
 
     public void setBaseDailyPrice(BigDecimal baseDailyPrice) {
         this.baseDailyPrice = baseDailyPrice;
-    }
-
-    public VehicleStatus getVehicleStatus() {
-        return vehicleStatus;
-    }
-
-    public void setVehicleStatus(VehicleStatus vehicleStatus) {
-        this.vehicleStatus = vehicleStatus;
     }
 
     public String getDescription() {

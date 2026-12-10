@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Authenticated Application Shared Footer -->
+<footer th:fragment="appFooter" class="app-footer">
+  <div class="app-container">
+    <div>
+      <strong data-i18n="footer.brand" th:text="#{footer.brand}">GoRent Mobility Systems</strong> · <span data-i18n="footer.tagline" th:text="#{footer.tagline}">Premium Vehicle Rental Platform</span>
+    </div>
+    <div class="footer-links">
+      <a href="/dashboard" th:href="@{/dashboard}" data-i18n="nav.dashboard" th:text="#{nav.dashboard}">Dashboard</a>
+      <a href="/browse" th:href="@{/browse}" data-i18n="nav.browse" th:text="#{nav.browse}">Browse</a>
+      <a href="/search" th:href="@{/search}" data-i18n="nav.search" th:text="#{nav.search}">Search</a>
+      <a href="/rent-request" th:href="@{/rent-request}" data-i18n="nav.rentRequest" th:text="#{nav.rentRequest}">Rent Request</a>
+      <a href="/return-request" th:href="@{/return-request}" data-i18n="nav.returnRequest" th:text="#{nav.returnRequest}">Return Request</a>
+      <a href="/settings" th:href="@{/settings}" data-i18n="nav.settings" th:text="#{nav.settings}">Settings</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Public Auth Footer for Login & Registration (Hassan's Footer Design) -->
+<footer th:fragment="authFooter" class="app-footer">
+  <div class="app-container">
+    <div>
+      <strong data-i18n="footer.brand" th:text="#{footer.brand}">GoRent Mobility Systems</strong> · <span data-i18n="footer.tagline" th:text="#{footer.tagline}">Premium Vehicle Rental Platform</span>
+    </div>
+    <div class="footer-links">
+      <a href="/login" th:href="@{/login}" data-i18n="nav.login" th:text="#{nav.login}">Login</a>
+      <a href="/register" th:href="@{/register}" data-i18n="nav.register" th:text="#{nav.register}">Register</a>
+      <a href="/dashboard" th:href="@{/dashboard}" data-i18n="nav.profile" th:text="#{nav.profile}">Profile</a>
+      <a href="/settings" th:href="@{/settings}" data-i18n="nav.settings" th:text="#{nav.settings}">Settings</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
