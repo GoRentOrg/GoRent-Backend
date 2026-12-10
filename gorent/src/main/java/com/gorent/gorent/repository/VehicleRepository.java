@@ -69,4 +69,6 @@ public interface VehicleRepository
         WHERE v.owner.id = :uid AND v.vehicleStatus IN :inStatuses
         """)
     List<VehicleSummary> findSummariesByOwnerIdAndStatuesIn(@Param("uid") Long userId, Collection<Vehicle.VehicleStatus> inStatuses);
+
+    Long countByOwnerIdAndStatus(Long userId, Vehicle.VehicleStatus statues);
 }

@@ -19,6 +19,7 @@ import com.gorent.gorent.entity.VehicleAttribute;
 import com.gorent.gorent.entity.VehicleAttributeDetails;
 import com.gorent.gorent.entity.VehicleDetails;
 import com.gorent.gorent.entity.VehicleSummary;
+import com.gorent.gorent.entity.Vehicle.VehicleStatus;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.repository.UserRepository;
 import com.gorent.gorent.repository.VehicleAttributeRepository;
@@ -142,5 +143,9 @@ public class VehicleService {
 
     public List<VehicleAttributeDetails> getVehicleAttribute(Long vehicleId, String attributeName){
         return vehicleAttrRepo.findVehicleAttributeDetailsByVehicleIdAndAttributeName(vehicleId, attributeName);
+    }
+
+    public Long amountOfRentedVehicleOfUser(Long userId){
+        return vehicleRepo.countByOwnerIdAndStatus(userId, VehicleStatus.RENTED);
     }
 }

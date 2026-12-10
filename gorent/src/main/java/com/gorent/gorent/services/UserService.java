@@ -38,13 +38,15 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final StreetRepository streetRepo;
     private final AuthService authService;
+    private final VehicleService vehicleService;
     
-    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder, StreetRepository streetRepo, AuthService authService) {
+    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder, StreetRepository streetRepo, AuthService authService, VehicleService vehicleService) {
         this.userRepo = userRepo;
         this.tempUserRepo = tempUserRepo;
         this.passwordEncoder = passwordEncoder;
         this.streetRepo = streetRepo;
         this.authService = authService;
+        this.vehicleService = vehicleService;
     }
 
     /**
@@ -144,11 +146,17 @@ public class UserService {
         userRepo.deleteById(userId);
     }
 
+    @Transactional
+    public void requestToDeleteUser(Long userId){
+        1fascs ///////////////////////////////////////////////// I AM here
+    }
+
     public boolean passwordMatches(Long userId, String password){
         Optional<UserSimple> user = userRepo.findSimpleById(userId);
         return user.isPresent() && passwordEncoder.matches(password, user.get().getPasswordHash());
     }
 
+    @Transactional
     public void changeUserProfileValues(Long userId, ChangeProfileValues cupv){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -171,6 +179,7 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional
     public void changeUsersPrivacySettings(Long userId, ChangePrivacySettings cps){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -189,6 +198,7 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional
     public void toggleUsers2FA(Long userId){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -198,6 +208,7 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional
     public Long changeUsersEmail(Long userId, String email, String password){
         boolean emailExistsUser = emailAlreadyTakenByUser(email);
         boolean emailExistsTempUser = emailTakenByTempUser(email);
@@ -216,6 +227,7 @@ public class UserService {
         return otpInfo.getOtpId();
     }
 
+    @Transactional
     public void changeEmail(Long userId, String email){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -225,6 +237,7 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional
     public void changePassword(Long userId, String newPassword){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -234,6 +247,7 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional
     public void changeUsersPassword(Long userId, String currentPassword, String newPassword){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
