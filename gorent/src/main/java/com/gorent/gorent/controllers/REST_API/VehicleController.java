@@ -23,6 +23,8 @@ import com.gorent.gorent.DTOs.VehicleSearchConditionApi;
 import com.gorent.gorent.DTOs.VehicleSubmissionRequest;
 import com.gorent.gorent.configurations.Constants;
 import com.gorent.gorent.entity.Vehicle;
+import com.gorent.gorent.entity.VehicleAttribute;
+import com.gorent.gorent.entity.VehicleAttributeDetails;
 import com.gorent.gorent.entity.VehicleDetails;
 import com.gorent.gorent.entity.VehicleSummary;
 import com.gorent.gorent.services.VehicleService;
@@ -43,14 +45,19 @@ public class VehicleController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<VehicleDetails> getVehicle(@PathVariable ("id") @PositiveOrZero Long vehicleId){
+    public ResponseEntity<VehicleDetails> getVehicle(@Valid @PathVariable ("id") @PositiveOrZero Long vehicleId){
         return ResponseEntity.ok(vehicleService.getVehicle(vehicleId));
     }
 
     @GetMapping("/get-short/{id}")
-    public ResponseEntity<VehicleSummary> getVehicleShort(@PathVariable ("id") @PositiveOrZero  Long vehicleId){
+    public ResponseEntity<VehicleSummary> getVehicleShort(@Valid @PathVariable ("id") @PositiveOrZero  Long vehicleId){
         return ResponseEntity.ok(vehicleService.getVehicleSummary(vehicleId));
     }
+
+    @GetMapping ("/get-attributes/{id}")
+    public ResponseEntity<List<VehicleAttributeDetails>> getVehicleAttributes(@Valid @PathVariable ("id") Long vehicleId){
+        return ResponseEntity.ok(vehicleService.getVehicleAttributes(vehicleId));
+    } 
 
     @GetMapping ("/browse")
     public PagedModel<VehicleSummary> browseVehicles(@Valid @RequestParam(defaultValue = "1") @PositiveOrZero Integer page){
@@ -84,7 +91,7 @@ public class VehicleController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 
-    @DeleteMapping ("/delete")
+    @PostMapping ("/delete")
     public ResponseEntity<Void> deleteVehicle(@Valid @RequestBody @PositiveOrZero Long vehicleId, Authentication auth){
         if (vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), vehicleId)){
             vehicleService.deleteVehicle(vehicleId);
@@ -93,7 +100,7 @@ public class VehicleController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
     
-    @PutMapping ("/modify")
+    @PostMapping ("/modify")
     public ResponseEntity<Void> modifyVehicle(@Valid @RequestBody VehicleModificationRequest vehicleModificationRequest, Authentication auth){
         if (vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), vehicleModificationRequest.getId())){
             vehicleService.modifyVehicle(vehicleModificationRequest, null);

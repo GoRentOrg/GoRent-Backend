@@ -85,6 +85,14 @@ public class User {
     @Column(name = "dob", nullable = false)
     private LocalDate dob;
 
+    public LocalDate getDob() {
+        return dob;
+    }
+
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
+    }
+
     public User(String username, String email, String firstName, String lastName, String passwordHash, Street street,
             LocalDate dob) {
         this.username = username;

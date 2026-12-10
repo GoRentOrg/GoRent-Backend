@@ -18,6 +18,8 @@ public interface TempUserRepository extends JpaRepository<TempUser, Long> {
     // registration must also reject identifiers held by PENDING registrations
     boolean existsByUsername(String username);
 
+    boolean existsByEmailAndVerified(String email, Boolean verified);
+
     boolean existsByEmail(String email);
 
     // scheduled sweep: registrations that were never verified

@@ -107,18 +107,17 @@ public class RentNReturnService {
     }
 
     public boolean isRented(Long rentRequestId){
-        return rentRequestRepo.existsByRequestIdAndRentalStatusIn(rentRequestId, List.of("CONFIRMED", "ACTIVE", "RETURN_PENDING", "COMPLETED"));
+        return rentRequestId != null && 
+            rentRequestRepo.existsByRequestIdAndRentalStatusIn(rentRequestId, List.of("CONFIRMED", "ACTIVE", "RETURN_PENDING", "COMPLETED"));
     } 
 
-    public Long isVehicleRented(Long vehicleId){
-        Optional<RentRequest> rentReq = 
-            rentRequestRepo.findByVehicleIdAndRentalStatusIn(
+    public boolean isVehicleRented(Long vehicleId){
+        return vehicleId != null &&
+            rentRequestRepo.existsByVehicleIdAndRentalStatusIn(
                 vehicleId,
                 List.of(
                     RentRequest.RentalStatus.ACTIVE,
                     RentRequest.RentalStatus.RETURN_PENDING));
-        
-        return null;
     }
 
     public Long createRentalTerms(){

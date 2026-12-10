@@ -41,7 +41,18 @@ public interface VehicleRepository
     
     @Query("""
         SELECT new com.gorent.gorent.entity.VehicleSummary(
-            v.id, v.owner.username, v.model, v.make, v.category.name, v.baseDailyPrice
+            v.id,
+            v.owner.username,
+            v.model,
+            v.make,
+            v.category.name,
+            v.baseDailyPrice,
+            (
+                SELECT i.imagePath
+                FROM VehicleImage i
+                WHERE i.vehicle.id = v.id AND i.thumbnail IS TRUE
+                LIMIT 1
+            )
         )
         FROM Vehicle v
         WHERE v.vehicleStatus IN :inStatuses

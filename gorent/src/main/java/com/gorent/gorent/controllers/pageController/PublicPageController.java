@@ -1,6 +1,5 @@
 package com.gorent.gorent.controllers.pageController;
 
-import java.util.Locale;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -39,17 +38,17 @@ public class PublicPageController {
 
     @GetMapping("/register")
     public String registerPage(Model model, Authentication auth, HttpServletRequest request){
-        // remove in real implementation
-        cityConstants.refresh();
-        streetConstants.refresh();
-        
+        if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER))
+            return "redirect:/dashboard";
         model.addAttribute("cities", cityConstants.all());
         model.addAttribute("streets", streetConstants.all());
         return "registration";
     }
 
     @GetMapping ("/login")
-    public String loginPage(Model model){
+    public String loginPage(Authentication auth, Model model){
+        if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER))
+            return "redirect:/dashboard";
         return "login";
     }
 

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gorent.gorent.DTOs.ChangeUserProfileValues;
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
 import com.gorent.gorent.DTOs.LoginRequest;
 import com.gorent.gorent.DTOs.OtpInfo;
@@ -51,8 +52,9 @@ public class AccountController {
 
         authService.sendOTPToEmail(otpInfo.getOriginalCode(), reg_req.getEmail());
 
-        request.getSession(false).setAttribute(Constants.Session.Attributes.OTP_ID, otpInfo.getOtpId());
-
+        var session = request.getSession(false);
+        session.setAttribute(Constants.Session.Attributes.OTP_ID, otpInfo.getOtpId());
+        session.setMaxInactiveInterval(Constants.Session.Roles.Registration.STARTED_INACTIVITY);
         return ResponseEntity.ok().build();
     }
 
@@ -103,5 +105,9 @@ public class AccountController {
         return ResponseEntity.ok().build();
     }
 
-    
+    @PostMapping ("/change-profile-values")
+    public ResponseEntity<Void> changeProfileValuesOfUser(Authentication auth, @Valid ChangeUserProfileValues cupv){
+        userService.changeUserProfileValues(Long.parseLong(auth.getName()), cupv);
+        return ResponseEntity.ok().build();
+    }
 }

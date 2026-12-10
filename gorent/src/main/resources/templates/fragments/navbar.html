@@ -4,8 +4,8 @@
 
 <!-- Authenticated Application Shared Navigation (from navbar template) -->
 <th:block th:fragment="appNavbar(activePage)">
-  <input type="checkbox" id="theme" class="sr-only" aria-label="Use light theme" th:aria-label="#{nav.toggleTheme}">
-  <input type="checkbox" id="menu-toggle" class="sr-only" aria-label="Open menu" th:aria-label="#{nav.menu}">
+  <input type="checkbox" id="theme" class="sr-only" aria-label="Use light theme">
+  <input type="checkbox" id="menu-toggle" class="sr-only" aria-label="Open menu">
 
   <header class="bar" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}">
     <a class="brand" href="/" th:href="@{/}">
@@ -18,7 +18,7 @@
         <a
           class="nav-btn"
           href="/dashboard"
-          th:href="@{/dashboard}"
+          th:href="@{/dashboard}" 
           th:attr="aria-current=${activePage == 'dashboard' ? 'page' : null}"
           data-i18n="nav.dashboard"
           th:text="#{nav.dashboard}"

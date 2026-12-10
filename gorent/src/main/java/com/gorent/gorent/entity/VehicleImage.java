@@ -18,8 +18,8 @@ public class VehicleImage {
     @Column(name = "image_path", length = 500, nullable = false)
     private String imagePath;
 
-    @Column(name = "display_order", nullable = false)
-    private Integer displayOrder;
+    @Column(name = "thumbnail", nullable = false)
+    private Boolean thumbnail;
 
     public VehicleImage() {
     }
@@ -33,6 +33,6 @@ public class VehicleImage {
     public String getImagePath() { return imagePath; }
     public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
-    public Integer getDisplayOrder() { return displayOrder; }
-    public void setDisplayOrder(Integer displayOrder) { this.displayOrder = displayOrder; }
+    public Boolean getThumbnail() { return thumbnail; }
+    public void setThumbnail(Boolean thumbnail) { this.thumbnail = thumbnail; }
 }

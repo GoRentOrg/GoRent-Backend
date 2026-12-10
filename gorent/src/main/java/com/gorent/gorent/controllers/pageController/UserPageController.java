@@ -1,5 +1,6 @@
 package com.gorent.gorent.controllers.pageController;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +18,22 @@ public class UserPageController {
 
     @GetMapping ("/user/{id}")
     public String getUserProfile(@PathVariable ("id") Long id, Model model){
-        userService.getUserDetails(id);
+        model.addAttribute("user", userService.getUserDetails(id));
         return "profile";
+    }
+
+    @GetMapping ("/my-profile")
+    public String getUsersProfile(Model model, Authentication auth){
+        return "profile";
+    }
+
+    @GetMapping ("/settings")
+    public String getSettingsPage(Model model){
+        return "settings";
+    }
+
+    @GetMapping ("/dashboard")
+    public String getDashboardPage(Model model){
+        return "dashboard";
     }
 }

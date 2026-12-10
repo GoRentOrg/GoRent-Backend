@@ -66,4 +66,5 @@ public interface RentRequestRepository extends JpaRepository<RentRequest, Long> 
     boolean existsByRequestIdAndRentalStatusIn(Long requestId, Collection<String> statuses);
 
     Optional<RentRequest> findByVehicleIdAndRentalStatusIn(Long vehicleId, Collection<RentalStatus> statuses);
+    boolean existsByVehicleIdAndRentalStatusIn(Long vehicleId, Collection<RentalStatus> statuses);
 }

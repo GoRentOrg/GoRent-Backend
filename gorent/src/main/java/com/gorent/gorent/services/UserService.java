@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gorent.gorent.DTOs.ChangeUserProfileValues;
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
 import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.DTOs.UserEmail;
@@ -45,21 +46,37 @@ public class UserService {
      */
     @Transactional 
     public long registerStart(String username, String email){
+        // user checks
         {
-            boolean existsByUsername = userRepo.existsByUsername(username);
-            boolean existsByEmail = userRepo.existsByEmail(email);
-        if (existsByUsername || existsByEmail)
+            boolean usernameTaken = usernameAlreadyTakenByUser(username);
+            boolean emailTaken = emailAlreadyTakenByUser(email);
+        if (usernameTaken || emailTaken)
             // user email or username already exists
-            throw new UserExistsException(true, existsByUsername, false, existsByEmail);
+            throw new UserExistsException(true, usernameTaken, false, emailTaken);
         }
-        if (tempUserRepo.existsByUsername(username))
-            // username exists in temp storage, 
-            throw new UserExistsException(true, true, true, false);
+        // temp user checks
+        {
+            boolean usernameTaken = usernameAlreadyTakenByTempUser(username);
+            boolean emailTaken = emailTakenByTempUser(email);
+        if (usernameTaken || emailTaken)
+            // username exists in temp storage, or the emails has been verified
+            throw new UserExistsException(true, usernameTaken, true, emailTaken);
+        }
         
         // add temp user with 10 minute expire time
         var tempUser = new TempUser(username, email, Instant.now().plusSeconds(60 * 10));
 
         return tempUserRepo.save(tempUser).getId();
+    }
+
+    public boolean usernameAlreadyTakenByUser(String username){return userRepo.existsByUsername(username);}
+
+    public boolean emailAlreadyTakenByUser(String email){return userRepo.existsByEmail(email);}
+
+    public boolean usernameAlreadyTakenByTempUser(String username){return tempUserRepo.existsByUsername(username);}
+
+    public boolean emailTakenByTempUser(String email){
+        return tempUserRepo.existsByEmailAndVerified(email, true);
     }
 
     @Transactional 
@@ -121,5 +138,27 @@ public class UserService {
     public boolean passwordMatches(Long userId, String password){
         Optional<UserSimple> user = userRepo.findSimpleById(userId);
         return user.isPresent() && passwordEncoder.matches(password, user.get().getPasswordHash());
+    }
+
+    public void changeUserProfileValues(Long userId, ChangeUserProfileValues cupv){
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        
+        if(cupv.getFname() != null)
+            user.setFirstName(cupv.getFname());
+        if(cupv.getLname() != null)
+            user.setLastName(cupv.getLname());
+        if(cupv.getDob() != null)
+            user.setDob(cupv.getDob());
+        if(cupv.getNickname() != null && !cupv.getDeleteNickname())
+            user.setNickname(cupv.getNickname());
+        else if (cupv.getDeleteNickname())
+            user.setNickname(null);
+        if(cupv.getPhoneNumber() != null && !cupv.getDeletePhoneNumber())
+            user.setPhone(cupv.getPhoneNumber());
+        else if (cupv.getDeletePhoneNumber())
+            user.setPhone(null);
+
+        userRepo.save(user);
     }
 }

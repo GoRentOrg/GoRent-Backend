@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  Model attributes
+  CONFIRMED by the backend developer:
+    vehicle            id, userId (owner), username (owner), description, model, make, category (NAME), ownershipYear, baseDailyPrice, vehicleStatus
+    categories         id, name, description
+    unavailable        nullable: reason, whenStarted, whenEnd (LocalDate)
+    rental             nullable: rentRequestId
+    vehicleAttributes  0-10 items: id, name, valueText, valueNumber, unit
+  Confirmed navigation: GET /rent/{vehicle.id} (page not built here), GET /rent-request/{rentRequestId}, GET /return/{rentRequestId}
+  Confirmed mutations (JSON, assumed): POST /api/vehicle/to-rentable, /api/vehicle/to-unavailable, /api/vehicle/modify (also carries remove: [attribute ids], add: [{name, valueText, valueNumber, unit}])
+  PROPOSED, NOT CONFIRMED (the page degrades to "no extra actions" when they are missing):
+    viewer             authenticated, userId (compared with vehicle.userId), renter, requestStatus, requestId, cooldownEndsAtMillis
+    serverNowMillis    server clock used with viewer.cooldownEndsAtMillis
+    imageUrls          gallery image URLs
+  The server must enforce every permission, the denied-request cooldown, and who may see unavailable vehicles.
+*/-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title th:text="${vehicle.make + ' ' + vehicle.model + ' | GoRent'}">Vehicle | GoRent</title>
+
+  <link rel="stylesheet" href="theme.css" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" href="shared.css" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" href="vehicle.css" th:href="@{/css/vehicle.css}">
+  <script src="vehicle.js" th:src="@{/js/vehicle.js}" defer></script>
+</head>
+
+<body>
+  <th:block th:replace="~{fragment/navbar :: appNavbar(activePage='browse')}"></th:block>
+
+  <main id="vehicle-page" class="container"
+        th:with="currency='SAR',
+                 status=${#strings.toString(vehicle.vehicleStatus)},
+                 authed=${viewer != null and viewer.authenticated},
+                 isOwner=${authed and viewer.userId != null and vehicle.userId != null and viewer.userId == vehicle.userId},
+                 rented=${status == 'RENTED'},
+                 rentRequestId=${rental != null ? rental.rentRequestId : null},
+                 reqStatus=${viewer != null ? #strings.toString(viewer.requestStatus) : null},
+                 remainingMs=${viewer != null and viewer.cooldownEndsAtMillis != null and serverNowMillis != null ? viewer.cooldownEndsAtMillis - serverNowMillis : 0},
+                 coolingDown=${remainingMs > 0 and reqStatus == 'DECLINED'},
+                 canEdit=${categories != null and !#lists.isEmpty(categories)},
+                 sVisitor=${!authed},
+                 sOwnerRentable=${isOwner and status == 'RENTABLE'},
+                 sOwnerNotRentable=${isOwner and status == 'NOT_RENTABLE'},
+                 sOwnerRented=${isOwner and rented},
+                 sRenter=${authed and !isOwner and rented and viewer.renter == true},
+                 sRentedOther=${authed and !isOwner and rented and viewer.renter != true},
+                 sUnavailable=${authed and !isOwner and status == 'NOT_RENTABLE'},
+                 sPending=${authed and !isOwner and status == 'RENTABLE' and (reqStatus == 'PENDING' or reqStatus == 'NEGOTIATING')},
+                 sCooldown=${authed and !isOwner and status == 'RENTABLE' and coolingDown},
+                 sAvailable=${authed and !isOwner and status == 'RENTABLE' and !sPending and !sCooldown}"
+        th:data-vehicle-id="${vehicle.id}"
+        th:data-rentable-url="@{/api/vehicle/to-rentable}"
+        th:data-unavailable-url="@{/api/vehicle/to-unavailable}"
+        th:data-modify-url="@{/api/vehicle/modify}"
+        th:data-csrf-url="@{/api/csrf}"
+        th:data-current-year="${#dates.year(#dates.createNow())}">
+
+    <p class="breadcrumb"><a href="/browse" th:href="@{/browse}">Browse</a> <span aria-hidden="true">/</span>
+      <span th:text="${vehicle.make + ' ' + vehicle.model}"></span></p>
+
+    <header class="vehicle-header">
+      <div>
+        <h1 id="vehicle-title" th:text="${vehicle.make + ' ' + vehicle.model}"></h1>
+        <p class="subtitle">Listed by <span th:text="${vehicle.username}"></span></p>
+      </div>
+      <p class="status-badge" th:classappend="${'status-' + #strings.toLowerCase(status)}"
+         th:text="${status == 'RENTABLE'} ? 'Available' : (${status == 'RENTED'} ? 'Rented' : 'Unavailable')"></p>
+    </header>
+
+    <div class="vehicle-top">
+      <section id="gallery" class="gallery" aria-label="Vehicle photos">
+        <div class="gallery-stage">
+          <img id="gallery-image" alt="" width="1200" height="900"
+               th:if="${imageUrls != null and !#lists.isEmpty(imageUrls) and !#strings.isEmpty(#strings.trim(imageUrls[0]))}"
+               th:src="${imageUrls[0]}" th:alt="${vehicle.make + ' ' + vehicle.model}">
+          <button id="gallery-prev" class="gallery-nav gallery-prev" type="button" aria-label="Previous photo" hidden>&#8249;</button>
+          <button id="gallery-next" class="gallery-nav gallery-next" type="button" aria-label="Next photo" hidden>&#8250;</button>
+          <p id="gallery-count" class="gallery-count" hidden></p>
+        </div>
+        <ul id="gallery-thumbs" class="gallery-thumbs" th:if="${imageUrls != null and #lists.size(imageUrls) > 1}" hidden>
+          <li th:each="url, stat : ${imageUrls}" th:if="${!#strings.isEmpty(#strings.trim(url))}">
+            <button type="button" th:data-src="${url}" th:attr="aria-label=|Show photo ${stat.count}|">
+              <img th:src="${url}" alt="" width="176" height="132" loading="lazy">
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <aside id="control-panel" class="control-panel" aria-labelledby="panel-title">
+        <h2 id="panel-title">Rental</h2>
+
+        <th:block th:if="${sVisitor}">
+          <p class="panel-note">Create an account to rent this vehicle.</p>
+          <div class="panel-actions">
+            <a class="primary-button" href="/register" th:href="@{/register}">Register</a>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sAvailable}">
+          <p class="panel-note">This vehicle is available to rent.</p>
+          <div class="panel-actions">
+            <a class="primary-button" href="#" th:href="@{/rent/{id}(id=${vehicle.id})}">Send rental request</a>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sPending}">
+          <p class="panel-note">Your rental request has been sent and has not been accepted yet.</p>
+          <div class="panel-actions" th:if="${viewer.requestId != null}">
+            <a class="primary-button" href="#" th:href="@{/rent-request/{id}(id=${viewer.requestId})}">View rental request</a>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sCooldown}">
+          <p class="panel-note">
+            Your last request was declined.
+            <span id="cooldown-message" aria-live="polite"
+                  th:text="|You can send a new request in about ${(remainingMs + 59999) / 60000} min.|"></span>
+          </p>
+          <div class="panel-actions">
+            <a id="cooldown-button" class="primary-button" role="link" aria-disabled="true"
+               th:data-href="@{/rent/{id}(id=${vehicle.id})}"
+               th:data-cooldown-ends="${viewer.cooldownEndsAtMillis}" th:data-server-now="${serverNowMillis}">Send rental request</a>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sOwnerRentable}">
+          <p class="panel-note">You own this vehicle. It is listed as available.</p>
+          <div class="panel-actions">
+            <button class="secondary-button" type="button" data-open="unavailable-dialog">Make unavailable</button>
+            <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sOwnerNotRentable}">
+          <p class="panel-note">You own this vehicle. It is not listed for rent.</p>
+          <div class="panel-actions">
+            <button class="primary-button" type="button" data-action="to-rentable">Make available for rent</button>
+            <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sOwnerRented}">
+          <p class="panel-note">This vehicle is currently rented.</p>
+          <div class="panel-actions" th:if="${rentRequestId != null}">
+            <a class="primary-button" href="#" th:href="@{/rent-request/{id}(id=${rentRequestId})}">Rental terms</a>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sRenter}">
+          <p class="panel-note">You are renting this vehicle.</p>
+          <div class="panel-actions" th:if="${rentRequestId != null}">
+            <a class="primary-button" href="#" th:href="@{/return/{id}(id=${rentRequestId})}">Return vehicle</a>
+            <a class="secondary-button" href="#" th:href="@{/rent-request/{id}(id=${rentRequestId})}">Rental terms</a>
+          </div>
+        </th:block>
+
+        <th:block th:if="${sRentedOther}">
+          <p class="panel-note">This vehicle is currently rented.</p>
+        </th:block>
+
+        <th:block th:if="${sUnavailable}">
+          <p class="panel-note">This vehicle is not available to rent right now.</p>
+        </th:block>
+
+        <div class="panel-actions panel-secondary">
+          <button class="secondary-button" type="button" data-open="unavailable-info-dialog"
+                  th:if="${status == 'NOT_RENTABLE' and unavailable != null}">Why is it unavailable?</button>
+          <button class="secondary-button" type="button" data-open="attributes-dialog">View attributes</button>
+        </div>
+
+        <p id="panel-error" class="form-error" role="alert" hidden></p>
+        <p id="panel-status" class="panel-note" role="status" hidden></p>
+      </aside>
+    </div>
+
+    <section class="vehicle-info" aria-labelledby="info-title">
+      <h2 id="info-title">Vehicle information</h2>
+      <div class="info-description">
+        <h3>Description</h3>
+        <p th:text="${!#strings.isEmpty(vehicle.description)} ? ${vehicle.description} : 'No description has been added.'"></p>
+      </div>
+      <dl class="info-grid">
+        <div><dt>Category</dt><dd th:text="${!#strings.isEmpty(vehicle.category)} ? ${vehicle.category} : '—'"></dd></div>
+        <div><dt>Make</dt><dd th:text="${vehicle.make}"></dd></div>
+        <div><dt>Model</dt><dd th:text="${vehicle.model}"></dd></div>
+        <div><dt>Owned since</dt><dd th:text="${vehicle.ownershipYear != null} ? ${vehicle.ownershipYear} : '—'"></dd></div>
+        <div><dt>Daily price</dt>
+          <dd th:text="${vehicle.baseDailyPrice != null} ? (${currency} + ' ' + ${#numbers.formatDecimal(vehicle.baseDailyPrice, 1, 'COMMA', 2, 'POINT')} + ' / day') : 'Price unavailable'"></dd></div>
+      </dl>
+    </section>
+
+    <dialog id="attributes-dialog" class="modal" aria-labelledby="attributes-title">
+      <h2 id="attributes-title">Vehicle attributes</h2>
+      <p class="panel-note" th:if="${vehicleAttributes == null or #lists.isEmpty(vehicleAttributes)}">No attributes have been listed for this vehicle.</p>
+      <dl class="attribute-list" th:unless="${vehicleAttributes == null or #lists.isEmpty(vehicleAttributes)}">
+        <div th:each="a : ${vehicleAttributes}">
+          <dt th:text="${a.name}"></dt>
+          <dd th:if="${a.valueText != null}" th:text="${a.valueText}"></dd>
+          <dd th:if="${a.valueText == null and a.valueNumber != null}"
+              th:text="${#strings.isEmpty(a.unit)} ? ${a.valueNumber} : |${a.valueNumber} ${a.unit}|"></dd>
+          <dd th:if="${a.valueText == null and a.valueNumber == null}">—</dd>
+        </div>
+      </dl>
+      <form method="dialog" class="modal-actions"><button class="secondary-button" type="submit">Close</button></form>
+    </dialog>
+
+    <dialog id="unavailable-info-dialog" class="modal" aria-labelledby="unavailable-info-title" th:if="${unavailable != null}">
+      <h2 id="unavailable-info-title">Why this vehicle is unavailable</h2>
+      <dl class="attribute-list">
+        <div><dt>Reason</dt>
+          <dd th:text="${!#strings.isEmpty(#strings.trim(unavailable.reason))} ? ${unavailable.reason} : 'No reason was given'"></dd></div>
+        <div><dt>Started</dt>
+          <dd th:text="${unavailable.whenStarted != null} ? ${#strings.toString(unavailable.whenStarted)} : 'Not specified'"></dd></div>
+        <div><dt>Will return</dt>
+          <dd th:text="${unavailable.whenEnd != null} ? ${#strings.toString(unavailable.whenEnd)} : 'No return date set'"></dd></div>
+      </dl>
+      <form method="dialog" class="modal-actions"><button class="secondary-button" type="submit">Close</button></form>
+    </dialog>
+
+    <dialog id="unavailable-dialog" class="modal" aria-labelledby="unavailable-title" th:if="${sOwnerRentable}">
+      <h2 id="unavailable-title">Make this vehicle unavailable</h2>
+      <form id="unavailable-form" method="dialog" novalidate>
+        <fieldset class="field">
+          <legend>How long?</legend>
+          <label class="choice"><input type="radio" name="temporary" value="true"> Temporarily</label>
+          <label class="choice"><input type="radio" name="temporary" value="false"> Permanently</label>
+          <p class="field-error" id="temporary-error" hidden></p>
+        </fieldset>
+        <div class="field">
+          <label for="unavailable-reason">Reason (optional)</label>
+          <input id="unavailable-reason" name="reason" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="unavailable-end">End date (optional)</label>
+          <input id="unavailable-end" name="endDate" type="date">
+          <p class="field-error" id="endDate-error" hidden></p>
+        </div>
+        <p class="form-error" role="alert" data-form-error hidden></p>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-cancel>Cancel</button>
+          <button class="primary-button" type="submit">Make unavailable</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="edit-dialog" class="modal modal-wide" aria-labelledby="edit-title" th:if="${canEdit and isOwner}"
+            th:with="categoryResolved=${#lists.contains(categories.![name], vehicle.category) and #sets.size(#sets.toSet(categories.![name])) == #lists.size(categories)}">
+      <h2 id="edit-title">Edit vehicle</h2>
+      <form id="edit-form" method="dialog" novalidate>
+        <div class="field">
+          <label for="edit-category">Category</label>
+          <select id="edit-category" name="category" required>
+            <option value="" th:selected="${!categoryResolved}">Select a category</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                    th:selected="${categoryResolved and c.name == vehicle.category}"></option>
+          </select>
+          <p class="field-hint" th:unless="${categoryResolved}">The current category could not be identified. Please choose one.</p>
+          <p class="field-error" id="category-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-make">Make</label>
+          <input id="edit-make" name="make" type="text" maxlength="50" autocomplete="off" th:value="${vehicle.make}">
+          <p class="field-error" id="make-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-model">Model</label>
+          <input id="edit-model" name="model" type="text" maxlength="50" autocomplete="off" th:value="${vehicle.model}">
+          <p class="field-error" id="model-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-year">Owned since (year)</label>
+          <input id="edit-year" name="ownershipYear" type="text" inputmode="numeric" autocomplete="off" th:value="${vehicle.ownershipYear}">
+          <p class="field-error" id="ownershipYear-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-price">Daily price</label>
+          <input id="edit-price" name="baseDailyPrice" type="text" inputmode="decimal" autocomplete="off"
+                 th:value="${vehicle.baseDailyPrice != null} ? ${#numbers.formatDecimal(vehicle.baseDailyPrice, 1, 'NONE', 2, 'POINT')} : ''">
+          <p class="field-error" id="baseDailyPrice-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-description">Description</label>
+          <textarea id="edit-description" name="description" rows="5" th:text="${vehicle.description}"></textarea>
+          <p class="field-error" id="description-error" hidden></p>
+        </div>
+        <fieldset class="field attribute-editor">
+          <legend>Attributes <span class="field-hint">(up to 10)</span></legend>
+          <ul id="attribute-rows" class="attribute-rows">
+            <li class="attr-row" th:each="a : ${vehicleAttributes}" th:if="${vehicleAttributes != null}" th:data-id="${a.id}">
+              <div class="attr-fields">
+                <label>Name <input type="text" data-field="name" autocomplete="off" th:value="${a.name}"></label>
+                <label>Text value <input type="text" data-field="valueText" autocomplete="off" th:value="${a.valueText}"></label>
+                <label>Number value <input type="text" inputmode="decimal" data-field="valueNumber" autocomplete="off" th:value="${a.valueNumber}"></label>
+                <label>Unit <input type="text" data-field="unit" autocomplete="off" th:value="${a.unit}"></label>
+              </div>
+              <p class="row-error field-error" role="alert" hidden></p>
+              <button class="secondary-button" type="button" data-attr-remove>Remove</button>
+            </li>
+          </ul>
+          <p class="field-hint" id="attribute-empty" hidden>No attributes yet.</p>
+          <p class="field-error" id="attributes-error" hidden></p>
+          <button class="secondary-button" type="button" id="attribute-add">Add attribute</button>
+        </fieldset>
+        <template id="attribute-row-template">
+          <li class="attr-row is-new">
+            <div class="attr-fields">
+              <label>Name <input type="text" data-field="name" autocomplete="off"></label>
+              <label>Text value <input type="text" data-field="valueText" autocomplete="off"></label>
+              <label>Number value <input type="text" inputmode="decimal" data-field="valueNumber" autocomplete="off"></label>
+              <label>Unit <input type="text" data-field="unit" autocomplete="off"></label>
+            </div>
+            <p class="row-error field-error" role="alert" hidden></p>
+            <button class="secondary-button" type="button" data-attr-remove>Remove</button>
+          </li>
+        </template>
+        <p class="form-error" role="alert" data-form-error hidden></p>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-cancel>Cancel</button>
+          <button class="primary-button" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <th:block th:replace="~{fragment/footer :: appFooter}"></th:block>
+</body>
+</html>

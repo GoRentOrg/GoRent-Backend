@@ -8,5 +8,6 @@ public record VehicleSummary(
     String model, 
     String make,
     String categoryName,
-    BigDecimal baseDailyPrice) {
+    BigDecimal baseDailyPrice,
+    String thumbnailURL) {
 }

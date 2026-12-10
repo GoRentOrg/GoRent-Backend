@@ -16,10 +16,12 @@ import com.gorent.gorent.DTOs.VehicleSubmissionRequest;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.entity.Vehicle;
 import com.gorent.gorent.entity.VehicleAttribute;
+import com.gorent.gorent.entity.VehicleAttributeDetails;
 import com.gorent.gorent.entity.VehicleDetails;
 import com.gorent.gorent.entity.VehicleSummary;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.repository.UserRepository;
+import com.gorent.gorent.repository.VehicleAttributeRepository;
 import com.gorent.gorent.repository.VehicleCategoryRepository;
 import com.gorent.gorent.repository.VehicleRepository;
 
@@ -28,12 +30,14 @@ public class VehicleService {
     private final VehicleRepository vehicleRepo;
     private final UserRepository userRepo;
     private final VehicleCategoryRepository vehicleCategoryRepo;
+    private final VehicleAttributeRepository vehicleAttrRepo;
 
     public VehicleService(VehicleRepository vehicleRepo, UserRepository userRepo,
-            VehicleCategoryRepository vehicleCategoryRepo) {
+            VehicleCategoryRepository vehicleCategoryRepo, VehicleAttributeRepository vehicleAttrRepo) {
         this.vehicleRepo = vehicleRepo;
         this.userRepo = userRepo;
         this.vehicleCategoryRepo = vehicleCategoryRepo;
+        this.vehicleAttrRepo = vehicleAttrRepo;
     }
 
     public VehicleDetails getVehicle(Long id) {
@@ -132,7 +136,11 @@ public class VehicleService {
 
     }
 
-    public List<VehicleAttribute> getVehicleAttributes(Long vehicleId){
-        return null;
+    public List<VehicleAttributeDetails> getVehicleAttributes(Long vehicleId){
+        return vehicleAttrRepo.findVehicleAttributeDetailsByVehicleId(vehicleId);
+    }
+
+    public List<VehicleAttributeDetails> getVehicleAttribute(Long vehicleId, String attributeName){
+        return vehicleAttrRepo.findVehicleAttributeDetailsByVehicleIdAndAttributeName(vehicleId, attributeName);
     }
 }

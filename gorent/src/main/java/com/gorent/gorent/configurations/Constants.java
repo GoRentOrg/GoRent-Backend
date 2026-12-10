@@ -1,6 +1,5 @@
 package com.gorent.gorent.configurations;
 
-
 public final class Constants {
     private Constants() {
     }
@@ -29,7 +28,9 @@ public final class Constants {
                 }
 
                 public final static String STARTED = "REG_STARTED";
+                public final static Integer STARTED_INACTIVITY = 15 * 60; // 15 minutes
                 public final static String VERIFIED = "REG_VERIFIED";
+                public final static Integer VERIFIED_INACTIVITY = 15 * 60; // 15 minutes
             }
 
             public final static class Login {
@@ -37,6 +38,7 @@ public final class Constants {
                 }
 
                 public final static String STARTED = "LOGIN_STARTED";
+                public final static Integer STARTED_INACTIVITY = 15 * 60; // 15 minutes
             }
         }
     }
