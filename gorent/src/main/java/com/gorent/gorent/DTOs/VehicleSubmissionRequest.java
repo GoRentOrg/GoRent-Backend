@@ -1,7 +1,11 @@
 package com.gorent.gorent.DTOs;
 
 import java.math.BigDecimal;
+import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 public class VehicleSubmissionRequest {
@@ -30,6 +34,16 @@ public class VehicleSubmissionRequest {
     @Size(max = 1024, message = "Must be at most 1024 characters")
     @Pattern (regexp = "(?s).*\\S.*", message = "Must not be blank")
     private String description;
+
+    @Max (10)
+    @NotEmpty 
+    @UniqueNames
+    private List<@Valid VehicleAttributeDTO> vehicleAttributes;
+
+    @NotEmpty 
+    @Min (1)
+    @Max (5)
+    private List<@NotNull MultipartFile> images;
 
     public Long getCategory() {
         return category;

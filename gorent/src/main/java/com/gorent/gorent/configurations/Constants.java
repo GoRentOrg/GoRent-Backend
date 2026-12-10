@@ -15,6 +15,7 @@ public final class Constants {
             public final static String OTP_ID = "OTP_ID";
             public final static String VERIFIED = "VERIFIED";
             public final static String VERIFIED_EXPIRE = "VERIFIED_EXPIRE";
+            public final static String NEW_EMAIL = "NEW_EMAIL";
         }
 
         public final static class Roles {

@@ -76,7 +76,17 @@ public class User {
 
     @Column(name = "show_real_name", nullable = false)
     private Boolean showRealName = false;
+    
+    @Column(name = "show_dob", nullable = false)
+    private Boolean showDob = true;
 
+    public Boolean getShowDob() {
+        return showDob;
+    }
+
+    public void setShowDob(Boolean showDob) {
+        this.showDob = showDob;
+    }
     @Column(name = "auto_rent_on_return", nullable = false)
     private Boolean autoRentOnReturn = false;
 

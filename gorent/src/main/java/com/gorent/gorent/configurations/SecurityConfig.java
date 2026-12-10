@@ -28,7 +28,7 @@ public class SecurityConfig {
                                 "/api/account/login", "/api/vehicle/get/**", "/api/vehicle/get-short/**")
                         .permitAll()
                         .requestMatchers("/api/otp/verify", "/api/otp/regenerate")
-                        .hasAnyRole(Constants.Session.Roles.Registration.STARTED, Constants.Session.Roles.Login.STARTED)
+                        .hasAnyRole(Constants.Session.Roles.Registration.STARTED, Constants.Session.Roles.Login.STARTED, Constants.Session.Roles.BASIC_USER)
                         .requestMatchers("/api/account/register/cancel").hasAnyRole(Constants.Session.Roles.Registration.VERIFIED, Constants.Session.Roles.Registration.STARTED)
                         .requestMatchers("/api/account/login/cancel").hasRole(Constants.Session.Roles.Login.STARTED)
                         .requestMatchers("/api/account/register/finish").hasRole(Constants.Session.Roles.Registration.VERIFIED)

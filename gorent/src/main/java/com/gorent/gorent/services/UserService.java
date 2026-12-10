@@ -7,11 +7,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.gorent.gorent.DTOs.ChangeUserProfileValues;
+import com.gorent.gorent.DTOs.ChangePasswordRequest;
+import com.gorent.gorent.DTOs.ChangePrivacySettings;
+import com.gorent.gorent.DTOs.ChangeProfileValues;
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
+import com.gorent.gorent.DTOs.OtpInfo;
 import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.DTOs.UserEmail;
 import com.gorent.gorent.DTOs.UserInfo;
+import com.gorent.gorent.entity.Otp;
 import com.gorent.gorent.entity.TempUser;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.entity.UserDetails;
@@ -22,6 +26,9 @@ import com.gorent.gorent.exceptions.UserExistsException;
 import com.gorent.gorent.repository.StreetRepository;
 import com.gorent.gorent.repository.TempUserRepository;
 import com.gorent.gorent.repository.UserRepository;
+
+import jakarta.annotation.Resource;
+
 import com.gorent.gorent.configurations.Constants;
 
 @Service 
@@ -30,12 +37,14 @@ public class UserService {
     private final TempUserRepository tempUserRepo;
     private final PasswordEncoder passwordEncoder;
     private final StreetRepository streetRepo;
+    private final AuthService authService;
     
-    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder, StreetRepository streetRepo) {
+    public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder, StreetRepository streetRepo, AuthService authService) {
         this.userRepo = userRepo;
         this.tempUserRepo = tempUserRepo;
         this.passwordEncoder = passwordEncoder;
         this.streetRepo = streetRepo;
+        this.authService = authService;
     }
 
     /**
@@ -140,7 +149,7 @@ public class UserService {
         return user.isPresent() && passwordEncoder.matches(password, user.get().getPasswordHash());
     }
 
-    public void changeUserProfileValues(Long userId, ChangeUserProfileValues cupv){
+    public void changeUserProfileValues(Long userId, ChangeProfileValues cupv){
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
         
@@ -158,6 +167,81 @@ public class UserService {
             user.setPhone(cupv.getPhoneNumber());
         else if (cupv.getDeletePhoneNumber())
             user.setPhone(null);
+
+        userRepo.save(user);
+    }
+
+    public void changeUsersPrivacySettings(Long userId, ChangePrivacySettings cps){
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+
+        if(cps.getShowFullName() != null)
+            user.setShowRealName(cps.getShowFullName());
+        if(cps.getShowLocation() != null)
+            user.setShowLocation(cps.getShowLocation());
+        if(cps.getShowEmail() != null)
+            user.setShowEmail(cps.getShowEmail());
+        if(cps.getShowDob() != null)
+            user.setShowDob(cps.getShowDob());
+        if(cps.getShowPhone() != null)
+            user.setShowPhone(cps.getShowPhone());
+
+        userRepo.save(user);
+    }
+
+    public void toggleUsers2FA(Long userId){
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+
+        user.setTwoFactorEnabled(!user.getTwoFactorEnabled());
+        
+        userRepo.save(user);
+    }
+
+    public Long changeUsersEmail(Long userId, String email, String password){
+        boolean emailExistsUser = emailAlreadyTakenByUser(email);
+        boolean emailExistsTempUser = emailTakenByTempUser(email);
+        if(emailExistsTempUser || emailExistsUser)
+            throw new UserExistsException(true, false, emailExistsTempUser, true);
+
+        UserSimple user = userRepo.findSimpleById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        
+        if(!passwordEncoder.matches(password, user.getPasswordHash()))
+            throw new ResourceNotFoundException("User", userId);
+
+        OtpInfo otpInfo = authService.createOTP(String.valueOf(userId), email, Otp.Purpose.EMAIL_CHANGE);
+        authService.sendOTPToEmail(otpInfo.getOriginalCode(), email);
+        
+        return otpInfo.getOtpId();
+    }
+
+    public void changeEmail(Long userId, String email){
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        
+        user.setEmail(email);
+
+        userRepo.save(user);
+    }
+
+    public void changePassword(Long userId, String newPassword){
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+
+        userRepo.save(user);
+    }
+
+    public void changeUsersPassword(Long userId, String currentPassword, String newPassword){
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        
+        if(!passwordEncoder.matches(currentPassword, user.getPasswordHash()))
+            throw new ResourceNotFoundException("User", userId);
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
 
         userRepo.save(user);
     }

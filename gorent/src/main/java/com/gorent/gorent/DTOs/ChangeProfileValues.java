@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-public class ChangeUserProfileValues {
+public class ChangeProfileValues {
     @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters")
     @Pattern (regexp = "(?s).*\\S.*", message = "First name must not be blank")
     String fname;
@@ -31,11 +31,12 @@ public class ChangeUserProfileValues {
 
     @Pattern (regexp = "(?s).*\\S.*", message = "Phone number must not be blank")
     @Size(min = 6, max = 16, message = "Phone number must be between 6 and 16 characters")
+    @SaudiPhone(mobileOnly = false, message = "Phone number must be from Saudi Arabia")
     String phoneNumber;
     
     Boolean deletePhoneNumber = false;
 
-    public ChangeUserProfileValues(
+    public ChangeProfileValues(
             @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters") @Pattern(regexp = "(?s).*\\S.*", message = "First name must not be blank") String fname,
             @Pattern(regexp = "(?s).*\\S.*", message = "Last name must not be blank") @Size(min = 2, max = 50, message = "Last name must be between 2 and 50 characters") String lname,
             @PositiveOrZero Long location, LocalDate dob,
@@ -48,9 +49,9 @@ public class ChangeUserProfileValues {
         this.location = location;
         this.dob = dob;
         this.nickname = nickname;
-        this.deleteNickname = deleteNickname;
+        this.deleteNickname = deleteNickname == null? false : deleteNickname;
         this.phoneNumber = phoneNumber;
-        this.deletePhoneNumber = deletePhoneNumber;
+        this.deletePhoneNumber = deletePhoneNumber == null? false : deletePhoneNumber;
     }
 
     public String getFname() {

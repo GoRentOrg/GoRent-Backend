@@ -15,6 +15,7 @@ import com.gorent.gorent.entity.Otp;
 import com.gorent.gorent.exceptions.ResourceNotFoundException;
 import com.gorent.gorent.services.AuthService;
 import com.gorent.gorent.services.SessionService;
+import com.gorent.gorent.services.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,10 +25,12 @@ import jakarta.validation.Valid;
 public class AuthController {
     private final SessionService sessionService;
     private final AuthService authService;
+    private final UserService userService;
 
-    public AuthController(SessionService sessionService, AuthService authService) {
+    public AuthController(SessionService sessionService, AuthService authService, UserService userService) {
         this.sessionService = sessionService;
         this.authService = authService;
+        this.userService = userService;
     }
 
     @PostMapping("/api/otp/verify")
@@ -50,12 +53,22 @@ public class AuthController {
             throw new ResourceNotFoundException("OTP");
 
         if (sessionService.hasRole("LOGIN_STARTED") && purpose.compareTo(Otp.Purpose.LOGIN) == 0) {
-            sessionService.createSession(auth.getName(), request, response, "USER");
+            sessionService.createSession(auth.getName(), request, response, Constants.Session.Roles.BASIC_USER);
         } else if (sessionService.hasRole("REG_STARTED") && purpose.compareTo(Otp.Purpose.SIGNUP) == 0) {
-            sessionService.createSession(auth.getName(), request, response, "REG_VERIFIED");
-        } else if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER) && purpose.compareTo(Otp.Purpose.GENERAL) == 0 ){
-            session.setAttribute(Constants.Session.Attributes.VERIFIED, true);
-            session.setAttribute(Constants.Session.Attributes.VERIFIED_EXPIRE, Instant.now().plusSeconds(60 * 30)); // verified for 30 minutes
+            sessionService.createSession(auth.getName(), request, response, Constants.Session.Roles.Registration.VERIFIED);
+        }
+        else if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER)){
+            if (purpose.compareTo(Otp.Purpose.EMAIL_CHANGE) == 0){
+                String email = session.getAttribute(Constants.Session.Attributes.NEW_EMAIL) instanceof String s? s : null;
+                if(email == null)
+                    throw new IllegalStateException("email change is not set");
+                userService.changeEmail(Long.parseLong(auth.getName()), email);
+                session.removeAttribute(Constants.Session.Attributes.NEW_EMAIL);
+            }
+            else if(purpose.compareTo(Otp.Purpose.GENERAL) == 0){
+                session.setAttribute(Constants.Session.Attributes.VERIFIED, true);
+                session.setAttribute(Constants.Session.Attributes.VERIFIED_EXPIRE, Instant.now().plusSeconds(60 * 30)); // verified for 30 minutes
+            }
         }
          else {
             throw new IllegalStateException("Purpose not registered");

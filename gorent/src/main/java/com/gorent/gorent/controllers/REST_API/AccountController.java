@@ -1,17 +1,23 @@
 package com.gorent.gorent.controllers.REST_API;
 
+import java.lang.reflect.Parameter;
 import java.net.URI;
 
+import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.gorent.gorent.DTOs.ChangeUserProfileValues;
+import com.gorent.gorent.DTOs.ChangeEmailRequest;
+import com.gorent.gorent.DTOs.ChangePasswordRequest;
+import com.gorent.gorent.DTOs.ChangePrivacySettings;
+import com.gorent.gorent.DTOs.ChangeProfileValues;
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
 import com.gorent.gorent.DTOs.LoginRequest;
 import com.gorent.gorent.DTOs.OtpInfo;
@@ -19,6 +25,7 @@ import com.gorent.gorent.DTOs.RegisterRequest;
 import com.gorent.gorent.DTOs.ShortUserInfo;
 import com.gorent.gorent.configurations.Constants;
 import com.gorent.gorent.entity.Otp;
+import com.gorent.gorent.exceptions.CurrentAndNewPasswordMatchException;
 import com.gorent.gorent.services.AuthService;
 import com.gorent.gorent.services.SessionService;
 import com.gorent.gorent.services.UserService;
@@ -45,9 +52,10 @@ public class AccountController {
     public ResponseEntity<Void> registerStart(@RequestBody @Valid RegisterRequest reg_req, HttpServletRequest request,
             HttpServletResponse response) {
         long tempUserID = userService.registerStart(reg_req.getUsername(), reg_req.getEmail());
-        
-        sessionService.createSession(String.valueOf(tempUserID), request, response, Constants.Session.Roles.Registration.STARTED);
-        
+
+        sessionService.createSession(String.valueOf(tempUserID), request, response,
+                Constants.Session.Roles.Registration.STARTED);
+
         OtpInfo otpInfo = authService.createOTP(String.valueOf(tempUserID), reg_req.getEmail(), Otp.Purpose.SIGNUP);
 
         authService.sendOTPToEmail(otpInfo.getOriginalCode(), reg_req.getEmail());
@@ -69,10 +77,11 @@ public class AccountController {
 
     @PostMapping("/register/cancel")
     public ResponseEntity<Void> cancelRegister(Authentication auth,
-                                   HttpServletRequest req, HttpServletResponse res){
-        
+            HttpServletRequest req, HttpServletResponse res) {
+
         userService.deleteTempUser(Long.valueOf(auth.getName()));
-        Long otpId = req.getSession(false).getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long l? l : null;
+        Long otpId = req.getSession(false).getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long l ? l
+                : null;
         if (otpId != null)
             authService.deleteOTP(otpId);
         sessionService.endSession(req, res);
@@ -85,9 +94,11 @@ public class AccountController {
 
         ShortUserInfo userInfo = userService.login(logReq.getUsername(), logReq.getPassword());
 
-        sessionService.createSession(String.valueOf(userInfo.getUserID()), request, response, Constants.Session.Roles.Login.STARTED);
+        sessionService.createSession(String.valueOf(userInfo.getUserID()), request, response,
+                Constants.Session.Roles.Login.STARTED);
 
-        OtpInfo otpInfo = authService.createOTP(String.valueOf(userInfo.getUserID()), userInfo.getEmail(), Otp.Purpose.LOGIN);
+        OtpInfo otpInfo = authService.createOTP(String.valueOf(userInfo.getUserID()), userInfo.getEmail(),
+                Otp.Purpose.LOGIN);
 
         authService.sendOTPToEmail(otpInfo.getOriginalCode(), userInfo.getEmail());
 
@@ -96,18 +107,65 @@ public class AccountController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping ("/login/cancel")
+    @PostMapping("/login/cancel")
     public ResponseEntity<Void> cancelLogin(Authentication auth,
-                                   HttpServletRequest req, HttpServletResponse res){
-        Long id = req.getSession(false).getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long l? l : null;
+            HttpServletRequest req, HttpServletResponse res) {
+        Long id = req.getSession(false).getAttribute(Constants.Session.Attributes.OTP_ID) instanceof Long l ? l : null;
         authService.deleteOTP(id);
         sessionService.endSession(req, res);
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping ("/change-profile-values")
-    public ResponseEntity<Void> changeProfileValuesOfUser(Authentication auth, @Valid ChangeUserProfileValues cupv){
+    @PostMapping("/change-profile-values")
+    public ResponseEntity<Void> changeProfileValuesOfUser(@Valid @RequestBody ChangeProfileValues cupv,
+            Authentication auth) {
         userService.changeUserProfileValues(Long.parseLong(auth.getName()), cupv);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/change-privacy-settings")
+    public ResponseEntity<Void> changePrivacySettingsOfUser(@Valid @RequestBody ChangePrivacySettings cps,
+            Authentication auth) {
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/toggle-2fa")
+    public ResponseEntity<Void> toggleUsers2FA(Authentication auth) {
+        userService.toggleUsers2FA(Long.parseLong(auth.getName()));
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest cpr, Authentication auth) {
+        if(cpr.getCurrentPassword().equals(cpr.getNewPassword()))
+            throw new CurrentAndNewPasswordMatchException();
+        
+        userService.changeUsersPassword(Long.parseLong(auth.getName()), cpr.getCurrentPassword(), cpr.getNewPassword());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/change-email")
+    public ResponseEntity<Void> changeEmail(@Valid @RequestBody ChangeEmailRequest cer, Authentication auth,
+            HttpServletRequest request) {
+        userService.changeUsersEmail(Long.parseLong(auth.getName()), cer.getNewEmail(), cer.getPassword());
+        var session = request.getSession(false);
+        session.setAttribute(Constants.Session.Attributes.NEW_EMAIL, cer.getNewEmail());
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/delete")
+    public ResponseEntity<Void> deleteAccount(Authentication auth) {
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("delete-cancel")
+    public ResponseEntity<Void> cancelDeleteOfAccount(Authentication auth) {
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/get-data")
+    public ResponseEntity<Void> getUserData(Authentication auth) {
         return ResponseEntity.ok().build();
     }
 }
