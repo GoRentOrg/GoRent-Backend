@@ -1,6 +1,9 @@
 package com.gorent.gorent.configurations;
 
 import jakarta.annotation.PostConstruct;
+
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import com.gorent.gorent.entity.CityDetails;
@@ -18,7 +21,11 @@ public class CityConstants {
         this.repository = repository;
     }
 
-    @PostConstruct
+    @EventListener(ApplicationReadyEvent.class)
+    public void load(){
+        refresh();
+    }
+
     public void refresh() {
         cities = List.copyOf(repository.findAllByOrderByNameAsc());
     }

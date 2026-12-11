@@ -1,5 +1,6 @@
 package com.gorent.gorent.entity;
 
+import com.gorent.gorent.configurations.Constants;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -31,10 +32,10 @@ public class User {
     @Column(name = "nickname", length = 50)
     private String nickname;
 
-    @Column(name = "first_name", length = 50, nullable = true)
+    @Column(name = "first_name", length = 50, nullable = false)
     private String firstName;
 
-    @Column(name = "last_name", length = 50, nullable = true)
+    @Column(name = "last_name", length = 50, nullable = false)
     private String lastName;
 
     @Column(name = "phone", length = 20)
@@ -51,7 +52,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false, length = 32)
-    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+    private AccountStatus accountStatus = Constants.Session.Roles.Registration.DEFAULT_ACCOUNT_STATUS;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "user_role", nullable = false, length = 20)
@@ -60,8 +61,7 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "streetID", nullable = false)
     private Street street;
-
-    // --- settings, merged from the old user_settings table ---
+    
     @Column(name = "two_factor_enabled", nullable = false)
     private Boolean twoFactorEnabled = true;
 
@@ -76,7 +76,7 @@ public class User {
 
     @Column(name = "show_real_name", nullable = false)
     private Boolean showRealName = false;
-    
+
     @Column(name = "show_dob", nullable = false)
     private Boolean showDob = true;
 
@@ -87,6 +87,7 @@ public class User {
     public void setShowDob(Boolean showDob) {
         this.showDob = showDob;
     }
+
     @Column(name = "auto_rent_on_return", nullable = false)
     private Boolean autoRentOnReturn = false;
 
@@ -119,66 +120,167 @@ public class User {
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null)
+            this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public void setId(Long userId) { this.id = userId; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
+    public void setId(Long userId) {
+        this.id = userId;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public String getUsername() {
+        return username;
+    }
 
-    public String getNickname() { return nickname; }
-    public void setNickname(String nickname) { this.nickname = nickname; }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getEmail() {
+        return email;
+    }
 
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
+    public String getNickname() {
+        return nickname;
+    }
 
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-    public Integer getFailedLoginCount() { return failedLoginCount; }
-    public void setFailedLoginCount(Integer c) { this.failedLoginCount = c; }
+    public String getFirstName() {
+        return firstName;
+    }
 
-    public LocalDateTime getLockedUntil() { return lockedUntil; }
-    public void setLockedUntil(LocalDateTime lockedUntil) { this.lockedUntil = lockedUntil; }
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
 
-    public AccountStatus getAccountStatus() { return accountStatus; }
-    public void setAccountStatus(AccountStatus s) { this.accountStatus = s; }
+    public String getLastName() {
+        return lastName;
+    }
 
-    public UserRole getUserRole() { return userRole; }
-    public void setUserRole(UserRole r) { this.userRole = r; }
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
 
-    public Street getStreet() { return street; }
-    public void setStreet(Street street) { this.street = street; }
+    public String getPhone() {
+        return phone;
+    }
 
-    public Boolean getTwoFactorEnabled() { return twoFactorEnabled; }
-    public void setTwoFactorEnabled(Boolean b) { this.twoFactorEnabled = b; }
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
-    public Boolean getShowLocation() { return showLocation; }
-    public void setShowLocation(Boolean b) { this.showLocation = b; }
+    public String getPasswordHash() {
+        return passwordHash;
+    }
 
-    public Boolean getShowEmail() { return showEmail; }
-    public void setShowEmail(Boolean b) { this.showEmail = b; }
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 
-    public Boolean getShowPhone() { return showPhone; }
-    public void setShowPhone(Boolean b) { this.showPhone = b; }
+    public Integer getFailedLoginCount() {
+        return failedLoginCount;
+    }
 
-    public Boolean getShowRealName() { return showRealName; }
-    public void setShowRealName(Boolean b) { this.showRealName = b; }
+    public void setFailedLoginCount(Integer c) {
+        this.failedLoginCount = c;
+    }
 
-    public Boolean getAutoRentOnReturn() { return autoRentOnReturn; }
-    public void setAutoRentOnReturn(Boolean b) { this.autoRentOnReturn = b; }
+    public LocalDateTime getLockedUntil() {
+        return lockedUntil;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public void setLockedUntil(LocalDateTime lockedUntil) {
+        this.lockedUntil = lockedUntil;
+    }
+
+    public AccountStatus getAccountStatus() {
+        return accountStatus;
+    }
+
+    public void setAccountStatus(AccountStatus s) {
+        this.accountStatus = s;
+    }
+
+    public UserRole getUserRole() {
+        return userRole;
+    }
+
+    public void setUserRole(UserRole r) {
+        this.userRole = r;
+    }
+
+    public Street getStreet() {
+        return street;
+    }
+
+    public void setStreet(Street street) {
+        this.street = street;
+    }
+
+    public Boolean getTwoFactorEnabled() {
+        return twoFactorEnabled;
+    }
+
+    public void setTwoFactorEnabled(Boolean b) {
+        this.twoFactorEnabled = b;
+    }
+
+    public Boolean getShowLocation() {
+        return showLocation;
+    }
+
+    public void setShowLocation(Boolean b) {
+        this.showLocation = b;
+    }
+
+    public Boolean getShowEmail() {
+        return showEmail;
+    }
+
+    public void setShowEmail(Boolean b) {
+        this.showEmail = b;
+    }
+
+    public Boolean getShowPhone() {
+        return showPhone;
+    }
+
+    public void setShowPhone(Boolean b) {
+        this.showPhone = b;
+    }
+
+    public Boolean getShowRealName() {
+        return showRealName;
+    }
+
+    public void setShowRealName(Boolean b) {
+        this.showRealName = b;
+    }
+
+    public Boolean getAutoRentOnReturn() {
+        return autoRentOnReturn;
+    }
+
+    public void setAutoRentOnReturn(Boolean b) {
+        this.autoRentOnReturn = b;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

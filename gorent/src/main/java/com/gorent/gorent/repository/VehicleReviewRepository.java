@@ -14,12 +14,12 @@ public interface VehicleReviewRepository extends JpaRepository<VehicleReview, Lo
     // clean "already reviewed" check instead of a unique-key exception
     boolean existsByRequest_RequestId(Long requestId);
 
-    Page<VehicleReview> findByVehicleIdOrderByCreatedAtDesc(Long vehicleId,
+    Page<VehicleReview> findByRequestVehicleIdOrderByCreatedAtDesc(Long vehicleId,
                                                                     Pageable pageable);
 
-    long countByVehicleId(Long vehicleId);
+    long countByRequestVehicleId(Long vehicleId);
 
     // null when the vehicle has no reviews yet
-    @Query("SELECT AVG(r.rating) FROM VehicleReview r WHERE r.vehicle.id = :vehicleId")
-    Double findAverageRatingByVehicleId(@Param("vehicleId") Long vehicleId);
+    @Query("SELECT AVG(r.rating) FROM VehicleReview r WHERE r.request.vehicle.id = :vehicleId")
+    Double findAverageRatingByRequestVehicleId(@Param("vehicleId") Long vehicleId);
 }

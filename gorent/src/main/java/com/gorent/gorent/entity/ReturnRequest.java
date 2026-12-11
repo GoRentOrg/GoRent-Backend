@@ -35,10 +35,10 @@ public class ReturnRequest {
     @Column(name = "request_status", nullable = false, length = 20)
     private ReturnRequestStatus requestStatus = ReturnRequestStatus.PENDING;
 
-    @Column(name = "pickup_lat", precision = 9, scale = 6)
+    @Column(name = "lat", precision = 9, scale = 6)
     private BigDecimal pickupLat;
 
-    @Column(name = "pickup_lon", precision = 9, scale = 6)
+    @Column(name = "lon", precision = 9, scale = 6)
     private BigDecimal pickupLon;
 
     @Column(name = "proposed_return_date")

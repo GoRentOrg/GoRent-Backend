@@ -28,10 +28,10 @@ public class RentalTerms {
     @Column(name = "agreed_cost", nullable = false, precision = 12, scale = 2)
     private BigDecimal agreedCost;
 
-    @Column(name = "pickup_lat", nullable = false, precision = 9, scale = 6)
+    @Column(name = "lat", nullable = false, precision = 9, scale = 6)
     private BigDecimal pickupLat;
 
-    @Column(name = "pickup_lon", nullable = false, precision = 9, scale = 6)
+    @Column(name = "lon", nullable = false, precision = 9, scale = 6)
     private BigDecimal pickupLon;
 
     @Column(name = "maintenance_terms", columnDefinition = "TEXT")
@@ -42,6 +42,16 @@ public class RentalTerms {
 
     @Column(name = "renter_accept_at")
     private LocalDateTime renterAcceptAt;
+
+    public RentalTerms(RentRequest request, LocalDate startDate, LocalDate endDate, BigDecimal agreedCost,
+            BigDecimal pickupLat, BigDecimal pickupLon) {
+        this.request = request;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.agreedCost = agreedCost;
+        this.pickupLat = pickupLat;
+        this.pickupLon = pickupLon;
+    }
 
     public RentalTerms() {
     }

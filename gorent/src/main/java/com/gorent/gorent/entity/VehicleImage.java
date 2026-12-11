@@ -21,6 +21,12 @@ public class VehicleImage {
     @Column(name = "thumbnail", nullable = false)
     private Boolean thumbnail;
 
+    public VehicleImage(Vehicle vehicle, String imagePath, Boolean thumbnail) {
+        this.vehicle = vehicle;
+        this.imagePath = imagePath;
+        this.thumbnail = thumbnail;
+    }
+
     public VehicleImage() {
     }
 

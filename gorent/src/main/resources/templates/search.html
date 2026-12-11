@@ -11,11 +11,13 @@
   <link rel="stylesheet" href="shared.css" th:href="@{/css/shared.css}">
   <link rel="stylesheet" href="browse.css" th:href="@{/css/browse.css}">
   <link rel="stylesheet" href="search.css" th:href="@{/css/search.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
   <script src="search.js" th:src="@{/js/search.js}" defer></script>
 </head>
 
 <body>
-  <th:block th:replace="~{fragment/navbar :: appNavbar(activePage='search')}"></th:block>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='search')}"></th:block>
 
   <main id="browse" class="container"
         th:with="currency='SAR', detailsPath='/vehicle',
@@ -173,6 +175,6 @@
     </section>
   </main>
 
-  <th:block th:replace="~{fragment/footer :: appFooter}"></th:block>
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.gorent.gorent.repository;
 
+import com.gorent.gorent.DTOs.UserData;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.entity.UserDetails;
 import com.gorent.gorent.entity.UserSimple;
@@ -76,4 +77,37 @@ public interface UserRepository extends JpaRepository<User, Long> {
             WHERE u.email = :email
             """)
     Optional<UserDetails> findDetailsByEmail(@Param("email") String email);
+
+    User getReferenceByUsername(String username);
+
+    boolean existsByIdAndAccountStatus(Long id, User.AccountStatus accountStatus);
+
+    @Query("""
+            SELECT new com.gorent.gorent.DTOs.UserData(
+                u.id,
+                u.username,
+                u.email,
+                u.nickname,
+                u.firstName,
+                u.lastName,
+                u.phone,
+                u.failedLoginCount,
+                u.accountStatus,
+                u.userRole,
+                c.name,
+                s.name,
+                u.twoFactorEnabled,
+                u.showLocation,
+                u.showEmail,
+                u.showPhone,
+                u.showRealName,
+                u.showDob,
+                CAST((SELECT COUNT(v) FROM Vehicle v WHERE v.owner = u) AS integer)
+            )
+            FROM User u
+            LEFT JOIN u.street s
+            LEFT JOIN s.city c
+            WHERE u.id = :userId
+            """)
+    Optional<UserData> findUserDataById(@Param("userId") Long userId);
 }

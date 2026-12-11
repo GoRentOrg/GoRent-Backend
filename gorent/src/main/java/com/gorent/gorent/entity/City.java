@@ -8,10 +8,10 @@ public class City {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "cityID")
+    @Column(name = "city_id")
     private Long id;
 
-    @Column(name = "cityName", length = 50, nullable = false)
+    @Column(name = "city_name", length = 50, nullable = false)
     private String name;
 
     public City() {

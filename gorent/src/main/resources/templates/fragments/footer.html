@@ -1,37 +1,69 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Authenticated Application Shared Footer -->
-<footer th:fragment="appFooter" class="app-footer">
-  <div class="app-container">
-    <div>
-      <strong>GoRent Mobility Systems</strong> · <span data-i18n="footer.tagline" th:text="#{footer.tagline}">Premium Vehicle Rental Platform</span>
-    </div>
-    <div class="footer-links">
-      <a href="/dashboard" th:href="@{/dashboard}" data-i18n="nav.dashboard" th:text="#{nav.dashboard}">Dashboard</a>
-      <a href="/browse" th:href="@{/browse}" data-i18n="nav.browse" th:text="#{nav.browse}">Browse</a>
-      <a href="/search" th:href="@{/search}" data-i18n="nav.search" th:text="#{nav.search}">Search</a>
-      <a href="/rent-request" th:href="@{/rent-request}" data-i18n="nav.rentRequest" th:text="#{nav.rentRequest}">Rent Request</a>
-      <a href="/return-request" th:href="@{/return-request}" data-i18n="nav.returnRequest" th:text="#{nav.returnRequest}">Return Request</a>
-      <a href="/settings" th:href="@{/settings}" data-i18n="nav.settings" th:text="#{nav.settings}">Settings</a>
-    </div>
-  </div>
-</footer>
+<!-- ================================================================
+     footer
+     Usage: <div th:replace="~{fragments/footer :: footer}"></div>
+     Put it after <main>. Text is translated by i18n.js, which the
+     navbar fragments already load, so use it on pages with a navbar.
+     ================================================================ -->
+<footer class="footer" th:fragment="footer">
+    <div class="footer-inner">
+        <div class="footer-top">
+            <!-- Brand -->
+            <div class="footer-brand">
+                <a class="logo" th:href="@{/}">
+                    <img class="logo-mark" th:src="@{/assets/logo.svg}" width="38" height="38" alt="">
 
-<!-- Public Auth Footer for Login & Registration (Hassan's Footer Design) -->
-<footer th:fragment="authFooter" class="app-footer">
-  <div class="app-container">
-    <div>
-      <strong>GoRent Mobility Systems</strong> · <span>Premium Vehicle Rental Platform</span>
+                    <span class="logo-name">GoRent</span>
+                    <span class="badge">KSA</span>
+                </a>
+                <p class="about-text" data-i18n="footer.about">
+                    GoRent connects vehicle owners and renters in Saudi Arabia. Discover
+                    vehicles, arrange rentals and manage return requests.
+                </p>
+            </div>
+
+            <!-- Link columns (replace the "#" links with real URLs) -->
+            <nav class="footer-col" aria-label="About us" data-i18n-aria-label="footer.aboutUs">
+                <h2 class="col-title" data-i18n="footer.aboutUs">About us</h2>
+                <ul>
+                    <li><a href="/about#team" data-i18n="footer.team">Team</a></li>
+                    <li><a href="/about#college" data-i18n="footer.college">College</a></li>
+                    <li><a href="/about#iau">IAU</a></li>
+                </ul>
+            </nav>
+
+            <nav class="footer-col" aria-label="Help and support" data-i18n-aria-label="footer.help">
+                <h2 class="col-title" data-i18n="footer.help">Help &amp; Support</h2>
+                <ul>
+                    <li><a href="#" data-i18n="footer.videoGuide">Video Guide</a></li>
+                    <li><a href="#" data-i18n="footer.contact">Contact</a></li>
+                    <li><a th:href="@{/settings}" data-i18n="footer.myAccount">My Account</a></li>
+                </ul>
+            </nav>
+
+            <nav class="footer-col" aria-label="Legal and privacy" data-i18n-aria-label="footer.legal">
+                <h2 class="col-title" data-i18n="footer.legal">Legal &amp; Privacy</h2>
+                <ul>
+                    <li><a href="#" data-i18n="footer.terms">Terms of Service</a></li>
+                    <li><a href="#" data-i18n="footer.privacy">Privacy Policy</a></li>
+                    <li><a href="#" data-i18n="footer.cookiesPrefs">Cookies &amp; Preferences</a></li>
+                    <li><a href="#" data-i18n="footer.cookieSettings">Cookie Settings</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="footer-bottom">
+            <p data-i18n="footer.rights">&copy; GoRent. All rights reserved.</p>
+            <div class="bottom-links">
+                <span data-i18n="footer.country">Kingdom of Saudi Arabia</span>
+                <a href="#" data-i18n="footer.termsShort">Terms</a>
+                <a href="#" data-i18n="footer.privacyShort">Privacy</a>
+            </div>
+        </div>
     </div>
-    <div class="footer-links">
-      <a href="/login" th:href="@{/login}">Login</a>
-      <a href="/register" th:href="@{/register}">Register</a>
-      <a href="/dashboard" th:href="@{/dashboard}">Profile</a>
-      <a href="/settings" th:href="@{/settings}">Settings</a>
-    </div>
-  </div>
 </footer>
 
 </body>

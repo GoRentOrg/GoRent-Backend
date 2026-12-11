@@ -12,8 +12,10 @@ import com.gorent.gorent.configurations.StreetConstants;
 import com.gorent.gorent.services.AuthService;
 import com.gorent.gorent.services.LocationService;
 import com.gorent.gorent.services.SessionService;
+import com.gorent.gorent.services.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class PublicPageController {
@@ -22,13 +24,15 @@ public class PublicPageController {
     private final SessionService sessionService;
     private final CityConstants cityConstants;
     private final StreetConstants streetConstants;
+    private final UserService userService;
 
-    public PublicPageController(LocationService locationService, AuthService authService, SessionService sessionService, CityConstants cityConstants, StreetConstants streetConstants) {
+    public PublicPageController(LocationService locationService, AuthService authService, SessionService sessionService, CityConstants cityConstants, StreetConstants streetConstants, UserService userService) {
         this.locationService = locationService;
         this.authService = authService;
         this.sessionService = sessionService;
         this.cityConstants = cityConstants;
         this.streetConstants = streetConstants;
+        this.userService = userService;
     }
 
     @GetMapping ("/")
@@ -37,9 +41,13 @@ public class PublicPageController {
     }
 
     @GetMapping("/register")
-    public String registerPage(Model model, Authentication auth, HttpServletRequest request){
+    public String registerPage(Model model, Authentication auth, HttpServletRequest request, HttpServletResponse res){
         if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER))
             return "redirect:/dashboard";
+        if(sessionService.hasRole(Constants.Session.Roles.Registration.STARTED)){
+            userService.deleteTempUser(Long.valueOf(auth.getName()));
+            sessionService.endSession(request, res);
+        }
         model.addAttribute("cities", cityConstants.all());
         model.addAttribute("streets", streetConstants.all());
         return "registration";

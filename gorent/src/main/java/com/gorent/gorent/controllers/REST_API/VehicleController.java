@@ -29,13 +29,12 @@ import com.gorent.gorent.entity.VehicleDetails;
 import com.gorent.gorent.entity.VehicleSummary;
 import com.gorent.gorent.services.VehicleService;
 
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 
-@RestController 
+@RestController
 @RequestMapping("/api/vehicle")
 public class VehicleController {
     private final VehicleService vehicleService;
@@ -45,64 +44,60 @@ public class VehicleController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<VehicleDetails> getVehicle(@Valid @PathVariable ("id") @PositiveOrZero Long vehicleId){
+    public ResponseEntity<VehicleDetails> getVehicle(@Valid @PathVariable("id") @PositiveOrZero Long vehicleId) {
         return ResponseEntity.ok(vehicleService.getVehicle(vehicleId));
     }
 
     @GetMapping("/get-short/{id}")
-    public ResponseEntity<VehicleSummary> getVehicleShort(@Valid @PathVariable ("id") @PositiveOrZero  Long vehicleId){
+    public ResponseEntity<VehicleSummary> getVehicleShort(@Valid @PathVariable("id") @PositiveOrZero Long vehicleId) {
         return ResponseEntity.ok(vehicleService.getVehicleSummary(vehicleId));
     }
 
-    @GetMapping ("/get-attributes/{id}")
-    public ResponseEntity<List<VehicleAttributeDetails>> getVehicleAttributes(@Valid @PathVariable ("id") Long vehicleId){
+    @GetMapping("/get-attributes/{id}")
+    public ResponseEntity<List<VehicleAttributeDetails>> getVehicleAttributes(
+            @Valid @PathVariable("id") Long vehicleId) {
         return ResponseEntity.ok(vehicleService.getVehicleAttributes(vehicleId));
-    } 
+    }
 
-    @GetMapping ("/browse")
-    public PagedModel<VehicleSummary> browseVehicles(@Valid @RequestParam(defaultValue = "1") @PositiveOrZero Integer page){
+    @GetMapping("/browse")
+    public PagedModel<VehicleSummary> browseVehicles(
+            @Valid @RequestParam(defaultValue = "1") @PositiveOrZero Integer page) {
         return new PagedModel<>(vehicleService.getVehicleSummaries(page, List.of(Vehicle.VehicleStatus.RENTABLE)));
     }
 
-    @GetMapping ("/search")
-    public PagedModel<VehicleSummary> searchVehicles(@Valid  @RequestBody VehicleSearchConditionApi vehicleSearchCondition){
-        return new PagedModel<>(vehicleService.searchVehicles(vehicleSearchCondition.getPage(), vehicleSearchCondition));
+    @GetMapping("/search")
+    public PagedModel<VehicleSummary> searchVehicles(
+            @Valid @RequestBody VehicleSearchConditionApi vehicleSearchCondition) {
+        return new PagedModel<>(
+                vehicleService.searchVehicles(vehicleSearchCondition.getPage(), vehicleSearchCondition));
     }
 
-    @PostMapping ("/add")
-    public ResponseEntity<Void> addVehicle(@Valid @RequestBody VehicleSubmissionRequest subReq, Authentication auth, HttpServletRequest req, HttpServletResponse res){
+    @PostMapping("/add")
+    public ResponseEntity<Void> addVehicle(@Valid @RequestBody VehicleSubmissionRequest subReq, Authentication auth,
+            HttpServletRequest req, HttpServletResponse res) {
         var session = req.getSession(false);
-        Boolean isVerified = session.getAttribute(Constants.Session.Attributes.VERIFIED) instanceof Boolean b? b : false;
-        Boolean expired = session.getAttribute(Constants.Session.Attributes.VERIFIED_EXPIRE) instanceof Instant i? i.isBefore(Instant.now()): null;
 
-        if (isVerified){
-            if (expired == null || expired){
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-            }else{
-                session.removeAttribute(Constants.Session.Attributes.VERIFIED_EXPIRE);
-                vehicleService.createVehicle(Long.parseLong(auth.getName()), subReq);
-            }
-            session.removeAttribute(Constants.Session.Attributes.VERIFIED);
-            return 
-                ResponseEntity
+        vehicleService.createVehicle(Long.parseLong(auth.getName()), subReq);
+
+        return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .build();
-        }
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
     }
 
-    @PostMapping ("/delete")
-    public ResponseEntity<Void> deleteVehicle(@Valid @RequestBody @PositiveOrZero Long vehicleId, Authentication auth){
-        if (vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), vehicleId)){
+    @PostMapping("/delete")
+    public ResponseEntity<Void> deleteVehicle(@Valid @RequestBody @PositiveOrZero Long vehicleId, Authentication auth) {
+        if (vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), vehicleId)) {
             vehicleService.deleteVehicle(vehicleId);
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
-    
-    @PostMapping ("/modify")
-    public ResponseEntity<Void> modifyVehicle(@Valid @RequestBody VehicleModificationRequest vehicleModificationRequest, Authentication auth){
-        if (vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), vehicleModificationRequest.getId())){
+
+    @PostMapping("/modify")
+    public ResponseEntity<Void> modifyVehicle(@Valid @RequestBody VehicleModificationRequest vehicleModificationRequest,
+            Authentication auth) {
+        if (vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), vehicleModificationRequest.getId())) {
             vehicleService.modifyVehicle(vehicleModificationRequest, null);
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }

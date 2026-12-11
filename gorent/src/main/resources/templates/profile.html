@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  dir="ltr"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${#locale.language}"
+  th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}"
+>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-doc-title="doc.title">GoRent - User Profile</title>
+  <meta name="description" content="View your GoRent user profile and inspect other users' profiles according to their privacy settings.">
+  <meta name="_csrf" th:content="${_csrf?.token}" content="">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}" content="">
+  <!-- Shared Application Theme & Navbar CSS -->
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" href="/css/theme.css" th:href="@{/css/theme.css}">
+  <!-- Page-Specific CSS -->
+  <link rel="stylesheet" href="/css/userProfile.css" th:href="@{/css/userProfile.css}">
+  
+</head>
+<body>
+  <!-- Shared Authenticated Navigation Fragment -->
+  <th:block th:replace="~{fragments/navbar :: appNavbar('profile')}"></th:block>
+
+  <!-- Main User Profile Viewport -->
+  <main class="app-container profile-main">
+    <header class="profile-page-header">
+      <div>
+        <h1 class="profile-page-title" data-i18n="userProfile.heading">User Profile</h1>
+        <p class="profile-page-subtitle" data-i18n="userProfile.subtitle">
+          Review your full account details alongside how other GoRent members' profiles appear based on their privacy settings.
+        </p>
+      </div>
+    </header>
+
+    <div class="profile-sections-grid">
+      <!-- =================================================================
+           Section 1: My Profile (Authenticated User — Never Privacy Restricted)
+           ================================================================= -->
+      <section id="my-profile-section" class="app-card profile-section-card" aria-labelledby="my-profile-title">
+        <div class="section-header-bar">
+          <div>
+            <h2 id="my-profile-title" class="section-heading" data-i18n="userProfile.myTitle">My Profile</h2>
+            <p class="section-caption" data-i18n="userProfile.myCaption">
+              Authenticated account · All personal details are visible to you
+            </p>
+          </div>
+          <a href="/settings#privacy-settings" th:href="@{/settings#privacy-settings}" class="app-btn-secondary section-action-link" data-i18n="userProfile.managePrivacy">
+            Privacy Settings
+          </a>
+        </div>
+
+        <!-- Personal Information (Profile Header) -->
+        <div class="profile-identity-box">
+          <div id="my-avatar" class="profile-avatar" aria-hidden="true"
+               th:text="${myProfile != null and myProfile.fullName != null and !#strings.isEmpty(myProfile.fullName) ? #strings.toUpperCase(#strings.substring(myProfile.fullName, 0, 2)) : 'GR'}">HA</div>
+          <div class="profile-identity-meta">
+            <h3 id="my-fullname" class="profile-fullname"
+                th:text="${myProfile != null ? (myProfile.fname + ' ' + myProfile.lname) : ''}"></h3>
+            <div id="my-nickname" class="profile-nickname"
+                 th:text="${myProfile?.nickname}"></div>
+            <div id="my-username" class="profile-username bidi-ltr" dir="ltr"
+                 th:text="${myProfile != null ? '@' + myProfile.username : ''}"></div>
+          </div>
+        </div>
+
+        <!-- Profile Details (6 Required Rows) -->
+        <dl class="profile-details-list">
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.email">Email</dt>
+            <dd id="my-email-cell" class="profile-row-value bidi-ltr" dir="ltr" th:text="${myProfile?.email}"></dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.phone">Phone Number</dt>
+            <dd id="my-phone-cell" class="profile-row-value tabular-value bidi-ltr" dir="ltr" th:text="${myProfile?.phoneNumber}"></dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.dob">Date of Birth</dt>
+            <dd id="my-dob-cell" class="profile-row-value tabular-value" th:text="${myProfile?.dob}"></dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.verification">Verification Status</dt>
+            <dd id="my-verification-cell" class="profile-row-value">
+              <span th:if="${myProfile != null and myProfile.verificationStatus != null and #strings.toString(myProfile.verificationStatus) == 'VERIFIED'}" class="status-text status-verified" data-i18n="userProfile.status.verified">Verified</span>
+              <span th:if="${myProfile != null and myProfile.verificationStatus != null and #strings.toString(myProfile.verificationStatus) == 'PENDING'}" class="status-text status-pending" data-i18n="userProfile.status.pending">Pending Verification</span>
+              <span th:if="${myProfile != null and (myProfile.verificationStatus == null or (#strings.toString(myProfile.verificationStatus) != 'VERIFIED' and #strings.toString(myProfile.verificationStatus) != 'PENDING'))}" class="status-text status-unverified" data-i18n="userProfile.status.unverified">Unverified</span>
+            </dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.joined">Joined</dt>
+            <dd id="my-joined-cell" class="profile-row-value tabular-value" th:text="${myProfile?.joinedDate}"></dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.location">Location</dt>
+            <dd id="my-location-cell" class="profile-row-value"
+                th:text="${myProfile != null ? (#strings.defaultString(myProfile.street, '') + (myProfile.street != null and myProfile.city != null ? ', ' : '') + #strings.defaultString(myProfile.city, '')) : ''}"></dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- =================================================================
+           Section 2: Other Users' Profiles (Strictly Privacy-Filtered)
+           ================================================================= -->
+      <section id="other-profile-section" class="app-card profile-section-card" aria-labelledby="other-profile-title">
+        <div class="section-header-bar section-header-with-select">
+          <div>
+            <h2 id="other-profile-title" class="section-heading" data-i18n="userProfile.otherTitle">Other Users' Profiles</h2>
+            <p class="section-caption" data-i18n="userProfile.otherCaption">
+              Displays only fields allowed by the profile owner's privacy settings
+            </p>
+          </div>
+
+          <div class="user-switcher-control">
+            <label for="other-user-select" class="sr-only" data-i18n="userProfile.selectUser">Select User</label>
+            <select id="other-user-select" name="user" class="app-input user-select-input">
+              <option th:each="u : ${otherUsers}"
+                      th:value="${u.username}"
+                      th:selected="${otherProfile != null and u.username == otherProfile.username}"
+                      th:text="${u.nickname + ' (@' + u.username + ')'}"></option>
+            </select>
+          </div>
+        </div>
+
+        <div id="other-profile-error" class="app-alert alert-error" role="alert" style="display: none;"></div>
+
+        <!-- Personal Information (Profile Header) -->
+        <div class="profile-identity-box">
+          <div id="other-avatar" class="profile-avatar profile-avatar-secondary" aria-hidden="true"
+               th:text="${otherProfile != null and otherProfile.nickname != null and !#strings.isEmpty(otherProfile.nickname) ? #strings.toUpperCase(#strings.substring(otherProfile.nickname, 0, 2)) : 'U'}">U</div>
+          <div id="other-identity-meta" class="profile-identity-meta">
+            <h3 id="other-fullname" class="profile-fullname"
+                th:if="${otherProfile != null and otherProfile.fullNameVisible and otherProfile.fullName != null}"
+                th:text="${otherProfile.fullName}"></h3>
+            <p id="other-fullname-private" class="privacy-hidden-note"
+               th:if="${otherProfile == null or !otherProfile.fullNameVisible or otherProfile.fullName == null}"
+               data-i18n="userProfile.namePrivate">Full name hidden by privacy settings</p>
+            <div id="other-nickname" class="profile-nickname"
+                 th:text="${otherProfile?.nickname}"></div>
+            <div id="other-username" class="profile-username bidi-ltr" dir="ltr"
+                 th:text="${otherProfile != null ? '@' + otherProfile.username : ''}"></div>
+          </div>
+        </div>
+
+        <!-- Profile Details (Privacy-Filtered Rows — Private values never rendered into HTML) -->
+        <dl class="profile-details-list">
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.email">Email</dt>
+            <dd id="other-email-cell" class="profile-row-value">
+              <span th:if="${otherProfile != null and otherProfile.emailVisible and otherProfile.email != null}" class="bidi-ltr" dir="ltr" th:text="${otherProfile.email}"></span>
+              <span th:if="${otherProfile == null or !otherProfile.emailVisible or otherProfile.email == null}" class="privacy-hidden-text" data-i18n="userProfile.privateField">Hidden by privacy settings</span>
+            </dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.phone">Phone Number</dt>
+            <dd id="other-phone-cell" class="profile-row-value">
+              <span th:if="${otherProfile != null and otherProfile.phoneVisible and otherProfile.phoneNumber != null}" class="tabular-value bidi-ltr" dir="ltr" th:text="${otherProfile.phoneNumber}"></span>
+              <span th:if="${otherProfile == null or !otherProfile.phoneVisible or otherProfile.phoneNumber == null}" class="privacy-hidden-text" data-i18n="userProfile.privateField">Hidden by privacy settings</span>
+            </dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.dob">Date of Birth</dt>
+            <dd id="other-dob-cell" class="profile-row-value">
+              <span th:if="${otherProfile != null and otherProfile.dobVisible and otherProfile.dob != null}" class="tabular-value" th:text="${otherProfile.dob}"></span>
+              <span th:if="${otherProfile == null or !otherProfile.dobVisible or otherProfile.dob == null}" class="privacy-hidden-text" data-i18n="userProfile.privateField">Hidden by privacy settings</span>
+            </dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.verification">Verification Status</dt>
+            <dd id="other-verification-cell" class="profile-row-value">
+              <span th:if="${otherProfile != null and otherProfile.verificationStatus != null and #strings.toString(otherProfile.verificationStatus) == 'VERIFIED'}" class="status-text status-verified" data-i18n="userProfile.status.verified">Verified</span>
+              <span th:if="${otherProfile != null and otherProfile.verificationStatus != null and #strings.toString(otherProfile.verificationStatus) == 'PENDING'}" class="status-text status-pending" data-i18n="userProfile.status.pending">Pending Verification</span>
+              <span th:if="${otherProfile != null and (otherProfile.verificationStatus == null or (#strings.toString(otherProfile.verificationStatus) != 'VERIFIED' and #strings.toString(otherProfile.verificationStatus) != 'PENDING'))}" class="status-text status-unverified" data-i18n="userProfile.status.unverified">Unverified</span>
+            </dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.joined">Joined</dt>
+            <dd id="other-joined-cell" class="profile-row-value tabular-value" th:text="${otherProfile?.joinedDate}"></dd>
+          </div>
+
+          <div class="profile-detail-row">
+            <dt class="profile-row-label" data-i18n="userProfile.field.location">Location</dt>
+            <dd id="other-location-cell" class="profile-row-value">
+              <span th:if="${otherProfile != null and otherProfile.locationVisible and (otherProfile.street != null or otherProfile.city != null)}"
+                    th:text="${#strings.defaultString(otherProfile.street, '') + (otherProfile.street != null and otherProfile.city != null ? ', ' : '') + #strings.defaultString(otherProfile.city, '')}"></span>
+              <span th:if="${otherProfile == null or !otherProfile.locationVisible or (otherProfile.street == null and otherProfile.city == null)}" class="privacy-hidden-text" data-i18n="userProfile.privateField">Hidden by privacy settings</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shared Footer Fragment -->
+  <footer th:replace="~{fragments/footer :: appFooter}" class="app-footer"></footer>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/appShared.js" th:src="@{/js/appShared.js}"></script>
+  <script type="module" src="/js/userProfile.js" th:src="@{/js/userProfile.js}"></script>
+</body>
+</html>

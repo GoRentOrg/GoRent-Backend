@@ -1,87 +1,414 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html data-theme="dark" dir="ltr" lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
-<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="GoRent service terms, renting rules and account conduct." name="description"/>
-<title>Terms of Service | GoRent</title>
-<link href="/css/theme.css" rel="stylesheet" th:href="@{/css/theme.css}"/>
-<link href="/css/pages.css" rel="stylesheet" th:href="@{/css/pages.css}"/>
-<link href="/css/shared.css" rel="stylesheet" th:href="@{/css/shared.css}"/>
-<script>try{if(localStorage.getItem('gorent-theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
-<script defer="" src="/js/app.js" th:src="@{/js/app.js}"></script>
-<meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}"/><meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}"/></head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="GoRent service terms, renting rules and account conduct." name="description" />
+    <title>Terms of Service | GoRent</title>
+    <link rel="stylesheet" href="/css/gorent.css" th:href="@{/css/gorent.css}" />
+<link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+
+
+    <script>try { if (localStorage.getItem('gorent-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }</script>
+    <script defer="" src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}" />
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}" />
+</head>
+
 <body>
-<a class="skip-link" href="#main-content">Skip to content</a>
-<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
-<symbol id="i-car" viewbox="0 0 24 24"><path d="M5 17h14l1-6-2-5H6l-2 5 1 6Z"></path><path d="M4.5 11h15M7 17v2m10-2v2M7 14h1m8 0h1"></path></symbol>
-<symbol id="i-search" viewbox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></symbol>
-<symbol id="i-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
-<symbol id="i-check" viewbox="0 0 24 24"><path d="m4.5 12.5 5 5L20 6"></path></symbol>
-<symbol id="i-shield" viewbox="0 0 24 24"><path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6L12 2Z"></path><path d="m9 12 2 2 4-4"></path></symbol>
-<symbol id="i-key" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 10-10m-5 5 3 3m-6 0 3 3"></path></symbol>
-<symbol id="i-clock" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v6l4 2"></path></symbol>
-<symbol id="i-pin" viewbox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></symbol>
-<symbol id="i-menu" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol>
-<symbol id="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M2 12h2m16 0h2M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"></path></symbol>
-<symbol id="i-camera" viewbox="0 0 24 24"><rect height="15" rx="3" width="20" x="2" y="6"></rect><circle cx="12" cy="13" r="4"></circle><path d="m7 6 2-3h6l2 3"></path></symbol>
-<symbol id="i-file" viewbox="0 0 24 24"><path d="M6 2h8l5 5v15H6V2Z"></path><path d="M14 2v6h5M9 13h7M9 17h7"></path></symbol>
-<symbol id="i-users" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M2 20v-2a7 7 0 0 1 14 0v2M17 5a3 3 0 0 1 0 6m2 9v-2a6 6 0 0 0-2.5-5"></path></symbol>
-<symbol id="i-clipboard" viewbox="0 0 24 24"><rect height="17" rx="2" width="16" x="4" y="5"></rect><path d="M9 5V2h6v3M8 12h8M8 16h6"></path></symbol>
-<symbol id="i-rotate" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7M3 3v5h5"></path></symbol>
-<symbol id="i-play" viewbox="0 0 24 24"><path d="m9 5 10 7-10 7V5Z"></path></symbol>
-<symbol id="i-mail" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="m3 7 9 7 9-7"></path></symbol>
-<symbol id="i-lock" viewbox="0 0 24 24"><rect height="11" rx="2" width="16" x="4" y="11"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></symbol>
-<symbol id="i-info" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10v1"></path></symbol>
-<symbol id="i-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m12 2 1.5 3.2 3.4.8.4 3.2 3 2.8-3 2.7-.4 3.3-3.4.8L12 22l-1.5-3.2-3.4-.8-.4-3.3-3-2.7 3-2.8.4-3.2 3.4-.8L12 2Z"></path></symbol>
-</svg>
-<header class="navbar site-header">
-<div class="shell header-inner">
-<a aria-label="GoRent Home" class="brand" href="/" th:href="@{/}"><span class="brand-mark"><svg aria-hidden="true" class="icon lg"><use href="#i-car"></use></svg></span><span>GoRent</span><span class="ksa">KSA</span></a>
-<nav aria-label="Main navigation" class="nav-links" id="site-navigation">
-<a href="/#fleet" th:href="@{/#fleet}">Explore Vehicles</a><a href="/#how-it-works" th:href="@{/#how-it-works}">How It Works</a><a href="/#host-your-car" th:href="@{/#host-your-car}">List Your Car</a>
-<a class="active" href="/terms-of-service" th:href="@{/terms-of-service}">Terms</a>
-<a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy</a>
-</nav>
-<div class="nav-actions"><button aria-label="Toggle Theme" class="icon-action" data-theme-toggle="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-sun"></use></svg></button>
-<a class="site-btn ghost login-link" href="/login" th:href="@{/login}">Log In</a>
-<a class="site-btn primary-button signup-link" href="/register" th:href="@{/register}">Register</a>
-<button aria-controls="site-navigation" aria-expanded="false" aria-label="Menu" class="icon-action menu-button" data-menu-button="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-menu"></use></svg></button></div>
-</div></header><main id="main-content">
-<section class="legal-hero"><div class="shell legal-hero-inner"><div><span class="badge"><svg aria-hidden="true" class="icon xs"><use href="#i-file"></use></svg> Service information</span><h1>Terms of Service <span class="blue">/ شروط الخدمة</span></h1>
-<p>Read the service rules for GoRent accounts, vehicle listings, rental requests, returns, personal information and acceptable use.</p>
-<div class="legal-meta"><span>Service area: Saudi Arabia</span><span>Effective date: <b class="placeholder">[Policy effective date]</b></span><span>Contact: <b class="placeholder">[Support email]</b></span></div></div>
-<button class="site-btn secondary-button" data-print="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-file"></use></svg> Print / Save as PDF</button></div></section>
-<div class="shell legal-content"><aside aria-label="Table of contents" class="legal-sidebar"><div class="side-box"><h2>Table of Contents</h2><nav class="side-links"><a href="#sec-1"><span class="num">01</span>GoRent and Your Account</a><a href="#sec-2"><span class="num">02</span>Listing a Vehicle</a><a href="#sec-3"><span class="num">03</span>Rental Requests and Acceptance</a><a href="#sec-4"><span class="num">04</span>Rental Price, Deposits and Payments</a><a href="#sec-5"><span class="num">05</span>Using and Caring for a Vehicle</a><a href="#sec-6"><span class="num">06</span>Returns, Early Returns and Extensions</a><a href="#sec-7"><span class="num">07</span>Prohibited Use and Account Conduct</a><a href="#sec-8"><span class="num">08</span>Moderation, Suspension and Bans</a><a href="#sec-9"><span class="num">09</span>Privacy, Contact and Disputes</a></nav></div>
-<div class="side-box secondary"><h2>Questions about these terms?</h2><p>For a question about a rental or policy, use the support contact shown by GoRent.</p><p style="margin-top:8px;color:var(--primary-color)">[Support email]</p></div></aside>
-<article class="legal-doc"><section class="legal-section" id="sec-1"><div class="section-heading"><span class="section-number">01</span><h2>GoRent and Your Account</h2></div><p>GoRent is a peer-to-peer service that connects people offering motor vehicles with people who wish to rent them in Saudi Arabia. You can use the same account to rent one vehicle and list another.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Who Can Register</h3><p>Users must be adults and meet the driving or ownership requirements applicable to the vehicles they use.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Account Details</h3><p>Registration uses a username, email address, password and a location within Saudi Arabia. Keep your contact and location information accurate.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Vehicle-Specific Roles</h3><p>An owner is the person who owns a particular vehicle; a renter is the person who rents that vehicle. These are not permanent account categories.</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>Account verification details: [Additional eligibility checks, if adopted].</span></div></section><section class="legal-section" id="sec-2"><div class="section-heading"><span class="section-number">02</span><h2>Listing a Vehicle</h2></div><p>If you own a motor vehicle, you can add it to GoRent by providing the information necessary for visitors to understand the listing. A newly added vehicle is initially not rentable until its owner makes it available.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Listing Information</h3><p>Provide the vehicle make, model, category, VIN/serial number, ownership year, registration information and at least one image.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Accurate Description</h3><p>Keep your listing accurate and update its information when appropriate. Do not present a vehicle as available if it cannot be rented.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Availability</h3><p>Owners can manage whether their vehicles are rentable, currently rented or not rentable.</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>The service covers motor vehicles in Saudi Arabia; it does not support selling vehicles or renting non-motorized items.</span></div></section><section class="legal-section" id="sec-3"><div class="section-heading"><span class="section-number">03</span><h2>Rental Requests and Acceptance</h2></div><p>A rental is not confirmed simply by clicking a button. The owner first receives your request and may accept or decline it. If the owner does not respond within seven days, the request expires.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Request</h3><p>The renter submits a request for a vehicle. The owner can accept or deny the request.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Agree on Terms</h3><p>The owner provides the price, rental duration and other applicable rental conditions for the renter to review.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Final Confirmation</h3><p>The rental begins when both the owner and renter accept the same terms. If those terms change, both must accept them again.</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>Before confirmation, either party can cancel the request. A record of the accepted rental terms remains available in the account.</span></div></section><section class="legal-section" id="sec-4"><div class="section-heading"><span class="section-number">04</span><h2>Rental Price, Deposits and Payments</h2></div><p>The vehicle owner and renter agree on the rental price and duration before the rental is confirmed. Any other costs that apply must be clear before both parties accept the agreement.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Rental Price</h3><p>The amount agreed by both parties is recorded with the rental terms.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Service Fees</h3><p>[GoRent platform fee or commission policy]</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Deposits and Payment</h3><p>[Security deposit, payment and refund policy]</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>Insurance coverage, if offered: [Insurance provider, coverage and exclusions].</span></div></section><section class="legal-section" id="sec-5"><div class="section-heading"><span class="section-number">05</span><h2>Using and Caring for a Vehicle</h2></div><p>During a rental, follow applicable traffic laws and the conditions accepted with the owner. The rental agreement may cover maintenance responsibilities, duration, location and other details.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Driver Requirements</h3><p>Only people legally entitled to drive the vehicle should operate it. Additional driver rules: [Approved driver policy].</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Care and Maintenance</h3><p>Follow the vehicle care or maintenance responsibilities stated in the accepted rental terms.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Honest Information</h3><p>Do not submit misleading details about your identity, licence, ownership or the vehicle condition.</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>If an accident or safety issue occurs, follow the applicable official procedures. GoRent incident reporting or support: [Incident and assistance policy].</span></div></section><section class="legal-section" id="sec-6"><div class="section-heading"><span class="section-number">06</span><h2>Returns, Early Returns and Extensions</h2></div><p>When you are ready to return a rented vehicle, start a return request. The platform supports returning on time, requesting an early return or seeking an extension.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Return on Time</h3><p>Start the return request at the end of the agreed period and complete the confirmation steps with the vehicle owner.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Return Early</h3><p>If you wish to return before the agreed date, request an early return and review any resulting conditions or costs.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Extend the Rental</h3><p>If you need more time, request an extension and review the updated duration and rental terms.</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>Fees for early returns, extensions or delays: [Applicable charges and calculation rules].</span></div></section><section class="legal-section" id="sec-7"><div class="section-heading"><span class="section-number">07</span><h2>Prohibited Use and Account Conduct</h2></div><p>GoRent is intended for lawful vehicle rentals. Treat other users respectfully and use the platform only for activities related to listing, renting and returning eligible vehicles.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Prohibited Activity</h3><p>Do not use the service for fraud, identity impersonation, intentionally false listings or unlawful rental activities.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Misuse of Accounts</h3><p>Do not attempt to access another person’s account or misuse someone else’s personal information.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Unsupported Transactions</h3><p>GoRent is not a marketplace for buying and selling goods or renting bicycles, scooters and other non-motorized items.</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>Additional prohibited conduct or penalties: [Approved acceptable-use rules].</span></div></section><section class="legal-section" id="sec-8"><div class="section-heading"><span class="section-number">08</span><h2>Moderation, Suspension and Bans</h2></div><p>GoRent may need to address reports of deceptive listings, abusive conduct or breaches of the service rules. The exact moderation process and whether moderator tools are enabled are subject to the project’s approved implementation.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Reporting a Concern</h3><p>Report suspected misuse using the contact route provided by GoRent: [Reporting method].</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Possible Account Restrictions</h3><p>[Rules for warnings, temporary suspension, permanent bans and review of listings].</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Appeals and Reviews</h3><p>[Account review, appeal and reinstatement process].</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>A moderation report does not automatically mean that a user has violated the rules.</span></div></section><section class="legal-section" id="sec-9"><div class="section-heading"><span class="section-number">09</span><h2>Privacy, Contact and Disputes</h2></div><p>GoRent uses account and rental information to provide the service. Contact details may be shared between an owner and renter as part of an accepted rental-request process. Read the separate Privacy Policy for more information.</p>
-<div class="mini-grid three"><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Privacy Policy</h3><p>Read how personal information is used, shared and managed in the separate Privacy Policy.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Service Area</h3><p>Vehicle rental through GoRent is intended for use within the Kingdom of Saudi Arabia.</p></div><div class="legal-tile"><div class="tile-icon"><svg aria-hidden="true" class="icon"><use href="#i-check"></use></svg></div><h3>Disputes and Support</h3><p>[Support contact and dispute-resolution procedure].</p></div></div>
-<div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon"><use href="#i-info"></use></svg> <span>Last updated: [Policy effective date]. Any revised policy must be made available to users before it takes effect.</span></div></section></article></div>
-<section class="legal-bottom" id="contact"><div class="shell legal-bottom-inner"><div><strong>Have questions about GoRent's terms?</strong><p>Contact: <span class="placeholder">[Support email]</span></p></div><div><a class="site-btn secondary-button" href="/privacy-policy" th:href="@{/privacy-policy}">View Privacy Policy <svg aria-hidden="true" class="icon xs"><use href="#i-arrow"></use></svg></a></div></div></section>
-</main><footer class="site-footer"><div class="shell">
-<div class="footer-cols">
-<div><a class="brand" href="/" th:href="@{/}"><span class="brand-mark"><svg aria-hidden="true" class="icon lg"><use href="#i-car"></use></svg></span><span>GoRent</span><span class="ksa">KSA</span></a><p>GoRent connects vehicle owners and renters in Saudi Arabia. Discover vehicles, arrange rentals and manage return requests.</p></div>
-<div><h3>Marketplace</h3><ul><li><a href="/" th:href="@{/}">Home</a></li><li><a href="/#fleet" th:href="@{/#fleet}">Vehicles</a></li><li><a href="/#how-it-works" th:href="@{/#how-it-works}">How It Works</a></li><li><a href="/register" th:href="@{/register}">Register</a></li></ul></div>
-<div><h3>Help &amp; Support</h3><ul><li><a href="/#walkthrough" th:href="@{/#walkthrough}">Video Guide</a></li><li><a href="/terms-of-service#contact" th:href="@{/terms-of-service#contact}">Contact</a></li><li><a href="/login" th:href="@{/login}">My Account</a></li></ul></div>
-<div><h3>Legal &amp; Privacy</h3><ul><li><a href="/terms-of-service" th:href="@{/terms-of-service}">Terms of Service</a></li><li><a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy Policy</a></li><li><a href="/privacy-policy#privacy-cookies" th:href="@{/privacy-policy#privacy-cookies}">Cookies &amp; Preferences</a></li><li><button class="footer-cookie-btn" data-open-cookies="" type="button">Cookie Settings</button></li></ul></div>
-</div><div class="footer-meta"><span>© GoRent. All rights reserved.</span><div class="footer-legal"><span>Kingdom of Saudi Arabia</span><a href="/terms-of-service" th:href="@{/terms-of-service}">Terms</a><a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy</a></div></div></div></footer>
-<div aria-label="Cookie preferences" class="cookie-banner" id="cookie-banner" role="dialog">
-<div><strong>Cookie preferences</strong><p>Essential cookies support account sessions. You can choose whether to allow optional cookies when available. <a href="/privacy-policy#privacy-cookies" style="color:var(--primary-color)" th:href="@{/privacy-policy#privacy-cookies}">Details</a></p></div>
-<div class="cookie-actions"><button class="site-btn secondary-button" data-cookie-choice="essential" type="button">Essential only</button><button class="site-btn primary-button" data-cookie-choice="optional" type="button">Allow optional</button></div></div>
-<div aria-live="polite" class="toast" id="app-toast" role="status"></div>
-</body></html>
+    <div th:replace="~{fragments/navbar :: indexNavbar}"></div>
+    <main id="main-content">
+        <section class="legal-hero">
+            <div class="shell legal-hero-inner">
+                <div><span class="badge"><svg aria-hidden="true" class="icon xs">
+                            <use href="#i-file"></use>
+                        </svg> Service information</span>
+                    <h1>Terms of Service <span class="blue">/ شروط الخدمة</span></h1>
+                    <p>Read the service rules for GoRent accounts, vehicle listings, rental requests, returns, personal
+                        information and acceptable use.</p>
+                    <div class="legal-meta"><span>Service area: Saudi Arabia</span><span>Effective date: <b
+                                class="placeholder">[Policy effective date]</b></span><span>Contact: <b
+                                class="placeholder">[Support email]</b></span></div>
+                </div>
+                <button class="site-btn secondary-button" data-print="" type="button"><svg aria-hidden="true"
+                        class="icon">
+                        <use href="#i-file"></use>
+                    </svg> Print / Save as PDF</button>
+            </div>
+        </section>
+        <div class="shell legal-content">
+            <aside aria-label="Table of contents" class="legal-sidebar">
+                <div class="side-box">
+                    <h2>Table of Contents</h2>
+                    <nav class="side-links"><a href="#sec-1"><span class="num">01</span>GoRent and Your Account</a><a
+                            href="#sec-2"><span class="num">02</span>Listing a Vehicle</a><a href="#sec-3"><span
+                                class="num">03</span>Rental Requests and Acceptance</a><a href="#sec-4"><span
+                                class="num">04</span>Rental Price, Deposits and Payments</a><a href="#sec-5"><span
+                                class="num">05</span>Using and Caring for a Vehicle</a><a href="#sec-6"><span
+                                class="num">06</span>Returns, Early Returns and Extensions</a><a href="#sec-7"><span
+                                class="num">07</span>Prohibited Use and Account Conduct</a><a href="#sec-8"><span
+                                class="num">08</span>Moderation, Suspension and Bans</a><a href="#sec-9"><span
+                                class="num">09</span>Privacy, Contact and Disputes</a></nav>
+                </div>
+                <div class="side-box secondary">
+                    <h2>Questions about these terms?</h2>
+                    <p>For a question about a rental or policy, use the support contact shown by GoRent.</p>
+                    <p style="margin-top:8px;color:var(--primary-color)">[Support email]</p>
+                </div>
+            </aside>
+            <article class="legal-doc">
+                <section class="legal-section" id="sec-1">
+                    <div class="section-heading"><span class="section-number">01</span>
+                        <h2>GoRent and Your Account</h2>
+                    </div>
+                    <p>GoRent is a peer-to-peer service that connects people offering motor vehicles with people who
+                        wish to rent them in Saudi Arabia. You can use the same account to rent one vehicle and list
+                        another.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Who Can Register</h3>
+                            <p>Users must be adults and meet the driving or ownership requirements applicable to the
+                                vehicles they use.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Account Details</h3>
+                            <p>Registration uses a username, email address, password and a location within Saudi Arabia.
+                                Keep your contact and location information accurate.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Vehicle-Specific Roles</h3>
+                            <p>An owner is the person who owns a particular vehicle; a renter is the person who rents
+                                that vehicle. These are not permanent account categories.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>Account verification details: [Additional eligibility checks, if adopted].</span>
+                    </div>
+                </section>
+                <section class="legal-section" id="sec-2">
+                    <div class="section-heading"><span class="section-number">02</span>
+                        <h2>Listing a Vehicle</h2>
+                    </div>
+                    <p>If you own a motor vehicle, you can add it to GoRent by providing the information necessary for
+                        visitors to understand the listing. A newly added vehicle is initially not rentable until its
+                        owner makes it available.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Listing Information</h3>
+                            <p>Provide the vehicle make, model, category, VIN/serial number, ownership year,
+                                registration information and at least one image.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Accurate Description</h3>
+                            <p>Keep your listing accurate and update its information when appropriate. Do not present a
+                                vehicle as available if it cannot be rented.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Availability</h3>
+                            <p>Owners can manage whether their vehicles are rentable, currently rented or not rentable.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>The service covers motor vehicles in Saudi Arabia; it does not support selling
+                            vehicles or renting non-motorized items.</span></div>
+                </section>
+                <section class="legal-section" id="sec-3">
+                    <div class="section-heading"><span class="section-number">03</span>
+                        <h2>Rental Requests and Acceptance</h2>
+                    </div>
+                    <p>A rental is not confirmed simply by clicking a button. The owner first receives your request and
+                        may accept or decline it. If the owner does not respond within seven days, the request expires.
+                    </p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Request</h3>
+                            <p>The renter submits a request for a vehicle. The owner can accept or deny the request.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Agree on Terms</h3>
+                            <p>The owner provides the price, rental duration and other applicable rental conditions for
+                                the renter to review.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Final Confirmation</h3>
+                            <p>The rental begins when both the owner and renter accept the same terms. If those terms
+                                change, both must accept them again.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>Before confirmation, either party can cancel the request. A record of the accepted
+                            rental terms remains available in the account.</span></div>
+                </section>
+                <section class="legal-section" id="sec-4">
+                    <div class="section-heading"><span class="section-number">04</span>
+                        <h2>Rental Price, Deposits and Payments</h2>
+                    </div>
+                    <p>The vehicle owner and renter agree on the rental price and duration before the rental is
+                        confirmed. Any other costs that apply must be clear before both parties accept the agreement.
+                    </p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Rental Price</h3>
+                            <p>The amount agreed by both parties is recorded with the rental terms.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Service Fees</h3>
+                            <p>[GoRent platform fee or commission policy]</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Deposits and Payment</h3>
+                            <p>[Security deposit, payment and refund policy]</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>Insurance coverage, if offered: [Insurance provider, coverage and
+                            exclusions].</span></div>
+                </section>
+                <section class="legal-section" id="sec-5">
+                    <div class="section-heading"><span class="section-number">05</span>
+                        <h2>Using and Caring for a Vehicle</h2>
+                    </div>
+                    <p>During a rental, follow applicable traffic laws and the conditions accepted with the owner. The
+                        rental agreement may cover maintenance responsibilities, duration, location and other details.
+                    </p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Driver Requirements</h3>
+                            <p>Only people legally entitled to drive the vehicle should operate it. Additional driver
+                                rules: [Approved driver policy].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Care and Maintenance</h3>
+                            <p>Follow the vehicle care or maintenance responsibilities stated in the accepted rental
+                                terms.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Honest Information</h3>
+                            <p>Do not submit misleading details about your identity, licence, ownership or the vehicle
+                                condition.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>If an accident or safety issue occurs, follow the applicable official procedures.
+                            GoRent incident reporting or support: [Incident and assistance policy].</span></div>
+                </section>
+                <section class="legal-section" id="sec-6">
+                    <div class="section-heading"><span class="section-number">06</span>
+                        <h2>Returns, Early Returns and Extensions</h2>
+                    </div>
+                    <p>When you are ready to return a rented vehicle, start a return request. The platform supports
+                        returning on time, requesting an early return or seeking an extension.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Return on Time</h3>
+                            <p>Start the return request at the end of the agreed period and complete the confirmation
+                                steps with the vehicle owner.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Return Early</h3>
+                            <p>If you wish to return before the agreed date, request an early return and review any
+                                resulting conditions or costs.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Extend the Rental</h3>
+                            <p>If you need more time, request an extension and review the updated duration and rental
+                                terms.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>Fees for early returns, extensions or delays: [Applicable charges and calculation
+                            rules].</span></div>
+                </section>
+                <section class="legal-section" id="sec-7">
+                    <div class="section-heading"><span class="section-number">07</span>
+                        <h2>Prohibited Use and Account Conduct</h2>
+                    </div>
+                    <p>GoRent is intended for lawful vehicle rentals. Treat other users respectfully and use the
+                        platform only for activities related to listing, renting and returning eligible vehicles.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Prohibited Activity</h3>
+                            <p>Do not use the service for fraud, identity impersonation, intentionally false listings or
+                                unlawful rental activities.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Misuse of Accounts</h3>
+                            <p>Do not attempt to access another person’s account or misuse someone else’s personal
+                                information.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Unsupported Transactions</h3>
+                            <p>GoRent is not a marketplace for buying and selling goods or renting bicycles, scooters
+                                and other non-motorized items.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>Additional prohibited conduct or penalties: [Approved acceptable-use rules].</span>
+                    </div>
+                </section>
+                <section class="legal-section" id="sec-8">
+                    <div class="section-heading"><span class="section-number">08</span>
+                        <h2>Moderation, Suspension and Bans</h2>
+                    </div>
+                    <p>GoRent may need to address reports of deceptive listings, abusive conduct or breaches of the
+                        service rules. The exact moderation process and whether moderator tools are enabled are subject
+                        to the project’s approved implementation.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Reporting a Concern</h3>
+                            <p>Report suspected misuse using the contact route provided by GoRent: [Reporting method].
+                            </p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Possible Account Restrictions</h3>
+                            <p>[Rules for warnings, temporary suspension, permanent bans and review of listings].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Appeals and Reviews</h3>
+                            <p>[Account review, appeal and reinstatement process].</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>A moderation report does not automatically mean that a user has violated the
+                            rules.</span></div>
+                </section>
+                <section class="legal-section" id="sec-9">
+                    <div class="section-heading"><span class="section-number">09</span>
+                        <h2>Privacy, Contact and Disputes</h2>
+                    </div>
+                    <p>GoRent uses account and rental information to provide the service. Contact details may be shared
+                        between an owner and renter as part of an accepted rental-request process. Read the separate
+                        Privacy Policy for more information.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Privacy Policy</h3>
+                            <p>Read how personal information is used, shared and managed in the separate Privacy Policy.
+                            </p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Service Area</h3>
+                            <p>Vehicle rental through GoRent is intended for use within the Kingdom of Saudi Arabia.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>Disputes and Support</h3>
+                            <p>[Support contact and dispute-resolution procedure].</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>Last updated: [Policy effective date]. Any revised policy must be made available to
+                            users before it takes effect.</span></div>
+                </section>
+            </article>
+        </div>
+        <section class="legal-bottom" id="contact">
+            <div class="shell legal-bottom-inner">
+                <div><strong>Have questions about GoRent's terms?</strong>
+                    <p>Contact: <span class="placeholder">[Support email]</span></p>
+                </div>
+                <div><a class="site-btn secondary-button" href="/privacy-policy" th:href="@{/privacy-policy}">View
+                        Privacy Policy <svg aria-hidden="true" class="icon xs">
+                            <use href="#i-arrow"></use>
+                        </svg></a></div>
+            </div>
+        </section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+
+</body>
+
+</html>

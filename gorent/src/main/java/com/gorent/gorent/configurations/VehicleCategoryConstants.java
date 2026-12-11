@@ -1,6 +1,9 @@
 package com.gorent.gorent.configurations;
 
 import jakarta.annotation.PostConstruct;
+
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import com.gorent.gorent.entity.VehicleCategoryView;
@@ -24,8 +27,12 @@ public class VehicleCategoryConstants {
         this.repository = repository;
     }
 
-        @PostConstruct
-    public void refresh() {
+    @EventListener(ApplicationReadyEvent.class)
+    public void load(){
+        refresh();
+    }
+    
+    public synchronized void refresh() {
         List<VehicleCategoryView> loaded = List.copyOf(repository.findAllViews());
         all = loaded;
         byId = loaded.stream()

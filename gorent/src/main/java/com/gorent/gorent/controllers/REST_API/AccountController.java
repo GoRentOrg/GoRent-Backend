@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,11 +19,14 @@ import com.gorent.gorent.DTOs.ChangeEmailRequest;
 import com.gorent.gorent.DTOs.ChangePasswordRequest;
 import com.gorent.gorent.DTOs.ChangePrivacySettings;
 import com.gorent.gorent.DTOs.ChangeProfileValues;
+import com.gorent.gorent.DTOs.DeleteAccountRequest;
 import com.gorent.gorent.DTOs.FinishRegistrationRequest;
 import com.gorent.gorent.DTOs.LoginRequest;
 import com.gorent.gorent.DTOs.OtpInfo;
 import com.gorent.gorent.DTOs.RegisterRequest;
+import com.gorent.gorent.DTOs.Requires2FA;
 import com.gorent.gorent.DTOs.ShortUserInfo;
+import com.gorent.gorent.DTOs.UserData;
 import com.gorent.gorent.configurations.Constants;
 import com.gorent.gorent.entity.Otp;
 import com.gorent.gorent.exceptions.CurrentAndNewPasswordMatchException;
@@ -89,11 +93,12 @@ public class AccountController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest logReq, HttpServletRequest request,
+    public ResponseEntity<Requires2FA> login(@Valid @RequestBody LoginRequest logReq, HttpServletRequest request,
             HttpServletResponse response) {
 
         ShortUserInfo userInfo = userService.login(logReq.getUsername(), logReq.getPassword());
 
+        if(userInfo.isRequires2FA()){
         sessionService.createSession(String.valueOf(userInfo.getUserID()), request, response,
                 Constants.Session.Roles.Login.STARTED);
 
@@ -103,8 +108,11 @@ public class AccountController {
         authService.sendOTPToEmail(otpInfo.getOriginalCode(), userInfo.getEmail());
 
         request.getSession(false).setAttribute(Constants.Session.Attributes.OTP_ID, otpInfo.getOtpId());
-
-        return ResponseEntity.ok().build();
+        }else{
+            sessionService.createSession(String.valueOf(userInfo.getUserID()), request, response,
+                Constants.Session.Roles.BASIC_USER);
+        }
+        return ResponseEntity.ok(new Requires2FA(userInfo.isRequires2FA()));
     }
 
     @PostMapping("/login/cancel")
@@ -126,6 +134,7 @@ public class AccountController {
     @PostMapping("/change-privacy-settings")
     public ResponseEntity<Void> changePrivacySettingsOfUser(@Valid @RequestBody ChangePrivacySettings cps,
             Authentication auth) {
+        userService.changeUsersPrivacySettings(Long.parseLong(auth.getName()), cps);
         return ResponseEntity.ok().build();
     }
 
@@ -137,9 +146,9 @@ public class AccountController {
 
     @PostMapping("/change-password")
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest cpr, Authentication auth) {
-        if(cpr.getCurrentPassword().equals(cpr.getNewPassword()))
+        if (cpr.getCurrentPassword().equals(cpr.getNewPassword()))
             throw new CurrentAndNewPasswordMatchException();
-        
+
         userService.changeUsersPassword(Long.parseLong(auth.getName()), cpr.getCurrentPassword(), cpr.getNewPassword());
 
         return ResponseEntity.ok().build();
@@ -155,17 +164,20 @@ public class AccountController {
     }
 
     @PostMapping("/delete")
-    public ResponseEntity<Void> deleteAccount(Authentication auth) {
+    public ResponseEntity<Void> deleteAccount(@Valid @RequestBody DeleteAccountRequest deleteAccountRequest,
+            Authentication auth) {
+        userService.requestToDeleteUser(Long.parseLong(auth.getName()), deleteAccountRequest.getPassword());
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("delete-cancel")
     public ResponseEntity<Void> cancelDeleteOfAccount(Authentication auth) {
+        userService.cancelDeletion(Long.parseLong(auth.getName()));
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/get-data")
-    public ResponseEntity<Void> getUserData(Authentication auth) {
-        return ResponseEntity.ok().build();
+    @GetMapping("/get-data")
+    public ResponseEntity<UserData> getUserData(Authentication auth) {
+        return ResponseEntity.ok(userService.getUserData(Long.parseLong(auth.getName())));
     }
 }

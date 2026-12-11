@@ -1,20 +1,59 @@
+/**
+ * GoRent Registration Page Script (Self-Contained)
+ * - Deterministic EN (LTR) / AR (RTL) handling: Thymeleaf <html lang> is authoritative on server-rendered pages.
+ * - Independent Light/Dark theme persistence.
+ * - Spring Security CSRF token meta-tag integration for all POST requests.
+ * - 3-Step Sequential Registration Flow:
+ *     Step 1: Username & Email        -> POST /api/account/register/start ("Register")
+ *     Step 2: 6-Digit Email OTP       -> POST /api/otp/verify ("Verify"), POST /api/otp/regenerate ("Resend"), POST /api/account/register/cancel ("Cancel")
+ *     Step 3: Finish Registration     -> POST /api/account/register/finish ("Finish"), POST /api/account/register/cancel ("Cancel")
+ *
+ * Thymeleaf Model Attributes:
+ * - cities:  List<{ id: Long, name: String }>
+ * - streets: List<{ id: Long, name: String, cityId: Long }>
+ * City selection filters the available streets; only street id (Long) is sent as `location`.
+ */
 
+const THEME_STORAGE_KEY = 'gorent_theme';
+const LANG_STORAGE_KEY = 'gorent_lang';
 
-import {
-  apiRequest,
-  showAlert,
-  clearAlert,
-  showFieldError,
-  clearFieldError,
-  setButtonLoading,
-  showToast,
-  registerTranslations,
-  t,
-} from '/js/shared.js';
-
-registerTranslations({
+const TRANSLATIONS = {
   en: {
     'doc.title': 'GoRent - Driver Registration',
+    'brand.name': 'GoRent',
+    'nav.login': 'Login',
+    'nav.register': 'Register',
+    'nav.profile': 'Profile',
+    'nav.settings': 'Settings',
+    'nav.toggleLanguage': 'Switch to Arabic',
+    'nav.toggleTheme': 'Toggle Theme',
+    'footer.brand': 'GoRent Mobility Systems',
+    'footer.tagline': 'Premium Vehicle Rental Platform',
+    'footer.regionTag': 'KSA',
+    'footer.description': 'GoRent connects vehicle owners and renters in Saudi Arabia. Discover vehicles, arrange rentals and manage return requests.',
+    'footer.aboutTitle': 'About us',
+    'footer.about.team': 'Team',
+    'footer.about.college': 'College',
+    'footer.about.iau': 'IAU',
+    'footer.helpTitle': 'Help & Support',
+    'footer.help.guide': 'Video Guide',
+    'footer.help.contact': 'Contact',
+    'footer.help.account': 'My Account',
+    'footer.legalTitle': 'Legal & Privacy',
+    'footer.legal.termsOfService': 'Terms of Service',
+    'footer.legal.privacyPolicy': 'Privacy Policy',
+    'footer.legal.cookiesPrefs': 'Cookies & Preferences',
+    'footer.legal.cookieSettings': 'Cookie Settings',
+    'footer.copyright': '© GoRent. All rights reserved.',
+    'footer.country': 'Kingdom of Saudi Arabia',
+    'footer.termsShort': 'Terms',
+    'footer.privacyShort': 'Privacy',
+    'common.loading': 'Please wait...',
+    'common.showPassword': 'Show password',
+    'common.hidePassword': 'Hide password',
+    'error.network': 'Network error: unable to reach the authentication server. Please try again.',
+    'error.generic': 'Request failed. Please try again.',
+    'error.csrfExpired': 'Your security session expired or CSRF token is missing. Please refresh the page and try again.',
     'reg.heading': 'Create Driver Account',
     'reg.subtitle': 'Complete the three verification steps below to activate your GoRent account.',
     'reg.step1.caption': 'Step 1',
@@ -95,6 +134,40 @@ registerTranslations({
   },
   ar: {
     'doc.title': 'جو رينت - إنشاء حساب',
+    'brand.name': 'جو رينت',
+    'nav.login': 'تسجيل الدخول',
+    'nav.register': 'إنشاء حساب',
+    'nav.profile': 'الملف الشخصي',
+    'nav.settings': 'الإعدادات',
+    'nav.toggleLanguage': 'التحويل إلى الإنجليزية',
+    'nav.toggleTheme': 'تغيير المظهر',
+    'footer.brand': 'أنظمة جو رينت للتنقل',
+    'footer.tagline': 'منصة تأجير السيارات الفاخرة',
+    'footer.regionTag': 'السعودية',
+    'footer.description': 'تربط منصة جو رينت ملاك المركبات بالمستأجرين في المملكة العربية السعودية. استكشف المركبات، ونسّق الحجوزات، وأدر طلبات الإرجاع.',
+    'footer.aboutTitle': 'من نحن',
+    'footer.about.team': 'فريق العمل',
+    'footer.about.college': 'الكلية',
+    'footer.about.iau': 'جامعة الإمام عبدالرحمن بن فيصل',
+    'footer.helpTitle': 'المساعدة والدعم',
+    'footer.help.guide': 'دليل الفيديو',
+    'footer.help.contact': 'تواصل معنا',
+    'footer.help.account': 'حسابي',
+    'footer.legalTitle': 'الشروط والخصوصية',
+    'footer.legal.termsOfService': 'شروط الخدمة',
+    'footer.legal.privacyPolicy': 'سياسة الخصوصية',
+    'footer.legal.cookiesPrefs': 'ملفات الارتباط والتفضيلات',
+    'footer.legal.cookieSettings': 'إعدادات ملفات الارتباط',
+    'footer.copyright': '© جو رينت. جميع الحقوق محفوظة.',
+    'footer.country': 'المملكة العربية السعودية',
+    'footer.termsShort': 'الشروط',
+    'footer.privacyShort': 'الخصوصية',
+    'common.loading': 'يرجى الانتظار...',
+    'common.showPassword': 'إظهار كلمة المرور',
+    'common.hidePassword': 'إخفاء كلمة المرور',
+    'error.network': 'خطأ في الشبكة: تعذر الاتصال بالخادم. يرجى المحاولة مرة أخرى.',
+    'error.generic': 'فشل الطلب. يرجى المحاولة مرة أخرى.',
+    'error.csrfExpired': 'انتهت صلاحية جلسة الأمان أو رمز الحماية (CSRF) مفقود. يرجى تحديث الصفحة والمحاولة مرة أخرى.',
     'reg.heading': 'إنشاء حساب سائق',
     'reg.subtitle': 'أكمل خطوات التحقق الثلاث أدناه لتفعيل حسابك في جو رينت.',
     'reg.step1.caption': 'الخطوة 1',
@@ -104,7 +177,7 @@ registerTranslations({
     'reg.step3.caption': 'الخطوة 3',
     'reg.step3.shortTitle': 'تفاصيل الملف',
     'reg.step1.heading': '1. اختر اسم المستخدم والبريد الإلكتروني',
-    'reg.step1.desc': 'سنرسل رمز تحقق مكون من 6 أرقام (OTP) إلى بريدك الإلكتروني.',
+    'reg.step1.desc': 'سنرسل رمز تحقق مكون من 6 ارقام الى بريدك الإلكتروني.',
     'reg.username.label': 'اسم المستخدم',
     'reg.username.placeholder': 'مثال: hussain_ahmed',
     'reg.email.label': 'البريد الإلكتروني',
@@ -173,10 +246,406 @@ registerTranslations({
     'reg.loading.finish': 'جاري الإنهاء...',
     'reg.resendCountdown': 'إعادة الإرسال ({sec}ث)',
   },
-});
+};
+
+function readCookie(name) {
+  const prefix = `${name}=`;
+  const parts = document.cookie ? document.cookie.split('; ') : [];
+  for (const part of parts) {
+    if (part.startsWith(prefix)) {
+      return decodeURIComponent(part.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
+function writeLangCookie(lang) {
+  document.cookie = `${LANG_STORAGE_KEY}=${encodeURIComponent(lang)}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
+function normalizeLang(value) {
+  if (!value) return null;
+  const lower = String(value).trim().toLowerCase();
+  if (lower === 'ar' || lower.startsWith('ar-') || lower.startsWith('ar_')) return 'ar';
+  if (lower === 'en' || lower.startsWith('en-') || lower.startsWith('en_')) return 'en';
+  return null;
+}
+
+function isStaticTemplatePreview() {
+  return document.documentElement.hasAttribute('th:lang');
+}
+
+let languageInitialized = false;
+
+function resolveInitialLanguage() {
+  const urlLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
+  if (urlLang) return urlLang;
+
+  const cookieLang = normalizeLang(readCookie(LANG_STORAGE_KEY));
+  if (cookieLang) return cookieLang;
+
+  const storedLang = normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+  if (storedLang) return storedLang;
+
+  const htmlLang = normalizeLang(document.documentElement.getAttribute('lang'));
+  return htmlLang || 'en';
+}
+
+function getCurrentLanguage() {
+  if (languageInitialized) {
+    return normalizeLang(document.documentElement.getAttribute('lang')) || 'en';
+  }
+  return resolveInitialLanguage();
+}
+
+function t(key, vars = null, explicitLang = null) {
+  const lang = normalizeLang(explicitLang) || getCurrentLanguage();
+  let template =
+    (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) ||
+    (TRANSLATIONS.en && TRANSLATIONS.en[key]) ||
+    key;
+
+  if (vars && typeof template === 'string') {
+    Object.keys(vars).forEach((varKey) => {
+      template = template.replace(new RegExp(`\\{${varKey}\\}`, 'g'), String(vars[varKey]));
+    });
+  }
+  return template;
+}
+
+function applyLanguageDirection(language) {
+  const isArabic = normalizeLang(language) === 'ar';
+  const normalized = isArabic ? 'ar' : 'en';
+  document.documentElement.lang = normalized;
+  document.documentElement.dir = isArabic ? 'rtl' : 'ltr';
+  languageInitialized = true;
+  return normalized;
+}
+
+function applyStaticTranslations(lang) {
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key, null, lang);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.setAttribute('placeholder', t(key, null, lang));
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.setAttribute('title', t(key, null, lang));
+  });
+
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-aria');
+    if (key) el.setAttribute('aria-label', t(key, null, lang));
+  });
+
+  const titleEl = document.querySelector('title[data-i18n-doc-title]');
+  if (titleEl) {
+    const key = titleEl.getAttribute('data-i18n-doc-title');
+    if (key) document.title = t(key, null, lang);
+  }
+
+  const langBtn = document.getElementById('lang-toggle-btn');
+  if (langBtn) {
+    const nextLang = lang === 'ar' ? 'en' : 'ar';
+    langBtn.textContent = lang === 'ar' ? 'EN' : 'عربي';
+    langBtn.setAttribute('title', t('nav.toggleLanguage', null, lang));
+    if (langBtn.tagName === 'A') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', nextLang);
+      langBtn.setAttribute('href', `${url.pathname}${url.search}`);
+    }
+  }
+}
+
+function applyLanguage(lang, options = {}) {
+  const { syncUrl = false } = options;
+  const normalized = applyLanguageDirection(lang);
+  localStorage.setItem(LANG_STORAGE_KEY, normalized);
+  writeLangCookie(normalized);
+
+  if (syncUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', normalized);
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+  }
+
+  applyStaticTranslations(normalized);
+  updateThemeButtonUI(localStorage.getItem(THEME_STORAGE_KEY) || 'dark', normalized);
+  document.dispatchEvent(new CustomEvent('gorent:langchange', { detail: { lang: normalized } }));
+  return normalized;
+}
+
+function initLanguage() {
+  const initial = resolveInitialLanguage();
+  applyLanguage(initial);
+}
+
+// Theme Management (Strictly independent of language/direction)
+function updateThemeButtonUI(theme, explicitLang = null) {
+  const label = t('nav.toggleTheme', null, explicitLang);
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) {
+    btn.textContent = theme === 'light' ? '🌙' : '☀️';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  }
+}
+
+function applyTheme(theme) {
+  const normalizedTheme = theme === 'light' ? 'light' : 'dark';
+  if (normalizedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  localStorage.setItem(THEME_STORAGE_KEY, normalizedTheme);
+  updateThemeButtonUI(normalizedTheme);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  applyTheme(saved);
+}
+
+function toggleTheme() {
+  const current = localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+// Apply saved direction and theme immediately at module execution to avoid flicker
+applyLanguageDirection(resolveInitialLanguage());
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark');
+
+// Spring Security CSRF & API Request Helpers
+function getCsrfTokenInfo() {
+  const csrfToken = document.querySelector('meta[name="_csrf"]')?.content?.trim() || '';
+  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content?.trim() || '';
+  return { csrfToken, csrfHeader };
+}
+
+function getCsrfHeaders(extraHeaders = {}, method = 'POST') {
+  const headers = {
+    Accept: 'application/json',
+    ...extraHeaders,
+  };
+
+  const normalizedMethod = String(method).toUpperCase();
+  const isMutating = !['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(normalizedMethod);
+
+  if (isMutating) {
+    headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+    const { csrfToken, csrfHeader } = getCsrfTokenInfo();
+    if (csrfToken && csrfHeader) {
+      headers[csrfHeader] = csrfToken;
+    }
+  }
+
+  return headers;
+}
+
+async function apiRequest(url, options = {}) {
+  const { body, headers = {}, method = 'GET', ...rest } = options;
+  const resolvedHeaders = getCsrfHeaders(headers, method);
+
+  if (body !== undefined && !resolvedHeaders['Content-Type']) {
+    resolvedHeaders['Content-Type'] = 'application/json';
+  }
+
+  const fetchOptions = {
+    method,
+    credentials: 'same-origin',
+    ...rest,
+    headers: resolvedHeaders,
+  };
+
+  if (body !== undefined) {
+    fetchOptions.body = typeof body === 'string' ? body : JSON.stringify(body);
+  }
+
+  let response;
+  try {
+    response = await fetch(url, fetchOptions);
+  } catch {
+    throw new Error(t('error.network'));
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  let data = null;
+
+  if (contentType.includes('application/json')) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    try {
+      const text = await response.text();
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = { message: text };
+        }
+      }
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!response.ok) {
+    if (response.status === 403) {
+      const serverMsg = data && (data.message || data.error || data.detail);
+      const looksGenericOrHtml =
+        !serverMsg ||
+        typeof serverMsg !== 'string' ||
+        serverMsg.trim().startsWith('<') ||
+        /forbidden|csrf/i.test(serverMsg);
+      const err = new Error(looksGenericOrHtml ? t('error.csrfExpired') : serverMsg);
+      err.status = 403;
+      err.isCsrfError = true;
+      err.data = data;
+      throw err;
+    }
+
+    const apiMessage =
+      (data && (data.message || data.error || data.detail || data.title)) ||
+      `Request failed with status ${response.status}.`;
+    const err = new Error(typeof apiMessage === 'string' ? apiMessage : t('error.generic'));
+    err.status = response.status;
+    err.data = data;
+    throw err;
+  }
+
+  return { response, data };
+}
+
+// UI Feedback Helpers
+function showAlert(container, message, type = 'error') {
+  if (!container) return;
+  const icon = type === 'success' ? '✓' : type === 'info' ? 'ℹ️' : '⚠️';
+  container.innerHTML = '';
+
+  const alertEl = document.createElement('div');
+  alertEl.className = `app-alert alert-${type}`;
+  alertEl.setAttribute('role', 'alert');
+
+  const iconSpan = document.createElement('span');
+  iconSpan.textContent = icon;
+
+  const textSpan = document.createElement('span');
+  textSpan.setAttribute('dir', 'auto');
+  textSpan.textContent = message;
+
+  alertEl.appendChild(iconSpan);
+  alertEl.appendChild(textSpan);
+  container.appendChild(alertEl);
+}
+
+function clearAlert(container) {
+  if (container) container.innerHTML = '';
+}
+
+function showFieldError(inputEl, message) {
+  if (!inputEl) return;
+  inputEl.classList.remove('success');
+  inputEl.classList.add('error');
+  const group = inputEl.closest('.app-input-group');
+  const feedback = group ? group.querySelector('.input-feedback') : null;
+  if (feedback) {
+    feedback.className = 'input-feedback error-text';
+    feedback.textContent = message;
+  }
+}
+
+function clearFieldError(inputEl) {
+  if (!inputEl) return;
+  inputEl.classList.remove('error');
+  const group = inputEl.closest('.app-input-group');
+  const feedback = group ? group.querySelector('.input-feedback') : null;
+  if (feedback) {
+    feedback.className = 'input-feedback';
+    feedback.textContent = '';
+  }
+}
+
+function setButtonLoading(buttonEl, isLoading, loadingLabel = t('common.loading')) {
+  if (!buttonEl) return;
+  if (isLoading) {
+    if (!buttonEl.dataset.originalHtml) {
+      buttonEl.dataset.originalHtml = buttonEl.innerHTML;
+    }
+    buttonEl.disabled = true;
+    buttonEl.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${loadingLabel}</span>`;
+  } else {
+    buttonEl.disabled = false;
+    if (buttonEl.dataset.originalHtml) {
+      buttonEl.innerHTML = buttonEl.dataset.originalHtml;
+      delete buttonEl.dataset.originalHtml;
+    }
+    if (buttonEl.hasAttribute('data-i18n')) {
+      buttonEl.textContent = t(buttonEl.getAttribute('data-i18n'));
+    }
+  }
+}
+
+function showToast(message, type = 'success') {
+  let container = document.getElementById('toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toast-container';
+    document.body.appendChild(container);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+
+  const iconSpan = document.createElement('span');
+  iconSpan.textContent = type === 'success' ? '✓' : '⚠️';
+
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = message;
+
+  toast.appendChild(iconSpan);
+  toast.appendChild(msgSpan);
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(10px)';
+    toast.style.transition = 'all 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Sequential step guards
+  if (isStaticTemplatePreview()) {
+    document.querySelectorAll('[th\\:if], option[th\\:each]').forEach((el) => el.remove());
+  }
+
+  initTheme();
+  initLanguage();
+
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', toggleTheme);
+  }
+
+  const langBtn = document.getElementById('lang-toggle-btn');
+  if (langBtn) {
+    langBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const current = getCurrentLanguage();
+      const next = current === 'ar' ? 'en' : 'ar';
+      applyLanguage(next, { syncUrl: true });
+    });
+  }
+
   let currentStep = 1;
   let step1Completed = false;
   let otpVerified = false;
@@ -189,7 +658,6 @@ document.addEventListener('DOMContentLoaded', () => {
     email: '',
   };
 
-  // DOM Elements
   const alertContainer = document.getElementById('alert-container');
 
   // Stepper & Panels
@@ -232,17 +700,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const step3SubmitBtn = document.getElementById('step-3-submit-btn');
   const cancelStep3Btn = document.getElementById('cancel-step-3-btn');
 
-  const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-
-const headers = { "Content-Type": "application/json" };
-if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
-
   if (dobInput) {
     dobInput.max = new Date().toISOString().split('T')[0];
   }
 
-  // Extract Thymeleaf-rendered cities & streets (supports both th:each DOM options and th:inline="javascript")
+  // Extract Thymeleaf-rendered cities & streets from DOM options (city filters streets; street id sent as `location`)
   const allStreets = [];
 
   function initThymeleafCityStreet() {
@@ -252,18 +714,6 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
           opt.remove();
         }
       });
-
-      const hasRenderedCities = Array.from(citySelect.options).some((opt) => opt.value !== '');
-      if (!hasRenderedCities && Array.isArray(window.__THYMELEAF_CITIES__)) {
-        window.__THYMELEAF_CITIES__.forEach((city) => {
-          if (city && city.id !== undefined && city.name !== undefined) {
-            const opt = document.createElement('option');
-            opt.value = String(city.id);
-            opt.textContent = String(city.name);
-            citySelect.appendChild(opt);
-          }
-        });
-      }
     }
 
     if (streetSelect) {
@@ -282,18 +732,6 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
           });
         }
       });
-
-      if (allStreets.length === 0 && Array.isArray(window.__THYMELEAF_STREETS__)) {
-        window.__THYMELEAF_STREETS__.forEach((street) => {
-          if (street && street.id !== undefined && street.name !== undefined && street.cityId !== undefined) {
-            allStreets.push({
-              id: String(street.id),
-              name: String(street.name),
-              cityId: String(street.cityId),
-            });
-          }
-        });
-      }
 
       populateStreetsForCity(citySelect ? citySelect.value : '');
     }
@@ -445,9 +883,19 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
     strengthText.style.color = val.length === 0 ? 'var(--muted-color)' : colors[score];
   }
 
+  function syncPasswordToggleAria() {
+    if (!togglePasswordBtn || !passwordInput) return;
+    const isVisible = passwordInput.type === 'text';
+    togglePasswordBtn.setAttribute(
+      'aria-label',
+      isVisible ? t('common.hidePassword') : t('common.showPassword')
+    );
+  }
+
   document.addEventListener('gorent:langchange', () => {
     updateResendButtonText();
     updatePasswordStrength();
+    syncPasswordToggleAria();
     populateStreetsForCity(citySelect ? citySelect.value : '');
   });
 
@@ -461,27 +909,11 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
     try {
       await apiRequest('/api/account/register/cancel', {
         method: 'POST',
-        headers
       });
+      stopResendCooldown();
+      window.location.reload();
     } catch (err) {
       showAlert(alertContainer, err.message || t('reg.err.cancel'), 'error');
-    } finally {
-      stopResendCooldown();
-      step1Completed = false;
-      otpVerified = false;
-      state.username = '';
-      state.email = '';
-
-      if (otpCodeInput) {
-        otpCodeInput.value = '';
-        clearFieldError(otpCodeInput);
-      }
-      if (step3Form) {
-        step3Form.reset();
-        populateStreetsForCity('');
-        updatePasswordStrength();
-      }
-      goToStep(1);
       isSubmitting = false;
       setButtonLoading(triggerButton, false);
     }
@@ -505,17 +937,16 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
       const isPassword = passwordInput.type === 'password';
       passwordInput.type = isPassword ? 'text' : 'password';
       togglePasswordBtn.textContent = isPassword ? '🙈' : '👁️';
-      togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+      syncPasswordToggleAria();
     });
+    syncPasswordToggleAria();
   }
 
   if (passwordInput) {
     passwordInput.addEventListener('input', updatePasswordStrength);
   }
 
-  // =========================================================================
   // STEP 1: Start Registration -> POST /api/account/register/start
-  // =========================================================================
   if (step1Form) {
     step1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -544,7 +975,6 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
       try {
         const { data } = await apiRequest('/api/account/register/start', {
           method: 'POST',
-          headers,
           body: { username, email },
         });
 
@@ -573,9 +1003,7 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
     });
   }
 
-  // =========================================================================
   // STEP 2: 6-Digit Email OTP -> Verify, Resend, Cancel
-  // =========================================================================
   if (step2Form) {
     step2Form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -594,7 +1022,6 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
       try {
         const { data } = await apiRequest('/api/otp/verify', {
           method: 'POST',
-          headers,
           body: { code },
         });
 
@@ -626,7 +1053,6 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
       try {
         const { data } = await apiRequest('/api/otp/regenerate', {
           method: 'POST',
-          headers
         });
 
         showAlert(
@@ -649,9 +1075,7 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
     cancelStep2Btn.addEventListener('click', () => handleCancelRegistration(cancelStep2Btn));
   }
 
-  // =========================================================================
   // STEP 3: Finish Registration -> POST /api/account/register/finish, Cancel
-  // =========================================================================
   if (step3Form) {
     step3Form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -716,7 +1140,7 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
       isSubmitting = true;
       setButtonLoading(step3SubmitBtn, true, t('reg.loading.finish'));
 
-      // Only the street ID (Long) is sent back as `location`; `city` acts as the UI filter.
+      // Only street ID (Long) is sent back as `location`; `city` acts as the UI filter.
       const payload = {
         fname,
         lname,
@@ -728,7 +1152,6 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
       try {
         const { data } = await apiRequest('/api/account/register/finish', {
           method: 'POST',
-          headers,
           body: payload,
         });
 
@@ -750,4 +1173,14 @@ if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
   if (cancelStep3Btn) {
     cancelStep3Btn.addEventListener('click', () => handleCancelRegistration(cancelStep3Btn));
   }
+});
+
+window.addEventListener('popstate', () => {
+  initLanguage();
+});
+
+// Guard against Chrome back/forward cache leaving stale direction or theme
+window.addEventListener('pageshow', () => {
+  initTheme();
+  initLanguage();
 });

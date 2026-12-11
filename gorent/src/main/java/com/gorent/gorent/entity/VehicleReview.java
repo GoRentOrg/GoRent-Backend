@@ -18,10 +18,6 @@ public class VehicleReview {
     private RentRequest request;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "vehicle_id", nullable = false)
-    private Vehicle vehicle;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "renter_id", nullable = false)
     private User renter;
 
@@ -47,9 +43,6 @@ public class VehicleReview {
 
     public RentRequest getRequest() { return request; }
     public void setRequest(RentRequest request) { this.request = request; }
-
-    public Vehicle getVehicle() { return vehicle; }
-    public void setVehicle(Vehicle vehicle) { this.vehicle = vehicle; }
 
     public User getRenter() { return renter; }
     public void setRenter(User renter) { this.renter = renter; }

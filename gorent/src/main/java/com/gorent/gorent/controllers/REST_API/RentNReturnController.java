@@ -23,7 +23,7 @@ public class RentNReturnController {
     @PostMapping("/rent-request/send")
     public ResponseEntity<Void> sendRentRequest(Authentication auth, HttpServletRequest req, HttpServletResponse res){
         Long userId = Long.parseLong(auth.getName());
-        rentNReturnService.createRentRequest(userId, null);
+        rentNReturnService.createRentRequest(userId, null, null);
         return ResponseEntity.ok().build();
     }
 

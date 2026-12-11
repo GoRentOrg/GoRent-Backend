@@ -62,7 +62,7 @@ public class VehicleService {
     }
 
     public List<VehicleSummary> getUserVehicles(Long userId, Collection<Vehicle.VehicleStatus> statuses) {
-        return vehicleRepo.findSummariesByOwnerIdAndStatuesIn(userId, statuses);
+        return vehicleRepo.findSummariesByOwnerIdAndVehicleStatusIn(userId, statuses);
     }
 
     @Transactional
@@ -146,6 +146,6 @@ public class VehicleService {
     }
 
     public Long amountOfRentedVehicleOfUser(Long userId){
-        return vehicleRepo.countByOwnerIdAndStatus(userId, VehicleStatus.RENTED);
+        return vehicleRepo.countByOwnerIdAndVehicleStatus(userId, VehicleStatus.RENTED);
     }
 }

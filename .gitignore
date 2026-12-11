@@ -32,3 +32,5 @@ Thumbs.db
 # Claude Code session files (never commit)
 .claude/
 .mcp.json
+
+uploads/

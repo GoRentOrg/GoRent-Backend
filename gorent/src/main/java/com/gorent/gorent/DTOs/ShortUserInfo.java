@@ -6,11 +6,19 @@ public class ShortUserInfo {
     private String username;
     private String email;
     private String password;
-    public ShortUserInfo(Long userID, String username, String email, String password) {
+    private boolean requires2FA;
+    public boolean isRequires2FA() {
+        return requires2FA;
+    }
+    public void setRequires2FA(boolean requires2fa) {
+        requires2FA = requires2fa;
+    }
+    public ShortUserInfo(Long userID, String username, String email, String password, boolean requires2FA) {
         this.userID = userID;
         this.username = username;
         this.email = email;
         this.password = password;
+        this.requires2FA = requires2FA;
     }
     public Long getUserID() {
         return userID;

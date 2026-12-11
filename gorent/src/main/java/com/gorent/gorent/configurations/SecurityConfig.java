@@ -21,9 +21,10 @@ public class SecurityConfig {
         http.securityContext(context -> context.securityContextRepository(repo));
         http
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/dev/**", "/dev/**").denyAll()
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                         .requestMatchers("/index.html", "/assets/**", "/css/**").permitAll()
-                        .requestMatchers("/", "/error", "/login", "/register", "/pp", "/terms", "/privacy-policy", "/terms-of-service").permitAll()
+                        .requestMatchers("/", "/about", "/error", "/login", "/register", "/pp", "/terms", "/privacy-policy", "/terms-of-service", "/vehicle/*").permitAll()
                         .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start",
                                 "/api/account/login", "/api/vehicle/get/**", "/api/vehicle/get-short/**")
                         .permitAll()

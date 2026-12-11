@@ -43,10 +43,22 @@ public class RentRequest {
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expiresAt;
 
-    public RentRequest(Vehicle vehicle, User renter, LocalDateTime expiresAt) {
+    @Column(name = "context")
+    private String context;
+
+    public String getContext() {
+        return context;
+    }
+
+    public void setContext(String context) {
+        this.context = context;
+    }
+
+    public RentRequest(Vehicle vehicle, User renter, LocalDateTime expiresAt, String context) {
         this.vehicle = vehicle;
         this.renter = renter;
         this.expiresAt = expiresAt;
+        this.context = context;
     }
 
     public RentRequest() {
@@ -54,27 +66,63 @@ public class RentRequest {
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null)
+            this.createdAt = LocalDateTime.now();
     }
 
-    public Long getRequestId() { return requestId; }
-    public void setRequestId(Long requestId) { this.requestId = requestId; }
+    public Long getRequestId() {
+        return requestId;
+    }
 
-    public Vehicle getVehicle() { return vehicle; }
-    public void setVehicle(Vehicle vehicle) { this.vehicle = vehicle; }
+    public void setRequestId(Long requestId) {
+        this.requestId = requestId;
+    }
 
-    public User getRenter() { return renter; }
-    public void setRenter(User renter) { this.renter = renter; }
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
 
-    public RequestStatus getRequestStatus() { return requestStatus; }
-    public void setRequestStatus(RequestStatus s) { this.requestStatus = s; }
+    public void setVehicle(Vehicle vehicle) {
+        this.vehicle = vehicle;
+    }
 
-    public RentalStatus getRentalStatus() { return rentalStatus; }
-    public void setRentalStatus(RentalStatus s) { this.rentalStatus = s; }
+    public User getRenter() {
+        return renter;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public void setRenter(User renter) {
+        this.renter = renter;
+    }
 
-    public LocalDateTime getExpiresAt() { return expiresAt; }
-    public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
+    public RequestStatus getRequestStatus() {
+        return requestStatus;
+    }
+
+    public void setRequestStatus(RequestStatus s) {
+        this.requestStatus = s;
+    }
+
+    public RentalStatus getRentalStatus() {
+        return rentalStatus;
+    }
+
+    public void setRentalStatus(RentalStatus s) {
+        this.rentalStatus = s;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+    }
 }

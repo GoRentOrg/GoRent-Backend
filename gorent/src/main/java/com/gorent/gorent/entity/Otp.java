@@ -1,19 +1,31 @@
 package com.gorent.gorent.entity;
 
-import jakarta.persistence.*;
+import java.time.Instant;
+
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import java.time.Instant;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "otp")
+@Table(name = "otp_request")
 public class Otp {
 
     public enum Purpose { SIGNUP, PASSWORD_RESET, EMAIL_CHANGE, GENERAL, LOGIN }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "request_id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -22,13 +34,13 @@ public class Otp {
     private User user;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 32, columnDefinition = "varchar(32)")
+    @Column(name = "otp_type", nullable = false, length = 32, columnDefinition = "varchar(32)")
     private Purpose purpose;
 
-    @Column(name = "code_hash", nullable = false, length = 100)
+    @Column(name = "otp_hash", nullable = false, length = 100)
     private String codeHash;
 
-    @Column(name = "expires_at", nullable = false, columnDefinition = "datetime(6)")
+    @Column(name = "ttl", nullable = false, columnDefinition = "datetime(6)")
     private Instant expiresAt;
 
     @Column(nullable = false)

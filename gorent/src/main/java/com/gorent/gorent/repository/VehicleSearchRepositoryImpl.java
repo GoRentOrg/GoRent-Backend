@@ -9,6 +9,8 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,7 @@ import com.gorent.gorent.DTOs.VehicleSearchCondition;
 import com.gorent.gorent.entity.User;
 import com.gorent.gorent.entity.Vehicle;
 import com.gorent.gorent.entity.VehicleCategory;
+import com.gorent.gorent.entity.VehicleImage;
 import com.gorent.gorent.entity.VehicleSummary;
 
 import java.math.BigDecimal;
@@ -40,14 +43,22 @@ public class VehicleSearchRepositoryImpl implements VehicleSearchRepository {
         Join<Vehicle, User> owner = v.join("owner");
         Join<Vehicle, VehicleCategory> category = v.join("category");
 
-        // Order must match the VehicleSummary constructor
+        // Subquery: MIN(i.imagePath) of the vehicle's thumbnail images
+        Subquery<String> thumb = q.subquery(String.class);
+        Root<VehicleImage> i = thumb.from(VehicleImage.class);
+        thumb.select(cb.least(i.<String>get("imagePath")))
+                .where(
+                        cb.equal(i.get("vehicle").get("id"), v.get("id")),
+                        cb.isTrue(i.<Boolean>get("thumbnail")));
+
         q.select(cb.construct(VehicleSummary.class,
                 v.get("id"),
                 owner.get("username"),
                 v.get("model"),
                 v.get("make"),
                 category.get("name"),
-                v.get("baseDailyPrice")));
+                v.get("baseDailyPrice"),
+                thumb));
 
         q.where(predicates(cb, v, owner, category, c).toArray(Predicate[]::new));
 
@@ -63,10 +74,11 @@ public class VehicleSearchRepositoryImpl implements VehicleSearchRepository {
         List<Order> orders = new ArrayList<>();
         for (Sort.Order o : pageable.getSort()) {
             Expression<?> expr = sortable.get(o.getProperty());
-            if (expr == null) continue;                       // ignore unknown fields
+            if (expr == null)
+                continue; // ignore unknown fields
             orders.add(o.isAscending() ? cb.asc(expr) : cb.desc(expr));
         }
-        orders.add(cb.asc(v.get("id")));                      // stable tie-breaker
+        orders.add(cb.asc(v.get("id"))); // stable tie-breaker
         q.orderBy(orders);
 
         List<VehicleSummary> content = em.createQuery(q)
@@ -90,14 +102,14 @@ public class VehicleSearchRepositoryImpl implements VehicleSearchRepository {
 
     // One place for all filters, used by both queries
     private List<Predicate> predicates(CriteriaBuilder cb,
-                                       Root<Vehicle> v,
-                                       Join<Vehicle, User> owner,
-                                       Join<Vehicle, VehicleCategory> category,
-                                       VehicleSearchCondition c) {
+            Root<Vehicle> v,
+            Join<Vehicle, User> owner,
+            Join<Vehicle, VehicleCategory> category,
+            VehicleSearchCondition c) {
         List<Predicate> p = new ArrayList<>();
 
         cb.equal(v.get("vehicleStatus"), Vehicle.VehicleStatus.RENTABLE);
-        
+
         if (hasText(c.getOwner()))
             p.add(cb.equal(owner.get("username"), c.getOwner()));
 

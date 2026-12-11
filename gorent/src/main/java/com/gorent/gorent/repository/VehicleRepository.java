@@ -32,7 +32,17 @@ public interface VehicleRepository
 
     @Query("""
         SELECT new com.gorent.gorent.entity.VehicleSummary(
-            v.id, v.owner.username, v.model, v.make, v.category.name, v.baseDailyPrice
+            v.id,
+            v.owner.username,
+            v.model,
+            v.make,
+            v.category.name,
+            v.baseDailyPrice,
+            (
+                SELECT MIN(i.imagePath)
+                FROM VehicleImage i
+                WHERE i.vehicle.id = v.id AND i.thumbnail IS TRUE
+            )
         )
         FROM Vehicle v
         WHERE v.id = :id
@@ -48,10 +58,9 @@ public interface VehicleRepository
             v.category.name,
             v.baseDailyPrice,
             (
-                SELECT i.imagePath
+                SELECT MIN(i.imagePath)
                 FROM VehicleImage i
                 WHERE i.vehicle.id = v.id AND i.thumbnail IS TRUE
-                LIMIT 1
             )
         )
         FROM Vehicle v
@@ -63,12 +72,17 @@ public interface VehicleRepository
 
     @Query("""
         SELECT new com.gorent.gorent.entity.VehicleSummary(
-            v.id, v.owner.username, v.model, v.make, v.category.name, v.baseDailyPrice
+            v.id, v.owner.username, v.model, v.make, v.category.name, v.baseDailyPrice,
+            (
+                SELECT MIN(i.imagePath)
+                FROM VehicleImage i
+                WHERE i.vehicle.id = v.id AND i.thumbnail IS TRUE
+            )
         )
         FROM Vehicle v
         WHERE v.owner.id = :uid AND v.vehicleStatus IN :inStatuses
         """)
-    List<VehicleSummary> findSummariesByOwnerIdAndStatuesIn(@Param("uid") Long userId, Collection<Vehicle.VehicleStatus> inStatuses);
+    List<VehicleSummary> findSummariesByOwnerIdAndVehicleStatusIn(@Param("uid") Long userId, Collection<Vehicle.VehicleStatus> inStatuses);
 
-    Long countByOwnerIdAndStatus(Long userId, Vehicle.VehicleStatus statues);
+    Long countByOwnerIdAndVehicleStatus(Long userId, Vehicle.VehicleStatus statues);
 }
