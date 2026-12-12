@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}"
+      th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${pub.displayName + ' | GoRent'}">Member | GoRent</title>
+  <meta name="_csrf" th:content="${_csrf?.token}" content="">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}" content="">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/userProfile.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar('profile')}"></th:block>
+
+  <main class="app-container profile-main">
+    <header class="profile-page-header">
+      <div>
+        <h1 class="profile-page-title" th:text="${pub.own ? 'My profile' : pub.displayName}">Profile</h1>
+        <p class="profile-page-subtitle" th:if="${pub.own}">This is how you appear to others. Hidden items are marked; change them in Settings.</p>
+        <p class="profile-page-subtitle" th:unless="${pub.own}">Contact details are shown only when the member allows it.</p>
+      </div>
+    </header>
+
+    <section class="app-card profile-section-card">
+      <div class="section-header-bar">
+        <div></div>
+        <a th:if="${pub.own}" class="app-btn-secondary section-action-link" th:href="@{/settings}">Edit in Settings</a>
+      </div>
+
+      <div class="profile-identity-box">
+        <div class="profile-avatar" aria-hidden="true"><img th:if="${pub.avatarUrl != null}" th:src="${pub.avatarUrl}" alt="" class="avatar-img"><span th:unless="${pub.avatarUrl != null}" th:text="${pub.initials}">GR</span></div>
+        <div class="profile-identity-meta">
+          <h3 class="profile-fullname" th:text="${pub.displayName}"></h3>
+          <div class="profile-nickname" th:if="${pub.showRealName and pub.nickname != null and !#strings.isEmpty(pub.nickname)}" th:text="${pub.nickname}"></div>
+          <div class="profile-username bidi-ltr" dir="ltr" th:text="${'@' + pub.username}"></div>
+        </div>
+      </div>
+
+      <dl class="profile-details-list">
+        <div class="profile-detail-row">
+          <dt class="profile-row-label">Phone number</dt>
+          <dd class="profile-row-value bidi-ltr" dir="ltr">
+            <th:block th:if="${pub.showPhone and pub.phone != null}">
+              <span th:text="${pub.phone}"></span>
+              <span th:if="${pub.own and false}"></span>
+            </th:block>
+            <span th:if="${!pub.showPhone}" class="rr-hint">Hidden by this member</span>
+            <span th:if="${pub.showPhone and pub.phone == null}" class="rr-hint">Not provided</span>
+            <span th:if="${pub.own and !pub.showPhone}" class="rr-hint"> (only you can see it)</span>
+          </dd>
+        </div>
+        <div class="profile-detail-row">
+          <dt class="profile-row-label">Email</dt>
+          <dd class="profile-row-value bidi-ltr" dir="ltr">
+            <span th:if="${pub.showEmail}" th:text="${pub.email}"></span>
+            <span th:unless="${pub.showEmail}" class="rr-hint">Hidden by this member</span>
+          </dd>
+        </div>
+        <div class="profile-detail-row">
+          <dt class="profile-row-label">Rating</dt>
+          <dd class="profile-row-value">
+            <span th:if="${pub.ratingAvg != null}"><span class="rr-stars"><span th:each="i : ${#numbers.sequence(1,5)}" th:classappend="${i <= pub.ratingAvg + 0.25} ? 'on' : ''">★</span></span> <span th:text="${pub.ratingAvg}"></span> (<span th:text="${pub.ratingCount}"></span> <span th:text="${pub.ratingCount == 1} ? 'review' : 'reviews'"></span>)</span>
+            <span th:unless="${pub.ratingAvg != null}" class="rr-hint">No ratings yet</span>
+          </dd>
+        </div>
+        <div class="profile-detail-row">
+          <dt class="profile-row-label">Location</dt>
+          <dd class="profile-row-value">
+            <span th:if="${pub.showLocation}" th:text="${pub.location}"></span>
+            <span th:unless="${pub.showLocation}" class="rr-hint">Hidden by this member</span>
+          </dd>
+        </div>
+        <div class="profile-detail-row">
+          <dt class="profile-row-label">Date of birth</dt>
+          <dd class="profile-row-value tabular-value">
+            <span th:if="${pub.showDob and pub.dob != null}" th:text="${#temporals.format(pub.dob, 'd MMM yyyy')}"></span>
+            <span th:unless="${pub.showDob}" class="rr-hint">Hidden by this member</span>
+          </dd>
+        </div>
+        <div class="profile-detail-row">
+          <dt class="profile-row-label">Member since</dt>
+          <dd class="profile-row-value tabular-value" th:text="${pub.joined != null} ? ${#temporals.format(pub.joined, 'd MMM yyyy')} : '—'"></dd>
+        </div>
+      </dl>
+
+      <p th:if="${!pub.own and pub.showPhone and pub.phone != null}" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap">
+        <a class="primary-button" th:href="${'https://wa.me/' + pub.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+      </p>
+    </section>
+
+    <section class="app-card profile-section-card" style="margin-top:20px">
+      <h2 class="section-heading" th:text="${pub.own ? 'My vehicles for rent' : 'Vehicles for rent'}">Vehicles for rent</h2>
+      <p class="rr-hint" th:if="${#lists.isEmpty(pubVehicles)}">No vehicles are available right now.</p>
+      <ul class="rr-list" th:unless="${#lists.isEmpty(pubVehicles)}" style="list-style:none;padding:0;display:grid;gap:12px">
+        <li class="rr-card" th:each="v : ${pubVehicles}">
+          <img th:if="${v.thumbnailURL != null}" th:src="${v.thumbnailURL}" alt="" width="160" height="120" loading="lazy">
+          <div class="rr-noimg" th:unless="${v.thumbnailURL != null}"></div>
+          <div class="rr-body">
+            <div class="rr-top"><h3 th:text="${v.make + ' ' + v.model}"></h3></div>
+            <p th:text="${v.categoryName + ' · SAR ' + #numbers.formatDecimal(v.baseDailyPrice, 1, 'COMMA', 2, 'POINT') + ' / day'}"></p>
+            <div class="rr-actions"><a class="secondary-button" th:href="@{/vehicle/{id}(id=${v.id})}">View</a></div>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

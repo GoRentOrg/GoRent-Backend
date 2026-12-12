@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Add a vehicle | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/add-vehicle.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='dashboard')}"></th:block>
+
+  <main class="container">
+    <section class="page-heading">
+      <p class="eyebrow">LIST A VEHICLE</p>
+      <h1>Add a vehicle</h1>
+      <p class="subtitle">Tell renters about your vehicle. You can add up to 5 photos (5 MB each).</p>
+    </section>
+
+    <form id="vehicle-form" class="rr-form av-form" novalidate>
+
+      <section class="av-card">
+        <h2>The vehicle</h2>
+        <label>Category
+          <select id="category" required>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">CAR</option>
+          </select>
+        </label>
+        <div class="rr-row">
+          <label>Make <input id="make" type="text" maxlength="50" placeholder="Toyota" required></label>
+          <label>Model <input id="model" type="text" maxlength="50" placeholder="Camry" required></label>
+        </div>
+        <div class="rr-row">
+          <label>Owned since (year) <input id="year" type="number" min="1980" th:max="${#dates.year(#dates.createNow())}" placeholder="2022" required></label>
+          <label>Price per day (SAR) <input id="price" type="number" min="20" max="5000" step="0.01" placeholder="180" required></label>
+        </div>
+      </section>
+
+      <section class="av-card">
+        <h2>Where is it?</h2>
+        <p class="rr-hint" th:if="${ownerCity != null}">Renters will see your account's city, <strong th:text="${ownerCity}">Riyadh</strong>, on this vehicle.
+          To change it, update your city in <a th:href="@{/settings#profile}" href="/settings#profile">Settings</a>.</p>
+        <p class="rr-error" th:if="${ownerCity == null}">Your account has no city yet. Please
+          <a th:href="@{/settings#profile}" href="/settings#profile">set your city in Settings</a> before adding a vehicle.</p>
+      </section>
+
+      <section class="av-card">
+        <h2>Details</h2>
+        <label>Description
+          <textarea id="description" rows="5" maxlength="1024" placeholder="Condition, features, rules for renters"></textarea>
+        </label>
+        <fieldset class="attr-grid av-attrs">
+          <legend>Attributes <span class="rr-hint">(at least one, up to 10. For example Seats = 5, Transmission = Automatic)</span></legend>
+          <div id="attr-rows" class="attr-grid"></div>
+          <div><button id="attr-add" class="secondary-button" type="button">Add attribute</button></div>
+        </fieldset>
+      </section>
+
+      <section class="av-card">
+        <h2>Photos</h2>
+        <label>Choose photos
+          <input id="photos" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
+          <span class="rr-hint">JPEG, PNG, GIF or WebP. 1 to 5 photos, up to 5 MB each. The first one is the cover photo. Use Remove under a photo to take it out; you can pick more files to add to the list.</span>
+        </label>
+        <div id="photo-preview" class="photo-preview"></div>
+      </section>
+
+      <section class="av-card">
+        <h2>Availability</h2>
+        <label class="av-toggle" for="available">
+          <input id="available" type="checkbox">
+          <span class="av-toggle-text">
+            <strong>Make this vehicle available for rent right away</strong>
+            <span class="rr-hint">Leave this off to keep the vehicle hidden from renters until you turn it on from the vehicle page.</span>
+          </span>
+        </label>
+      </section>
+
+      <p id="vehicle-error" class="rr-error" role="alert" hidden></p>
+      <div class="av-actions"><button class="primary-button" type="submit">Publish vehicle</button>
+        <a class="secondary-button" th:href="@{/dashboard}">Cancel</a></div>
+    </form>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

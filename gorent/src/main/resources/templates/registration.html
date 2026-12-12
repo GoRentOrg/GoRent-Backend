@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  dir="ltr"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${#locale.language}"
+  th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}"
+>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-doc-title="doc.title">GoRent - Driver Registration</title>
+  <meta name="description" content="Register your GoRent driver account in three simple steps with email OTP verification.">
+  <meta name="_csrf" th:content="${_csrf?.token}" content="">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}" content="">
+  <!-- Page-Specific CSS (Self-Contained) -->
+  <link rel="stylesheet" href="/css/registration.css" th:href="@{/css/registration.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+<body>
+  <!-- Minimal Header: Logo + Language + Theme Only (Thymeleaf Fragment) -->
+  <header th:replace="~{fragments/navbar :: authNavbar}" class="app-navbar"></header>
+
+  <!-- Main Content Viewport -->
+  <main class="app-container auth-main">
+    <div class="registration-wrapper">
+      <!-- Page Header -->
+      <div class="auth-header">
+        <h1 data-i18n="reg.heading">Create Driver Account</h1>
+        <p data-i18n="reg.subtitle">Complete the three verification steps below to activate your GoRent account.</p>
+      </div>
+
+      <!-- Registration Card -->
+      <div class="app-card auth-card">
+        <!-- 3-Step Progress Stepper -->
+        <div class="stepper" role="list" aria-label="Registration Steps">
+          <div id="stepper-1" class="step-item active" role="listitem">
+            <div class="step-number">1</div>
+            <div class="step-meta">
+              <span class="step-caption" data-i18n="reg.step1.caption">Step 1</span>
+              <span class="step-title" data-i18n="reg.step1.shortTitle">Account Info</span>
+            </div>
+          </div>
+          <div id="stepper-2" class="step-item" role="listitem">
+            <div class="step-number">2</div>
+            <div class="step-meta">
+              <span class="step-caption" data-i18n="reg.step2.caption">Step 2</span>
+              <span class="step-title" data-i18n="reg.step2.shortTitle">Email OTP</span>
+            </div>
+          </div>
+          <div id="stepper-3" class="step-item" role="listitem">
+            <div class="step-number">3</div>
+            <div class="step-meta">
+              <span class="step-caption" data-i18n="reg.step3.caption">Step 3</span>
+              <span class="step-title" data-i18n="reg.step3.shortTitle">Profile Details</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Notification Container (supports both Thymeleaf server alerts & client JS alerts) -->
+        <div id="alert-container">
+          <div th:if="${errorMessage}" class="app-alert alert-error" role="alert">
+            <span>⚠️</span>
+            <span th:text="${errorMessage}"></span>
+          </div>
+          <div th:if="${successMessage}" class="app-alert alert-success" role="alert">
+            <span>✓</span>
+            <span th:text="${successMessage}"></span>
+          </div>
+        </div>
+
+        <!-- STEP 1: Start Registration (Username & Email) -->
+        <section id="step-1-panel" class="step-panel active" aria-labelledby="step-1-heading">
+          <div class="step-intro">
+            <h2 id="step-1-heading" data-i18n="reg.step1.heading">1. Choose Username & Email</h2>
+            <p data-i18n="reg.step1.desc">We will send a 6-digit verification code (OTP) to your email address.</p>
+          </div>
+
+          <form id="step-1-form" th:action="@{/api/account/register/start}" th:method="post" method="post" novalidate>
+            <div class="app-input-group">
+              <label class="app-label" for="username" data-i18n="reg.username.label">Username</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="app-input"
+                placeholder="e.g. hussain_ahmed"
+                data-i18n-placeholder="reg.username.placeholder"
+                autocomplete="username"
+                required
+              >
+              <div class="input-feedback"></div>
+            </div>
+
+            <div class="app-input-group">
+              <label class="app-label" for="email" data-i18n="reg.email.label">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="app-input"
+                placeholder="name@example.com"
+                data-i18n-placeholder="reg.email.placeholder"
+                autocomplete="email"
+                required
+              >
+              <div class="input-feedback"></div>
+            </div>
+
+            <div class="app-input-group terms-agree">
+              <label class="terms-label">
+                <input type="checkbox" id="agree-terms" name="agreeTerms" required>
+                <span>I have read and agree to the
+                  <a th:href="@{/terms-of-service}" href="/terms-of-service" target="_blank" rel="noopener">Terms of Service</a>
+                  and the <a th:href="@{/privacy-policy}" href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+              </label>
+              <div class="input-feedback" id="agree-terms-feedback" style="color:#EF4444" hidden>Please accept the Terms of Service to continue.</div>
+            </div>
+
+            <button type="submit" id="step-1-submit-btn" class="app-btn-primary" data-i18n="reg.step1.submit">
+              Register
+            </button>
+          </form>
+        </section>
+
+        <!-- STEP 2: Email OTP Verification -->
+        <section id="step-2-panel" class="step-panel" aria-labelledby="step-2-heading">
+          <div class="step-intro">
+            <h2 id="step-2-heading" data-i18n="reg.step2.heading">2. Verify Your Email</h2>
+            <p data-i18n="reg.step2.desc">Enter the 6-digit OTP sent to your email address to unlock the final step.</p>
+          </div>
+
+          <div class="otp-context-box">
+            <div>
+              <span data-i18n="reg.otp.sentTo">OTP sent to</span> <strong id="otp-target-email" dir="auto" data-i18n="reg.otp.emailPlaceholder">your email</strong>
+            </div>
+          </div>
+
+          <form id="step-2-form" th:action="@{/api/otp/verify}" th:method="post" method="post" novalidate>
+            <div class="app-input-group">
+              <label class="app-label" for="otp-code" data-i18n="reg.otp.label">6-Digit Verification Code (OTP)</label>
+              <input
+                type="text"
+                id="otp-code"
+                name="code"
+                class="app-input otp-input"
+                placeholder="000000"
+                data-i18n-placeholder="reg.otp.placeholder"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="\d{6}"
+                maxlength="6"
+                required
+              >
+              <div class="input-feedback"></div>
+            </div>
+
+            <button type="submit" id="verify-otp-btn" class="app-btn-primary" data-i18n="reg.otp.verify">
+              Verify
+            </button>
+
+            <div class="otp-actions-row">
+              <button type="button" id="resend-otp-btn" class="app-btn-secondary" data-i18n="reg.otp.resend">
+                Resend
+              </button>
+              <button type="button" id="cancel-step-2-btn" class="app-btn-cancel" data-i18n="reg.cancel">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 3: Finish Registration -->
+        <section id="step-3-panel" class="step-panel" aria-labelledby="step-3-heading">
+          <div class="step-intro">
+            <h2 id="step-3-heading" data-i18n="reg.step3.heading">3. Finish Registration</h2>
+            <p data-i18n="reg.step3.desc">Provide your personal details, phone number, city and account password.</p>
+          </div>
+
+          <form id="step-3-form" th:action="@{/api/account/register/finish}" th:method="post" method="post" novalidate>
+            <div class="form-grid-2">
+              <div class="app-input-group">
+                <label class="app-label" for="fname" data-i18n="reg.fname.label">First Name</label>
+                <input
+                  type="text"
+                  id="fname"
+                  name="fname"
+                  class="app-input"
+                  placeholder="First name"
+                  data-i18n-placeholder="reg.fname.placeholder"
+                  autocomplete="given-name"
+                  required
+                >
+                <div class="input-feedback"></div>
+              </div>
+
+              <div class="app-input-group">
+                <label class="app-label" for="lname" data-i18n="reg.lname.label">Last Name</label>
+                <input
+                  type="text"
+                  id="lname"
+                  name="lname"
+                  class="app-input"
+                  placeholder="Last name"
+                  data-i18n-placeholder="reg.lname.placeholder"
+                  autocomplete="family-name"
+                  required
+                >
+                <div class="input-feedback"></div>
+              </div>
+            </div>
+
+            <div class="app-input-group">
+              <label class="app-label" for="dob" data-i18n="reg.dob.label">Date of Birth</label>
+              <input
+                type="date"
+                id="dob"
+                name="dob"
+                class="app-input"
+                autocomplete="bday"
+                required
+              >
+              <div class="input-feedback"></div>
+            </div>
+
+            <div class="app-input-group">
+              <label class="app-label" for="phone">Phone number</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="app-input"
+                placeholder="05XXXXXXXX"
+                autocomplete="tel"
+                inputmode="tel"
+                maxlength="16"
+                required
+              >
+              <div class="input-feedback"></div>
+              <small>Other users use this to contact you about vehicles. You can hide it later in Settings.</small>
+            </div>
+
+            <!-- Thymeleaf-populated City & Street (City filters Street; only Street ID is sent as location) -->
+            <div class="location-section">
+              <div class="location-header">
+                <span data-i18n="reg.location.heading">Location</span>
+                <span class="location-region-tag" data-i18n="reg.location.country">Saudi Arabia</span>
+              </div>
+              <p class="rr-hint" style="margin:0 0 10px">Your region and city. Renters see this city on every vehicle you list.</p>
+              <div class="app-input-group">
+                <label class="app-label" for="region">Region</label>
+                <select id="region" class="app-input" data-region-for="city">
+                  <option value="">All regions</option>
+                  <option th:each="r : ${regions}" th:value="${r.id}" th:text="${r.name}"></option>
+                </select>
+              </div>
+              <div class="form-grid-2">
+                <div class="app-input-group">
+                  <label class="app-label" for="city" data-i18n="reg.city.label">City</label>
+                  <select id="city" name="city" class="app-input" required>
+                    <option value="" data-i18n="reg.city.placeholder">Select City</option>
+                    <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}" th:attr="data-region-id=${city.regionId}"></option>
+                  </select>
+                  <div class="input-feedback"></div>
+                </div>
+
+                <div class="app-input-group" style="display:none" aria-hidden="true">
+                  <label class="app-label" for="street" data-i18n="reg.street.label">Street</label>
+                  <select id="street" name="location" class="app-input" data-city-select="city" disabled>
+                    <option value="" data-i18n="reg.street.placeholderFirst">Select City First</option>
+                    <option th:each="street : ${streets}" th:value="${street.id}" th:text="${street.name}" th:attr="data-city-id=${street.cityId}"></option>
+                  </select>
+                  <div class="input-feedback"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-input-group">
+              <label class="app-label" for="password" data-i18n="reg.password.label">Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="app-input"
+                  placeholder="Min 8 characters"
+                  data-i18n-placeholder="reg.password.placeholder"
+                  autocomplete="new-password"
+                  required
+                >
+                <button type="button" id="toggle-password" class="input-icon-btn" aria-label="Show password" data-i18n-aria="common.showPassword">👁️</button>
+              </div>
+              <div class="password-strength-container">
+                <div class="strength-bars">
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                </div>
+                <div class="strength-label">
+                  <span data-i18n="reg.password.security">Security</span>
+                  <span id="strength-text" data-i18n="reg.password.min">Min 8 chars</span>
+                </div>
+              </div>
+              <div class="input-feedback"></div>
+            </div>
+
+            <div class="step-actions-row">
+              <button type="submit" id="step-3-submit-btn" class="app-btn-primary" data-i18n="reg.step3.submit">
+                Finish
+              </button>
+              <button type="button" id="cancel-step-3-btn" class="app-btn-cancel" data-i18n="reg.cancel">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Switch to Login Link -->
+        <div class="auth-switch-link">
+          <span data-i18n="reg.hasAccount">Already have an account?</span>
+          <a href="/login" th:href="@{/login}" data-i18n="reg.loginLink">Login here</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer (Thymeleaf Fragment) -->
+  <footer th:replace="~{fragments/footer :: footer}" class="app-footer"></footer>
+
+  <!-- Script (Self-Contained) -->
+  <script th:src="@{/js/terms-agree.js}"></script>
+  <script src="/js/region-filter.js" th:src="@{/js/region-filter.js}" defer></script>
+  <script src="/js/auto-street.js" th:src="@{/js/auto-street.js}" defer></script>
+  <script type="module" src="/js/registration.js" th:src="@{/js/registration.js}"></script>
+</body>
+</html>

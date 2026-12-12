@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}">
+    <link rel="stylesheet" href="/css/gorent.css" th:href="@{/css/gorent.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <script>try { if (localStorage.getItem('gorent-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }</script>
+    <script defer src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
+    <meta name="robots" content="noindex">
+    <title>Dashboard | GoRent</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div th:replace="~{fragments/navbar :: appNavbar(activePage='dashboard')}"></div>
+    <main class="page-main" id="main-content" data-dashboard>
+        <div class="shell">
+            <p class="phone-banner" th:if="${missingPhone}">
+                Please add your phone number so renters and owners can reach you about vehicles.
+                <a th:href="@{/settings#profile}">Add it in Settings</a>
+            </p>
+            <section class="dashboard-welcome">
+                <div>
+                    <div class="eyebrow">My Dashboard</div>
+                    <h1>Hello, <span id="dashboard-name"
+                            th:text="${displayName != null ? displayName : 'there'}">there</span></h1>
+                    <p>Username: <span id="dashboard-username" th:text="${username != null ? username : '—'}">—</span>
+                    </p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <a class="site-btn secondary-button" href="/my-profile" th:href="@{/users/{u}(u=${username})}">My profile</a>
+                    <a class="site-btn secondary-button" href="/vehicle/add" th:href="@{/vehicle/add}">Add a vehicle</a>
+                </div>
+            </section>
+            <div class="dashboard-grid">
+                <section class="dashboard-card" aria-label="My vehicles">
+                    <header>
+                        <h2>My Vehicles</h2><span class="vehicle-status-pill">All statuses</span>
+                    </header>
+                    <div class="card-body">
+                        <p class="muted" style="margin-top:0">Vehicles registered on your account.</p>
+                        <p class="dashboard-number" id="dashboard-count" aria-label="Number of vehicles">—</p>
+                        <div class="dashboard-list" id="dashboard-all" aria-live="polite">
+                            <p class="info-message">Loading your vehicles…</p>
+                        </div>
+                    </div>
+                </section>
+                <div class="dashboard-sidebar">
+                    <section class="dashboard-card" aria-label="Rented vehicles">
+                        <header>
+                            <h2>Rented Vehicles</h2><span class="vehicle-status-pill" id="rented-count">—</span>
+                        </header>
+                        <div class="card-body dashboard-list" id="dashboard-rented" aria-live="polite">
+                            <p class="info-message">Loading…</p>
+                        </div>
+                    </section>
+                    <section class="dashboard-card" aria-label="Rentable vehicles">
+                        <header>
+                            <h2>Rentable Vehicles</h2><span class="vehicle-status-pill" id="rentable-count">—</span>
+                        </header>
+                        <div class="card-body dashboard-list" id="dashboard-rentable" aria-live="polite">
+                            <p class="info-message">Loading…</p>
+                        </div>
+                    </section>
+                    <section class="dashboard-card" aria-label="Unavailable vehicles">
+                        <header>
+                            <h2>Unavailable Vehicles</h2><span class="vehicle-status-pill"
+                                id="unavailable-count">—</span>
+                        </header>
+                        <div class="card-body dashboard-list" id="dashboard-unavailable" aria-live="polite">
+                            <p class="info-message">Loading…</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+
+</html>

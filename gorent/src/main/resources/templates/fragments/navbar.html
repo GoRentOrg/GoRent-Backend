@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================================================================
+     appNavbar(activePage)
+     activePage = which button is the current page. One of:
+     'dashboard', 'browse', 'search', 'rent-requests',
+     'return-requests', 'settings'  (use '' for none)
+     ================================================================ -->
+<th:block th:fragment="appNavbar(activePage)">
+    <!-- Both switches work without JavaScript: a hidden checkbox toggled by a label -->
+    <input type="checkbox" id="theme" class="sr-only" aria-label="Use light theme"
+           data-i18n-aria-label="nav.useLightTheme">
+    <input type="checkbox" id="menu-toggle" class="sr-only" aria-label="Open menu"
+           data-i18n-aria-label="nav.openMenu">
+    <script th:replace="~{fragments/navbar :: navbarScript}"></script>
+    <script th:src="@{/js/i18n.js}"></script>
+    <script th:src="@{/js/notifications.js}" defer></script>
+
+    <header class="bar">
+        <a class="brand" th:href="@{/}">
+            <img class="navbar-logo" th:src="@{/assets/gorent-logo.svg}">
+        </a>
+
+        <!-- On a computer this wrapper disappears from the layout (display: contents).
+             On a phone it becomes the side panel. -->
+        <div class="panel" id="panel">
+            <nav class="menu" dir="ltr" aria-label="Main">
+                <a class="nav-btn" th:href="@{/dashboard}" data-i18n="nav.dashboard"
+                   th:aria-current="${activePage == 'dashboard'} ? 'page'">Dashboard</a>
+                <a class="nav-btn" th:href="@{/browse}" data-i18n="nav.browse"
+                   th:aria-current="${activePage == 'browse'} ? 'page'">Browse</a>
+                <a class="nav-btn" th:href="@{/map}"
+                   th:aria-current="${activePage == 'map'} ? 'page'">Map</a>
+                <a class="nav-btn" th:href="@{/rent-requests}" data-i18n="nav.rentRequests"
+                   th:aria-current="${activePage == 'rent-requests'} ? 'page'">Rent Requests</a>
+                <a class="nav-btn" th:href="@{/return-requests}" data-i18n="nav.returnRequests"
+                   th:aria-current="${activePage == 'return-requests'} ? 'page'">Return Requests</a>
+                <a class="nav-btn" th:href="@{/settings}"
+                   th:aria-current="${activePage == 'settings'} ? 'page'">
+                    <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span data-i18n="nav.settings">Settings</span>
+                </a>
+            </nav>
+
+            <div class="tools">
+                <label for="theme" class="icon-btn theme-btn" title="Switch theme"
+                       data-i18n-title="nav.switchTheme">
+                    <span class="when-dark">☀️</span>
+                    <span class="when-light">🌙</span>
+                </label>
+                <button class="icon-btn" type="button" title="Switch language"
+                        data-i18n-title="nav.switchLanguage" data-lang-toggle>عربي</button>
+             <!-- Logout must be a POST. th:action adds the CSRF token automatically. -->
+                <form th:action="@{/logout}" method="post">
+                    <button class="icon-btn" type="submit" title="Log out" aria-label="Log out"
+                            data-i18n-title="nav.logout" data-i18n-aria-label="nav.logout">
+                        <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Three lines, shown on phones only -->
+        <label for="menu-toggle" class="icon-btn burger" title="Menu" data-i18n-title="nav.menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+    </header>
+
+    <!-- Dark area behind the panel on phones; clicking it closes the panel -->
+    <label for="menu-toggle" class="backdrop"></label>
+</th:block>
+
+
+<!-- ================================================================
+     authNavbar
+     Logo (links to "/"), theme button and language button only.
+     ================================================================ -->
+<th:block th:fragment="authNavbar">
+    <input type="checkbox" id="theme" class="sr-only" aria-label="Use light theme"
+           data-i18n-aria-label="nav.useLightTheme">
+    <script th:replace="~{fragments/navbar :: navbarScript}"></script>
+    <script th:src="@{/js/i18n.js}"></script>
+
+    <header class="bar bar--auth">
+        <a class="brand" th:href="@{/}">
+            <img class="navbar-logo" th:src="@{/assets/gorent-logo.svg}">
+        </a>
+
+        <div class="tools">
+            <label for="theme" class="icon-btn theme-btn" title="Switch theme"
+                   data-i18n-title="nav.switchTheme">
+                <span class="when-dark">☀️</span>
+                <span class="when-light">🌙</span>
+            </label>
+            <button class="icon-btn" type="button" title="Switch language"
+                    data-i18n-title="nav.switchLanguage" data-lang-toggle>عربي</button>
+        </div>
+    </header>
+</th:block>
+
+<!-- ================================================================
+     indexNavbar
+     Navbar for the index (landing) page: icon sprite, logo, section
+     links, theme button, Log In / Register and the phone menu button.
+     Usage: <div th:replace="~{fragments/navbar :: indexNavbar}"></div>
+     ================================================================ -->
+<th:block th:fragment="indexNavbar">
+    <!-- Icon sprite, used with <svg><use href="#i-..."></use></svg> -->
+    <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="i-car" viewbox="0 0 24 24"><path d="M5 17h14l1-6-2-5H6l-2 5 1 6Z"></path><path d="M4.5 11h15M7 17v2m10-2v2M7 14h1m8 0h1"></path></symbol>
+        <symbol id="i-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+        <symbol id="i-check" viewbox="0 0 24 24"><path d="m4.5 12.5 5 5L20 6"></path></symbol>
+        <symbol id="i-shield" viewbox="0 0 24 24"><path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6L12 2Z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+        <symbol id="i-key" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 10-10m-5 5 3 3m-6 0 3 3"></path></symbol>
+        <symbol id="i-clock" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v6l4 2"></path></symbol>
+        <symbol id="i-pin" viewbox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></symbol>
+        <symbol id="i-menu" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol>
+        <symbol id="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M2 12h2m16 0h2M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"></path></symbol>
+        <symbol id="i-camera" viewbox="0 0 24 24"><rect height="15" rx="3" width="20" x="2" y="6"></rect><circle cx="12" cy="13" r="4"></circle><path d="m7 6 2-3h6l2 3"></path></symbol>
+        <symbol id="i-file" viewbox="0 0 24 24"><path d="M6 2h8l5 5v15H6V2Z"></path><path d="M14 2v6h5M9 13h7M9 17h7"></path></symbol>
+        <symbol id="i-users" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M2 20v-2a7 7 0 0 1 14 0v2M17 5a3 3 0 0 1 0 6m2 9v-2a6 6 0 0 0-2.5-5"></path></symbol>
+        <symbol id="i-clipboard" viewbox="0 0 24 24"><rect height="17" rx="2" width="16" x="4" y="5"></rect><path d="M9 5V2h6v3M8 12h8M8 16h6"></path></symbol>
+        <symbol id="i-rotate" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7M3 3v5h5"></path></symbol>
+        <symbol id="i-play" viewbox="0 0 24 24"><path d="m9 5 10 7-10 7V5Z"></path></symbol>
+        <symbol id="i-mail" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="m3 7 9 7 9-7"></path></symbol>
+        <symbol id="i-lock" viewbox="0 0 24 24"><rect height="11" rx="2" width="16" x="4" y="11"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></symbol>
+        <symbol id="i-info" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10v1"></path></symbol>
+        <symbol id="i-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m12 2 1.5 3.2 3.4.8.4 3.2 3 2.8-3 2.7-.4 3.3-3.4.8L12 22l-1.5-3.2-3.4-.8-.4-3.3-3-2.7 3-2.8.4-3.2 3.4-.8L12 2Z"></path></symbol>
+    </svg>
+ 
+    <script th:src="@{/js/i18n.js}"></script>
+    <header class="navbar site-header">
+        <div class="shell header-inner">
+            <a aria-label="GoRent Home" class="brand" href="/" th:href="@{/}"><img class="navbar-logo" th:src="@{/assets/gorent-logo.svg}" alt=""><span>GoRent</span><span class="ksa">KSA</span></a>
+            <nav aria-label="Main navigation" class="nav-links" id="site-navigation">
+                <a href="/#fleet" th:href="@{/#fleet}">Explore Vehicles</a>
+                <a href="/#how-it-works" th:href="@{/#how-it-works}">How It Works</a>
+                <a href="/#host-your-car" th:href="@{/#host-your-car}">List Your Car</a>
+                <a href="/terms-of-service" th:href="@{/terms-of-service}">Terms</a>
+                <a href="/privacy-policy" th:href="@{/privacy-policy}">Privacy</a>
+            </nav>
+            <div class="nav-actions">
+                <button aria-label="Toggle Theme" class="icon-action" data-theme-toggle="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-sun"></use></svg></button>
+                <button aria-label="Switch language" class="icon-action" data-lang-toggle="" type="button" style="width:auto;padding:0 12px">عربي</button>
+                <a class="site-btn ghost login-link" href="/login" th:href="@{/login}">Log In</a>
+                <a class="site-btn primary-button signup-link" href="/register" th:href="@{/register}">Register</a>
+                <button aria-controls="site-navigation" aria-expanded="false" aria-label="Menu" class="icon-action menu-button" data-menu-button="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-menu"></use></svg></button>
+            </div>
+        </div>
+    </header>
+</th:block>
+
+
+<!-- ================================================================
+     navbarScript (used by both navbars, not meant to be called directly)
+     Remembers the chosen theme between pages (each page load would
+     otherwise go back to dark). The language is handled by i18n.js.
+     ================================================================ -->
+<script th:fragment="navbarScript">
+    (function () {
+        var theme = document.getElementById('theme');
+        if (!theme) return;
+        var root = document.documentElement;
+
+        // The theme is kept under several names (older pages used their own), so read any of them
+        try {
+            var saved = localStorage.getItem('theme') || localStorage.getItem('gorent-theme') || localStorage.getItem('gorent_theme');
+            if (saved) {
+                theme.checked = saved === 'light';
+            }
+        } catch (e) { /* storage blocked: keep the default theme */ }
+
+        // Tell every page stylesheet too (they use html[data-theme="light"])
+        function apply() {
+            var value = theme.checked ? 'light' : 'dark';
+            root.dataset.theme = value;
+            try {
+                localStorage.setItem('theme', value);
+                localStorage.setItem('gorent-theme', value);
+                localStorage.setItem('gorent_theme', value);
+            } catch (e) { /* storage blocked: the switch still works for this page */ }
+        }
+        apply();
+
+        document.addEventListener('change', function (event) {
+            if (event.target === theme) apply();
+        });
+    })();
+</script>
+
+</body>
+</html>

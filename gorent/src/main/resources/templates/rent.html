@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Rent a vehicle | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/rental.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='browse')}"></th:block>
+
+  <main class="container">
+    <p class="breadcrumb"><a th:href="@{/browse}">Browse</a> <span aria-hidden="true">/</span>
+      <a th:href="@{/vehicle/{id}(id=${vehicle.id})}" th:text="${vehicle.make + ' ' + vehicle.model}"></a> <span aria-hidden="true">/</span> Rent</p>
+
+    <section class="page-heading">
+      <p class="eyebrow">RENT</p>
+      <h1 th:text="${'Rent the ' + vehicle.make + ' ' + vehicle.model}">Rent</h1>
+      <p class="subtitle">Choose your dates and a pickup point. The owner will review your request.</p>
+    </section>
+
+    <form id="rent-form" class="rr-form" novalidate
+          th:data-vehicle-id="${vehicle.id}" th:data-price="${vehicle.baseDailyPrice}" th:data-city="${vehicle.cityName}">
+      <div class="rr-row">
+        <label>Start date <input id="start-date" type="date" required></label>
+        <label>End date <input id="end-date" type="date" required></label>
+      </div>
+      <p id="cost-summary" class="rr-summary" role="status"></p>
+
+      <div>
+        <label for="pickup-map">Pickup point <span class="rr-hint">Click the map or drag the pin. Selected: <span id="pickup-text">—</span></span></label>
+        <div id="pickup-map" class="pick-map"></div>
+        <p><button id="use-my-location" class="secondary-button" type="button">Use my location</button></p>
+        <input type="hidden" id="pickup-lat"><input type="hidden" id="pickup-lon">
+      </div>
+
+      <label>Message to the owner <span class="rr-hint">(optional)</span>
+        <textarea id="message" rows="3" maxlength="500" placeholder="Tell the owner about your trip"></textarea>
+      </label>
+
+      <p id="rent-error" class="rr-error" role="alert" hidden></p>
+      <div><button class="primary-button" type="submit">Send rent request</button>
+        <a class="secondary-button" th:href="@{/vehicle/{id}(id=${vehicle.id})}">Back</a></div>
+    </form>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

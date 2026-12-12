@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}">
+    <link rel="stylesheet" href="/css/gorent.css" th:href="@{/css/gorent.css}">
+    <script>try { if (localStorage.getItem('gorent-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }</script>
+    <script defer src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <meta name="description" content="Meet the GoRent project team at Imam Abdulrahman Bin Faisal University">
+    <title>About GoRent | GoRent</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div th:replace="~{fragments/navbar :: authNavbar}"></div>
+    <main id="main-content">
+        <section class="page-top">
+            <div class="shell"><span class="eyebrow">Behind GoRent</span>
+                <h1>About <span class="blue">GoRent</span></h1>
+                <p>A university software engineering project exploring peer-to-peer vehicle rental and the tools needed
+                    to manage listings, rental requests and returns.</p>
+            </div>
+        </section>
+        <div class="shell page-main">
+            <section class="about-section" id="team"><span class="eyebrow">Our team</span>
+                <h2>The people behind GoRent</h2>
+                <p>GoRent is designed and developed by a team of Computer Science students. The team works across
+                    account management, vehicle listings, renting and returning, and general improvements.</p>
+                <div class="about-people">
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">01</div><strong lang="ar" dir="rtl">محمد مؤيد
+                            الدبيسي</strong><small>Project leader</small>
+                    </article>
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">02</div><strong lang="ar" dir="rtl">أحمد حسين
+                            الغزوي</strong><small>Team member</small>
+                    </article>
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">03</div><strong lang="ar" dir="rtl">حسن هاني
+                            الحباس</strong><small>Team member</small>
+                    </article>
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">04</div><strong lang="ar" dir="rtl">حسن يحي
+                            سليس</strong><small>Team member</small>
+                    </article>
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">05</div><strong lang="ar" dir="rtl">حسين نعيم
+                            أحمد</strong><small>Team member</small>
+                    </article>
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">06</div><strong lang="ar" dir="rtl">محمد يوسف
+                            العجمي</strong><small>Team member</small>
+                    </article>
+                    <article class="person-tile">
+                        <div class="person-initial" aria-hidden="true">07</div><strong lang="ar" dir="rtl">حسام علي
+                            بوخمسين</strong><small>Team member</small>
+                    </article>
+                </div>
+            </section>
+            <section class="about-section" id="college"><span class="eyebrow">Our college</span>
+                <h2>College of Computer Science and Information Technology</h2>
+                <p>The project is completed as part of CSC 305 Software Engineering coursework at the College of
+                    Computer Science and Information Technology.</p>
+            </section>
+            <section class="about-section" id="iau"><span class="eyebrow">Our university</span>
+                <h2>Imam Abdulrahman Bin Faisal University</h2>
+                <p>GoRent is an academic software project developed by students at Imam Abdulrahman Bin Faisal
+                    University in Saudi Arabia. This does not imply that the project is an officially operated
+                    university rental service.</p>
+            </section>
+            <section class="about-section" id="contact"><span class="eyebrow">Questions?</span>
+                <h2>Contact</h2>
+                <p>For questions about the project, please use <strong>[Project contact email]</strong> once the team
+                    publishes a contact address. No customer support service is claimed at this stage.</p>
+                <p><a class="site-btn secondary-button" href="/#walkthrough" th:href="@{/#walkthrough}">Go to Video
+                        Guide</a></p>
+            </section>
+        </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+
+</html>

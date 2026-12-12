@@ -1,0 +1,106 @@
+.search-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--container-radius);
+}
+
+.search-panel .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.search-panel label {
+  font-size: var(--small-size);
+  font-weight: 600;
+}
+
+.search-panel input,
+.search-panel select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--elevated-color);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--button-radius);
+  font-size: var(--small-size);
+}
+
+.search-panel input:focus,
+.search-panel select:focus {
+  border-color: var(--primary-color);
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.search-panel input[aria-invalid="true"] {
+  border-color: var(--error-color);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--error-color);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -12px 0 24px;
+}
+
+.filter-chip {
+  padding: 6px 12px;
+  background: var(--secondary-surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: var(--small-size);
+  font-weight: 600;
+}
+
+.text-link {
+  color: var(--accent-color);
+  font-size: var(--small-size);
+  font-weight: 700;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--error-color);
+  font-size: var(--small-size);
+}
+
+.search-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .search-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .search-panel { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .search-actions { justify-content: stretch; }
+  .search-actions > * { flex: 1; }
+}

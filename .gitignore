@@ -28,3 +28,19 @@ Thumbs.db
 
 # Logs
 *.log
+/_backup-before-search-merge/
+/_backup-before-vehicle-location/
+/_backup-before-no-street/
+/_backup-before-no-reg-location/
+/_backup-before-owner-city/
+/_render/
+
+cloudflared.exe
+gorent/data/
+*.old
+
+cloudflared.exe
+gorent/data/
+*.old
+
+gorent/uploads/

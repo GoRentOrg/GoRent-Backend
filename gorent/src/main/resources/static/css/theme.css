@@ -1,0 +1,53 @@
+/* GoRent team theme. Dark mode is the default. */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root {
+  color-scheme: dark;
+  --bg-color: #121212;
+  --navbar-color: #161616;
+  --footer-color: #161616;
+  --surface-color: #1E1E1E;
+  --secondary-surface-color: #262626;
+  --elevated-color: #262626;
+  --border-color: #2E2E2E;
+  --primary-color: #2563EB;
+  --primary-hover: #1D4ED8;
+  --accent-color: #2563EB;
+  --text-color: #F1F5F9;
+  --muted-color: #9CA3AF;
+  --on-primary-color: #FFFFFF;
+  --success-color: #10B981;
+  --warning-color: #F59E0B;
+  --error-color: #EF4444;
+  --font-en: 'Plus Jakarta Sans', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
+  --heading-size: clamp(32px, 4vw, 48px);
+  --section-heading-size: clamp(24px, 3vw, 32px);
+  --body-size: 16px;
+  --small-size: 14px;
+  --navbar-height: 80px;
+  --button-radius: 8px;
+  --card-radius: 16px;
+  --container-radius: 24px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --content-width: 1280px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-color: #F8F9FF;
+  --navbar-color: #FFFFFF;
+  --footer-color: #FFFFFF;
+  --surface-color: #FFFFFF;
+  --secondary-surface-color: #EFF4FF;
+  --elevated-color: #E5EEFF;
+  --border-color: #C6C6CD;
+  --primary-color: #0051D5;
+  /* Light hover was not specified; keep primary until agreed. */
+  --primary-hover: #0051D5;
+  --accent-color: #316BF3;
+  --text-color: #0B1C30;
+  --muted-color: #45464D;
+  --error-color: #BA1A1A;
+}

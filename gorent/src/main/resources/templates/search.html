@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Search Vehicles | GoRent</title>
+
+  <link rel="stylesheet" href="theme.css" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" href="shared.css" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" href="browse.css" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" href="search.css" th:href="@{/css/search.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <script src="search.js" th:src="@{/js/search.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='search')}"></th:block>
+
+  <main id="browse" class="container"
+        th:with="currency='SAR', detailsPath='/vehicle',
+                 pageIndex=${vehicles.metadata.number()},
+                 pageCount=${vehicles.metadata.totalPages()},
+                 itemCount=${vehicles.metadata.totalElements()},
+                 fOwner=${param.owner != null ? #strings.trim(param.owner[0]) : null},
+                 fCategory=${param.category != null ? #strings.trim(param.category[0]) : null},
+                 fBrand=${param.brand != null ? #strings.trim(param.brand[0]) : null},
+                 fModel=${param.model != null ? #strings.trim(param.model[0]) : null},
+                 fMin=${param.minBaseDailyPrice != null ? #strings.trim(param.minBaseDailyPrice[0]) : null},
+                 fMax=${param.maxBaseDailyPrice != null ? #strings.trim(param.maxBaseDailyPrice[0]) : null},
+                 qOwner=${#strings.isEmpty(fOwner) ? '' : '&owner=' + #uris.escapeQueryParam(fOwner)},
+                 qCategory=${#strings.isEmpty(fCategory) ? '' : '&category=' + #uris.escapeQueryParam(fCategory)},
+                 qRest=${(#strings.isEmpty(fBrand) ? '' : '&brand=' + #uris.escapeQueryParam(fBrand))
+                   + (#strings.isEmpty(fModel) ? '' : '&model=' + #uris.escapeQueryParam(fModel))
+                   + (#strings.isEmpty(fMin) ? '' : '&minBaseDailyPrice=' + #uris.escapeQueryParam(fMin))
+                   + (#strings.isEmpty(fMax) ? '' : '&maxBaseDailyPrice=' + #uris.escapeQueryParam(fMax))},
+                 filterQuery=${qOwner + qCategory + qRest},
+                 qs=${#strings.isEmpty(filterQuery) ? '' : '?' + #strings.substring(filterQuery, 1)},
+                 noCategoryQuery=${qOwner + qRest},
+                 qsNoCategory=${#strings.isEmpty(noCategoryQuery) ? '' : '?' + #strings.substring(noCategoryQuery, 1)},
+                 hasFilters=${!#strings.isEmpty(filterQuery)}"
+        th:data-api-url="@{/api/vehicle/search}"
+        th:data-search-url="@{/search}"
+        th:data-details-url="@{|${detailsPath}/|}"
+        th:data-currency="${currency}"
+        th:data-current-page="${pageIndex + 1}">
+
+    <section class="page-heading" aria-labelledby="page-title">
+      <p class="eyebrow">SEARCH</p>
+      <h1 id="page-title">Search vehicles</h1>
+      <p id="results-summary" class="subtitle" role="status"
+         th:text="${itemCount == 1} ? '1 vehicle found' : (${itemCount} + ' vehicles found')">
+      </p>
+    </section>
+
+    <form id="search-form" class="search-panel" method="get" role="search" novalidate
+          aria-label="Search filters" th:action="@{/search}" action="/search">
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="field">
+        <label for="owner">Owner</label>
+        <input id="owner" name="owner" type="text" maxlength="30" autocomplete="off"
+               aria-describedby="owner-error" th:value="${fOwner}">
+        <p id="owner-error" class="field-error" hidden></p>
+      </div>
+      <div class="field" th:if="${categories != null and !#lists.isEmpty(categories)}">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">Any category</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                  th:selected="${#strings.equals(fCategory, #strings.toString(c.id))}"></option>
+          <option th:if="${!#strings.isEmpty(fCategory) and !#lists.contains(categories.![#strings.toString(id)], fCategory)}"
+                  th:value="${fCategory}" th:text="|Category #${fCategory} (not in list)|" selected></option>
+        </select>
+      </div>
+      <input id="category" name="category" type="hidden" th:value="${fCategory}"
+             th:unless="${categories != null and !#lists.isEmpty(categories)}">
+      <div class="field">
+        <label for="brand">Brand</label>
+        <input id="brand" name="brand" type="text" maxlength="50" autocomplete="off"
+               aria-describedby="brand-error" th:value="${fBrand}">
+        <p id="brand-error" class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="model">Model</label>
+        <input id="model" name="model" type="text" maxlength="50" autocomplete="off"
+               aria-describedby="model-error" th:value="${fModel}">
+        <p id="model-error" class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="minBaseDailyPrice">Minimum daily price</label>
+        <input id="minBaseDailyPrice" name="minBaseDailyPrice" type="text" inputmode="decimal" autocomplete="off"
+               aria-describedby="minBaseDailyPrice-error" th:value="${fMin}">
+        <p id="minBaseDailyPrice-error" class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="maxBaseDailyPrice">Maximum daily price</label>
+        <input id="maxBaseDailyPrice" name="maxBaseDailyPrice" type="text" inputmode="decimal" autocomplete="off"
+               aria-describedby="maxBaseDailyPrice-error" th:value="${fMax}">
+        <p id="maxBaseDailyPrice-error" class="field-error" hidden></p>
+      </div>
+      <div class="search-actions">
+        <a id="clear-filters" class="secondary-button" href="/search" th:href="@{/search}">Clear</a>
+        <button class="primary-button" type="submit">Search</button>
+      </div>
+    </form>
+
+    <div id="active-filters" class="active-filters" th:hidden="${#strings.isEmpty(fCategory) or (categories != null and !#lists.isEmpty(categories))}">
+      <span class="filter-chip">Category filter applied</span>
+      <a id="remove-category" class="text-link" data-remove="category"
+         href="/search" th:href="@{/search} + ${qsNoCategory}">Remove category filter</a>
+    </div>
+
+    <section id="results" class="results" tabindex="-1" aria-labelledby="results-title">
+      <h2 id="results-title" class="visually-hidden">Search results</h2>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <p id="error-message"></p>
+        <button id="retry-button" class="secondary-button" type="button">Try again</button>
+      </div>
+
+      <p id="loading-indicator" class="loading-indicator" role="status" hidden>Loading vehicles…</p>
+
+      <ul id="vehicle-grid" class="vehicle-grid" th:hidden="${#lists.isEmpty(vehicles.content)}">
+        <li class="vehicle-card" th:each="vehicle : ${vehicles.content}">
+          <a class="vehicle-card-link" th:href="@{|${detailsPath}/${vehicle.id}|}">
+            <div class="vehicle-card-media" aria-hidden="true">
+              <img th:if="${!#strings.isEmpty(#strings.trim(vehicle.thumbnailURL))}"
+                   th:src="${vehicle.thumbnailURL}"
+                   alt="" width="640" height="480" loading="lazy">
+            </div>
+            <div class="vehicle-card-body">
+              <p class="vehicle-card-category" th:text="${vehicle.categoryName}"></p>
+              <h3 class="vehicle-card-title" th:text="${vehicle.make + ' ' + vehicle.model}"></h3>
+              <p class="vehicle-card-owner">Listed by <span th:text="${vehicle.username}"></span></p>
+              <p class="vehicle-card-price">
+                <strong th:text="${vehicle.baseDailyPrice != null} ? (${currency} + ' ' + ${#numbers.formatDecimal(vehicle.baseDailyPrice, 1, 'COMMA', 2, 'POINT')}) : 'Price unavailable'"></strong>
+                <span class="price-unit" th:if="${vehicle.baseDailyPrice != null}">/ day</span>
+              </p>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div id="empty-state" class="empty-state" th:hidden="${!#lists.isEmpty(vehicles.content)}">
+        <h3 id="empty-title"
+            th:text="${pageCount == 0} ? (${hasFilters} ? 'No vehicles match your search' : 'No vehicles available') : 'This page has no vehicles'"></h3>
+        <p id="empty-text" class="subtitle"
+           th:text="${pageCount == 0} ? (${hasFilters} ? 'Try changing or clearing your filters.' : 'Check back soon for new listings.') : 'That page is past the last page of results.'"></p>
+        <a id="empty-first-link" class="secondary-button" data-page="1"
+           th:href="@{/search} + ${qs}" th:hidden="${pageCount == 0}">Go to the first page</a>
+        <a id="empty-clear-link" class="secondary-button" href="/search" th:href="@{/search}"
+           th:hidden="${pageCount != 0 or !hasFilters}">Clear filters</a>
+      </div>
+
+      <nav id="pagination" class="pagination" aria-label="Pagination"
+           th:hidden="${#lists.isEmpty(vehicles.content)}">
+        <a class="page-btn" rel="prev"
+           th:if="${pageIndex > 0}"
+           th:data-page="${pageIndex}"
+           th:href="${pageIndex == 1} ? (@{/search} + ${qs}) : (@{/search/{p}(p=${pageIndex})} + ${qs})">Previous</a>
+        <span class="page-btn is-disabled" aria-disabled="true" th:unless="${pageIndex > 0}">Previous</span>
+
+        <p id="page-status" class="page-status">
+          Page <strong th:text="${pageIndex + 1}"></strong> of <strong th:text="${pageCount}"></strong>
+        </p>
+
+        <a class="page-btn" rel="next"
+           th:if="${pageIndex + 1 < pageCount}"
+           th:data-page="${pageIndex + 2}"
+           th:href="@{/search/{p}(p=${pageIndex + 2})} + ${qs}">Next</a>
+        <span class="page-btn is-disabled" aria-disabled="true" th:unless="${pageIndex + 1 < pageCount}">Next</span>
+      </nav>
+    </section>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

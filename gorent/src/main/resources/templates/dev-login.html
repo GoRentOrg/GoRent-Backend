@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Dev Login</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 3rem 1rem;
+            background: #f4f4f5;
+        }
+        main {
+            width: 100%;
+            max-width: 360px;
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+        }
+        h1 { margin-top: 0; font-size: 1.25rem; }
+        .warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        label { display: block; margin-top: 1rem; font-weight: 600; }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            font-size: 1rem;
+        }
+        input:disabled { background: #e5e5e5; cursor: not-allowed; }
+        .or { text-align: center; margin: 0.75rem 0 0; color: #666; }
+        button {
+            width: 100%;
+            margin-top: 1.25rem;
+            padding: 0.6rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        #message { margin-top: 1rem; min-height: 1.25rem; font-size: 0.9rem; }
+        #message.error { color: #b91c1c; }
+        #message.success { color: #15803d; }
+    </style>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+<body>
+<main>
+    <h1>Dev Login</h1>
+    <p class="warning">Development only. Available when the dev profile is active.</p>
+
+    <form id="dev-login-form" method="post"
+          th:data-base-url="@{/api/dev/login-into-user/}"
+          th:data-redirect-url="@{/dashboard}">
+
+        <label for="userId">Id</label>
+        <input type="number" id="userId" name="userId" min="1" step="1"
+               inputmode="numeric" placeholder="e.g. 1" autocomplete="off">
+
+        <p class="or">or</p>
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" maxlength="50"
+               placeholder="e.g. alice" autocomplete="off">
+
+        <button type="submit">Login into user</button>
+        <div id="message" role="status"></div>
+    </form>
+</main>
+
+<script>
+    const form = document.getElementById('dev-login-form');
+    const idInput = document.getElementById('userId');
+    const usernameInput = document.getElementById('username');
+    const message = document.getElementById('message');
+
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+    // Only one of the two fields can be used at a time.
+    idInput.addEventListener('input', () => {
+        usernameInput.disabled = idInput.value.trim() !== '';
+    });
+    usernameInput.addEventListener('input', () => {
+        idInput.disabled = usernameInput.value.trim() !== '';
+    });
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = type;
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const idValue = idInput.value.trim();
+        const usernameValue = usernameInput.value.trim();
+
+        if (idValue === '' && usernameValue === '') {
+            showMessage('Enter either an Id or a username.', 'error');
+            return;
+        }
+        if (idValue !== '' && !/^\d+$/.test(idValue)) {
+            showMessage('Id must be a positive whole number.', 'error');
+            return;
+        }
+
+        const value = idValue !== '' ? idValue : usernameValue;
+        const url = form.dataset.baseUrl + encodeURIComponent(value);
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { [csrfHeader]: csrfToken }
+            });
+            if (!response.ok) {
+                throw new Error(`Request failed: ${response.status}`);
+            }
+            showMessage('Logged in. Redirecting...', 'success');
+            window.location.href = form.dataset.redirectUrl;
+        } catch (error) {
+            showMessage(error.message, 'error');
+        }
+    });
+</script>
+</body>
+</html>

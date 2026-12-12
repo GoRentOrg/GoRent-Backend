@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Rent requests | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/rental.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='rent-requests')}"></th:block>
+
+  <main id="rental-list-page" class="container" data-mode="requests">
+    <section class="page-heading">
+      <p class="eyebrow">RENTALS</p>
+      <h1>Rent requests</h1>
+      <p class="subtitle">Requests you sent, and requests people sent for your vehicles.</p>
+    </section>
+
+    <div class="rr-tabs" role="tablist">
+      <button class="rr-tab" role="tab" data-role="renter" aria-selected="true" type="button">My requests</button>
+      <button class="rr-tab" role="tab" data-role="owner" aria-selected="false" type="button">Requests for my vehicles</button>
+    </div>
+    <p id="list-status" class="subtitle" role="status"></p>
+    <ul id="rental-list" class="rr-list"></ul>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

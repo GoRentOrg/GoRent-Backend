@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+
+<html data-theme="dark" dir="ltr" lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <meta content="noindex, nofollow" name="robots" />
+    <title>Error | GoRent</title>
+    <link rel="stylesheet" href="/css/gorent.css" th:href="@{/css/gorent.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+
+
+
+    <script>try { if (localStorage.getItem('gorent-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }</script>
+    <script defer="" src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div th:replace="~{fragments/navbar :: authNavbar}"></div>
+    <main class="error-main" id="main-content">
+        <div class="shell">
+            <div class="error-content">
+                <div aria-hidden="true" class="error-symbol"><svg viewbox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v6m0 4h.01"></path>
+                    </svg></div>
+                <div class="badge">UNEXPECTED ERROR</div>
+                <p class="error-code" th:text="${status != null ? status : 'Error'}">Error</p>
+                <h1>Something went wrong.</h1>
+                <p>We could not complete your request right now. Please return to the home page and try again later.</p>
+                <div class="error-buttons"><a class="site-btn primary-button" href="/" th:href="@{/}">Back to Home</a><a
+                        class="site-btn secondary-button" href="/privacy-policy" th:href="@{/privacy-policy}">Privacy
+                        Policy</a></div>
+                <div class="error-help">For your privacy, technical details are not shown here. If the problem
+                    continues, please contact support using the details in the Terms of Service.</div>
+            </div>
+        </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+
+</html>

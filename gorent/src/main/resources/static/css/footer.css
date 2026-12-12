@@ -1,0 +1,183 @@
+/* Load this AFTER navbar.css. The shared colors (--page, --border, --text,
+   --muted), the dark/light switch, the body font and the base reset all come
+   from navbar.css, so they are not repeated here. */
+
+/* ---------- Colors only the footer needs ---------- */
+
+:root {
+    --footer: #1b1b1b;
+    --blue: #2f6bff;
+    --blue-soft: rgb(47 107 255 / 0.15);
+}
+
+/* The footer follows the navbar's theme checkbox (#theme) */
+:root:has(#theme:checked),
+html[data-theme="light"] {
+    --footer: #ffffff;
+}
+
+/* Sticky footer: the page grows, so the footer sits at the bottom on short pages */
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+.page {
+    flex: 1;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+    background: var(--footer);
+    border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.footer-top {
+    display: grid;
+    grid-template-columns: 1.7fr repeat(3, 1fr);
+    gap: 40px;
+    padding: 48px 0 40px;
+}
+
+/* Brand block */
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* The logo image. The rounded blue square is part of logo.svg itself. */
+.logo-mark {
+    display: block;
+    width: auto;
+    height: 56px;
+}
+
+.logo-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.badge {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--blue);
+    background: var(--blue-soft);
+    border: 1px solid rgb(47 107 255 / 0.3);
+    border-radius: 6px;
+}
+
+.about-text {
+    max-width: 440px;
+    margin: 16px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+/* Link columns */
+
+.col-title {
+    margin: 4px 0 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.footer-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 14px;
+}
+
+.footer-col a,
+.bottom-links a {
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.footer-col a:hover,
+.bottom-links a:hover,
+.footer-col a:focus-visible,
+.bottom-links a:focus-visible {
+    color: var(--text);
+}
+
+.footer-col a:focus-visible,
+.bottom-links a:focus-visible,
+.logo:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* Bottom strip */
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.footer-bottom p {
+    margin: 0;
+}
+
+.bottom-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+}
+
+.bottom-links span {
+    font-size: 0.75rem;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 900px) {
+    .footer-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .footer-top {
+        grid-template-columns: 1fr;
+        padding: 36px 0 28px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

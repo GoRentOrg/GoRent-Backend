@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html data-theme="dark" dir="rtl" lang="ar" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="كيف تحمي GoRent بياناتك الشخصية وحقوقك في الخصوصية." name="description" />
+    <title>سياسة الخصوصية وحماية البيانات | GoRent</title>
+    <link rel="stylesheet" href="/css/gorent.css" th:href="@{/css/gorent.css}" />
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+
+
+    <script>try { if (localStorage.getItem('gorent-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }</script>
+    <script defer="" src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}" />
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}" />
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: indexNavbar}"></div>
+    <main class="privacy-layout" id="main-content">
+        <section class="legal-hero">
+            <div class="shell legal-hero-inner">
+                <div><span class="badge"><svg aria-hidden="true" class="icon xs">
+                            <use href="#i-shield"></use>
+                        </svg> الخصوصية وحماية البيانات</span>
+                    <h1>سياسة الخصوصية <span class="blue">وحماية البيانات الشخصية</span></h1>
+                    <p>تعرّف على البيانات التي نستخدمها لتشغيل GoRent، وأسباب جمعها، وطريقة مشاركتها، وحقوقك في الوصول
+                        إلى معلوماتك وتصحيحها وحذفها.</p>
+                    <div class="legal-meta"><span>نطاق الخدمة: المملكة العربية السعودية</span><span>تاريخ السريان: <b
+                                class="placeholder">[تاريخ الاعتماد]</b></span><span>التواصل: <b
+                                class="placeholder">[بريد الخصوصية]</b></span></div>
+                </div>
+                <button class="site-btn primary-button" data-print="" type="button"><svg aria-hidden="true"
+                        class="icon">
+                        <use href="#i-file"></use>
+                    </svg> طباعة السياسة / حفظ PDF</button>
+            </div>
+            <div class="shell privacy-actions">
+                <div class="privacy-action"><svg aria-hidden="true" class="icon lg">
+                        <use href="#i-file"></use>
+                    </svg>
+                    <div><strong>طلب نسخة من البيانات</strong><small>من إعدادات الحساب بعد تسجيل الدخول</small></div>
+                </div>
+                <div class="privacy-action"><svg aria-hidden="true" class="icon lg">
+                        <use href="#i-settings"></use>
+                    </svg>
+                    <div><strong>تحديث بيانات الحساب</strong><small>إدارة المعلومات الشخصية المتاحة</small></div>
+                </div>
+                <div class="privacy-action"><svg aria-hidden="true" class="icon lg">
+                        <use href="#i-shield"></use>
+                    </svg>
+                    <div><strong>طلب حذف الحساب</strong><small>وفق شروط الحذف والاحتفاظ بالسجلات</small></div>
+                </div>
+            </div>
+        </section>
+        <div class="shell legal-content">
+            <aside aria-label="فهرس سياسة الخصوصية" class="legal-sidebar">
+                <div class="side-box">
+                    <h2>أقسام سياسة الخصوصية</h2>
+                    <nav class="side-links"><a href="#privacy-1"><span class="num">01</span>مقدمة ونطاق سياسة
+                            الخصوصية</a><a href="#privacy-2"><span class="num">02</span>البيانات التي نجمعها</a><a
+                            href="#privacy-3"><span class="num">03</span>لماذا نستخدم هذه البيانات؟</a><a
+                            href="#privacy-4"><span class="num">04</span>مشاركة البيانات مع الآخرين</a><a
+                            href="#privacy-5"><span class="num">05</span>حفظ البيانات ومدة الاحتفاظ</a><a
+                            href="#privacy-6"><span class="num">06</span>حقوقك في بياناتك الشخصية</a><a
+                            href="#privacy-7"><span class="num">07</span>حماية الحساب والبيانات</a><a
+                            href="#privacy-cookies"><span class="num">08</span>ملفات تعريف الارتباط</a><a
+                            href="#privacy-9"><span class="num">09</span>التواصل بشأن الخصوصية</a></nav>
+                </div>
+                <div class="side-box secondary">
+                    <h2>خصوصيتك مهمة</h2>
+                    <p>توضح هذه السياسة بيانات الحساب وطلبات التأجير، وكيف يمكنك إدارة حقوقك في المعلومات الشخصية.</p>
+                </div>
+            </aside>
+            <div class="legal-doc">
+                <section class="legal-section" id="privacy-1">
+                    <div class="section-heading"><span class="section-number">01</span>
+                        <h2>مقدمة ونطاق سياسة الخصوصية</h2>
+                    </div>
+                    <p>توضح هذه السياسة كيفية استخدام GoRent لبيانات الحساب والمركبات وطلبات التأجير والإرجاع. وتشمل
+                        البيانات التي تقدمها عند التسجيل أو أثناء استخدام خدمات المنصة.</p>
+                    <div class="mini-grid">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>المعلومات الواضحة</h3>
+                            <p>نوضح لك نوع البيانات التي نستخدمها وأغراض معالجتها وطرق إدارة حسابك.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>موافقة منفصلة</h3>
+                            <p>تتم الموافقة على شروط الاستخدام وسياسة الخصوصية وخيارات ملفات الارتباط بصورة منفصلة.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>تاريخ سريان السياسة: [تاريخ اعتماد سياسة الخصوصية].</span></div>
+                </section>
+                <section class="legal-section" id="privacy-2">
+                    <div class="section-heading"><span class="section-number">02</span>
+                        <h2>البيانات التي نجمعها</h2>
+                    </div>
+                    <p>نحتاج إلى بعض البيانات لإنشاء الحساب، وإدارة المركبات، وتنفيذ طلبات التأجير والإرجاع.</p>
+                    <div class="mini-grid">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بيانات الحساب</h3>
+                            <p>اسم المستخدم، البريد الإلكتروني، كلمة المرور المخزنة بصورة مجزأة، والمدينة والشارع. رقم
+                                الهاتف اختياري.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بيانات المركبة</h3>
+                            <p>العلامة التجارية والموديل والفئة ورقم الهيكل أو الرقم التسلسلي وسنة الملكية ومعلومات
+                                التسجيل وصور المركبة.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بيانات التأجير</h3>
+                            <p>الطلبات وحالاتها، والتكلفة والمدة والشروط المتفق عليها، وتواريخ التأجير والإرجاع وموقع
+                                الاستلام عند توفره.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بيانات الاستخدام والحماية</h3>
+                            <p>إعدادات الحساب والموافقات وسجلات الأمان اللازمة لحماية المنصة وإدارة العمليات.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>لا يعني استخدام بيانات الموقع أن المنصة تتبع المركبة مباشرة عبر GPS.</span></div>
+                </section>
+                <section class="legal-section" id="privacy-3">
+                    <div class="section-heading"><span class="section-number">03</span>
+                        <h2>لماذا نستخدم هذه البيانات؟</h2>
+                    </div>
+                    <p>نستخدم معلوماتك لتقديم خدمات GoRent وإدارة حسابك والعمليات التي تنفذها من خلال المنصة.</p>
+                    <div class="mini-grid">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>تسجيل الدخول</h3>
+                            <p>إنشاء الحساب، والتحقق من تسجيل الدخول وإدارة الجلسات وحماية الحساب.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>عرض المركبات</h3>
+                            <p>عرض بيانات السيارات المسموح بنشرها وتمكين المستخدمين من البحث والاطلاع عليها.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>إدارة طلبات التأجير</h3>
+                            <p>إرسال الطلبات، ومراجعتها، وتسجيل شروط الاتفاق التي يوافق عليها الطرفان.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>الإرجاع وحقوق المستخدم</h3>
+                            <p>متابعة طلبات الإرجاع أو التمديد وإتاحة طلب البيانات وتصحيحها وحذف الحساب.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>لا تُستخدم البيانات لأغراض إضافية غير موضحة إلا بعد اعتماد السياسة والإبلاغ عنها
+                            عند الحاجة.</span></div>
+                </section>
+                <section class="legal-section" id="privacy-4">
+                    <div class="section-heading"><span class="section-number">04</span>
+                        <h2>مشاركة البيانات مع الآخرين</h2>
+                    </div>
+                    <p>قد تُشارك بعض المعلومات بين مالك المركبة والمستأجر في المراحل التي تتطلب التواصل والاتفاق على
+                        شروط التأجير.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بين المالك والمستأجر</h3>
+                            <p>عندما يقبل المالك طلب التأجير مبدئيًا، قد تُعرض بيانات التواصل المتاحة، مثل البريد
+                                الإلكتروني ورقم الهاتف إن أُضيف، لتسهيل الاتفاق.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>المعلومات العامة</h3>
+                            <p>تظهر تفاصيل المركبة التي تسمح المنصة بعرضها؛ ولا تُعرض بيانات الحساب الحساسة لجميع
+                                الزوار.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>مقدمو الخدمات الخارجيون</h3>
+                            <p>[أسماء الجهات التي تعالج البيانات نيابة عن GoRent وأغراض المشاركة، إن وجدت].</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>أي مشاركة إضافية للبيانات أو نقلها إلى جهة أخرى: [سياسة مشاركة البيانات
+                            المعتمدة].</span></div>
+                </section>
+                <section class="legal-section" id="privacy-5">
+                    <div class="section-heading"><span class="section-number">05</span>
+                        <h2>حفظ البيانات ومدة الاحتفاظ</h2>
+                    </div>
+                    <p>تُخزن البيانات الشخصية الخاصة بالمنصة داخل المملكة العربية السعودية. تختلف مدة الاحتفاظ باختلاف
+                        نوع البيانات والغرض منها.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بيانات الحساب</h3>
+                            <p>الاحتفاظ بالبيانات أثناء استخدام الحساب، والمدة بعد إغلاقه: [مدة الاحتفاظ ببيانات
+                                الحساب].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>سجلات التأجير</h3>
+                            <p>سجلات الطلبات والاتفاقيات والإرجاع: [مدة الاحتفاظ بالسجلات].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>أرشفة بعض البيانات</h3>
+                            <p>قد تُحفظ معلومات محددة في سجل مؤرشف بعد الحذف لأغراض متابعة المعاملات: [مدة الاحتفاظ
+                                بالأرشيف].</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>سياسة حذف النسخ الاحتياطية وسجلات الأمان: [مدد الاحتفاظ وإجراءات الإتلاف].</span>
+                    </div>
+                </section>
+                <section class="legal-section" id="privacy-6">
+                    <div class="section-heading"><span class="section-number">06</span>
+                        <h2>حقوقك في بياناتك الشخصية</h2>
+                    </div>
+                    <p>يمكنك طلب الاطلاع على بياناتك والحصول على نسخة منها، وتصحيحها، وطلب حذف حسابك وفق الإجراءات
+                        المطبقة.</p>
+                    <div class="mini-grid">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>الوصول ونسخة البيانات</h3>
+                            <p>يمكنك طلب نسخة من بيانات الحساب والعناوين والإعدادات والمعاملات المتعلقة بك.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>التصحيح والتحديث</h3>
+                            <p>يمكنك تحديث المعلومات المتاحة في إعدادات الحساب أو طلب تصحيح بيانات غير دقيقة.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>حذف الحساب</h3>
+                            <p>يمكنك طلب حذف حسابك. قد يتعذر الحذف أثناء وجود تأجير نشط أو مركبة مؤجرة، وقد تبقى سجلات
+                                مؤرشفة وفق سياسة الاحتفاظ.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>الاستفسار والشكوى</h3>
+                            <p>للاستفسار أو تقديم شكوى عن الخصوصية: [بريد التواصل بشأن الخصوصية].</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>قنوات تقديم الطلبات ومدة الرد عليها: [تفاصيل إجراءات حقوق المستخدم].</span></div>
+                </section>
+                <section class="legal-section" id="privacy-7">
+                    <div class="section-heading"><span class="section-number">07</span>
+                        <h2>حماية الحساب والبيانات</h2>
+                    </div>
+                    <p>تعتمد حماية البيانات على تقنيات مثل تشفير الاتصال وإدارة جلسات الدخول وحماية كلمات المرور من
+                        التخزين كنص صريح.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>كلمات المرور</h3>
+                            <p>تُخزن كلمات المرور باستخدام التجزئة بدل الاحتفاظ بها كنص قابل للقراءة.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>الاتصال الآمن</h3>
+                            <p>يُخصص الاتصال المشفر HTTPS لنقل البيانات بين المتصفح والخادم.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>جلسات المستخدم</h3>
+                            <p>تعتمد جلسات تسجيل الدخول على ملفات ارتباط محمية من الوصول المباشر عبر JavaScript.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>لا تشارك كلمة مرورك أو رموز التحقق مع الآخرين، وتجنب استخدام أجهزة عامة دون تسجيل
+                            الخروج.</span></div>
+                </section>
+                <section class="legal-section" id="privacy-cookies">
+                    <div class="section-heading"><span class="section-number">08</span>
+                        <h2>ملفات تعريف الارتباط</h2>
+                    </div>
+                    <p>تُستخدم ملفات الارتباط الضرورية للحفاظ على جلسات تسجيل الدخول وتأمينها. ويجب الحصول على موافقة
+                        مستقلة على الملفات الاختيارية إن تقرر استخدامها.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>ملفات ضرورية</h3>
+                            <p>تشمل ملفات جلسة الحساب والوظائف الأساسية التي يتطلبها عمل الموقع.</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>ملفات اختيارية</h3>
+                            <p>[أنواع ملفات الارتباط الاختيارية وأغراضها، إن أُضيفت].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>التحكم في الخيارات</h3>
+                            <p>يمكنك تعديل اختيارك من «إعدادات ملفات الارتباط» في أسفل الصفحة.</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>تستخدم النسخة التجريبية الحالية إعدادات المتصفح لتذكر تفضيلك، ولا يُرسل هذا
+                            الاختيار إلى الخادم قبل الربط بالواجهة الخلفية.</span></div>
+                </section>
+                <section class="legal-section" id="privacy-9">
+                    <div class="section-heading"><span class="section-number">09</span>
+                        <h2>التواصل بشأن الخصوصية</h2>
+                    </div>
+                    <p>إذا كنت ترغب في الاستفسار عن هذه السياسة أو تقديم طلب متعلق ببياناتك، استخدم قناة التواصل
+                        المعتمدة للخصوصية.</p>
+                    <div class="mini-grid three">
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>بريد الخصوصية</h3>
+                            <p>[البريد الإلكتروني للخصوصية].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>العنوان البريدي</h3>
+                            <p>[عنوان التواصل المعتمد].</p>
+                        </div>
+                        <div class="legal-tile">
+                            <div class="tile-icon"><svg aria-hidden="true" class="icon">
+                                    <use href="#i-check"></use>
+                                </svg></div>
+                            <h3>الإبلاغ عن مشكلة</h3>
+                            <p>[وسيلة تقديم شكوى أو طلب متعلق بالخصوصية].</p>
+                        </div>
+                    </div>
+                    <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
+                            <use href="#i-info"></use>
+                        </svg> <span>آخر تحديث لهذه السياسة: [تاريخ آخر تحديث].</span></div>
+                </section>
+            </div>
+        </div>
+        <section class="legal-bottom">
+            <div class="shell legal-bottom-inner">
+                <div><strong>هل لديك استفسار يتعلق بخصوصيتك؟</strong>
+                    <p>بريد التواصل: <span class="placeholder">[البريد الإلكتروني للخصوصية]</span></p>
+                </div><a class="site-btn secondary-button" href="/terms-of-service" th:href="@{/terms-of-service}">قراءة
+                    شروط الاستخدام <svg aria-hidden="true" class="icon xs">
+                        <use href="#i-arrow"></use>
+                    </svg></a>
+            </div>
+        </section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+
+</body>
+
+</html>

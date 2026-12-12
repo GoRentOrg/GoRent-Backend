@@ -1,0 +1,352 @@
+/* ---------- Theme colors (dark by default, light when the checkbox is on) ---------- */
+
+:root {
+    color-scheme: dark;
+    --bar: #151515;
+    --page: #0d0d0d;
+    --surface: #1e1e1e;
+    --border: #2e2e2e;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --neon: 59 130 246;      /* blue, used as rgb(var(--neon) / alpha) */
+    --glow: 0.28;            /* strength of the resting glow */
+    --glow-hover: 0.5;
+    --bar-h: 65px;           /* height of the bar, used to place the phone panel under it */
+}
+
+:root:has(#theme:checked),
+html[data-theme="light"] {
+    color-scheme: light;
+    --bar: #ffffff;
+    --page: #f8faff;
+    --surface: #ffffff;
+    --border: #d1d5db;
+    --text: #0f172a;
+    --muted: #64748b;
+    --neon: 37 99 235;
+    --glow: 0.16;
+    --glow-hover: 0.32;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+    color: var(--text);
+    background: var(--page);
+    transition: background 0.2s, color 0.2s;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+/* ---------- Bar: brand on the right, menu in the middle, tools on the left ---------- */
+
+.bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s, border-color 0.2s;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+/* authNavbar has no menu, so only two columns: brand | tools */
+.bar--auth {
+    grid-template-columns: 1fr auto;
+}
+
+/* On a computer the panel wrapper does not exist as a box: its children sit in the bar's grid */
+.panel {
+    display: contents;
+}
+
+.brand {
+    justify-self: start; /* "start" is the right side because the bar is RTL */
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.brand-en {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.brand-ar {
+    font-weight: 500;
+    font-size: 1.25rem;
+}
+
+.tools {
+    justify-self: end; /* the left side */
+    direction: ltr;
+    display: flex;
+    gap: 12px;
+}
+
+/* ---------- Small square buttons (theme, language) ---------- */
+
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+/* Phone-only parts: hidden here, shown in the phone section at the bottom.
+   This must stay below .icon-btn, which also sets "display". */
+.burger,
+.backdrop {
+    display: none;
+}
+
+.icon-btn:hover {
+    border-color: rgb(var(--neon) / 0.7);
+}
+
+.icon-btn:focus-visible,
+:root:has(#theme:focus-visible) .theme-btn,
+:root:has(#menu-toggle:focus-visible) .burger {
+    outline: 2px solid rgb(var(--neon));
+    outline-offset: 2px;
+}
+
+/* Sun in the dark theme, moon in the light theme */
+.when-light {
+    display: none;
+}
+
+:root:has(#theme:checked) .when-dark {
+    display: none;
+}
+
+:root:has(#theme:checked) .when-light {
+    display: inline;
+}
+
+/* ---------- Menu buttons with a small neon blue border ---------- */
+
+.menu {
+    display: flex;
+    gap: 10px;
+}
+
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid rgb(var(--neon) / 0.6);
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgb(var(--neon) / var(--glow));
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible {
+    border-color: rgb(var(--neon) / 0.95);
+    box-shadow: 0 0 12px rgb(var(--neon) / var(--glow-hover));
+    transform: translateY(-1px);
+    outline: none;
+}
+
+/* The current page gets a slightly stronger border */
+.nav-btn[aria-current="page"] {
+    border-color: rgb(var(--neon) / 0.95);
+    box-shadow: 0 0 10px rgb(var(--neon) / var(--glow-hover));
+}
+
+.icon {
+    flex: none;
+}
+
+.page {
+    padding: 32px 24px;
+    color: var(--muted);
+}
+
+/* ---------- Narrow screens: the menu moves to its own row and scrolls sideways ---------- */
+
+@media (max-width: 1000px) {
+    .bar {
+        grid-template-columns: 1fr auto;
+    }
+
+    .tools {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .menu {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        overflow-x: auto;
+        padding: 4px 2px 6px; /* room for the glow */
+    }
+}
+
+/* ---------- Phone: only the logo and the three lines stay in the bar ---------- */
+
+@media (max-width: 760px) {
+    .bar {
+        grid-template-columns: 1fr auto; /* logo | three lines */
+        padding: 12px 16px;
+    }
+
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        justify-self: end;
+    }
+
+    .burger span {
+        width: 18px;
+        height: 2px;
+        background: currentColor;
+        border-radius: 2px;
+        transition: transform 0.2s, opacity 0.2s;
+    }
+
+    /* The three lines turn into an X while the panel is open */
+    :root:has(#menu-toggle:checked) .burger span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    :root:has(#menu-toggle:checked) .burger span:nth-child(2) {
+        opacity: 0;
+    }
+
+    :root:has(#menu-toggle:checked) .burger span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* The side panel, sliding in from the left under the bar */
+    .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        position: fixed;
+        top: var(--bar-h);
+        bottom: 0;
+        left: 0;
+        z-index: 20;
+        width: min(290px, 82vw);
+        padding: 20px 16px;
+        overflow-y: auto;
+        direction: ltr;
+        background: var(--bar);
+        border-right: 1px solid var(--border);
+        transform: translateX(-100%);
+        visibility: hidden; /* keeps the hidden links out of keyboard focus */
+        transition: transform 0.25s ease, visibility 0s 0.25s;
+    }
+
+    .menu {
+        flex-direction: column;
+        padding: 4px; /* room for the glow */
+        overflow: visible;
+    }
+
+    .nav-btn {
+        padding: 11px 14px;
+        font-size: 0.95rem;
+    }
+
+    /* Only the tools inside the side panel get pushed to its bottom.
+       In authNavbar the tools stay in the bar. */
+    .panel .tools {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+    }
+
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: var(--bar-h) 0 0 0;
+        z-index: 10;
+        background: rgb(0 0 0 / 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s, visibility 0s 0.25s;
+    }
+
+    :root:has(#menu-toggle:checked) .panel {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.25s ease, visibility 0s;
+    }
+
+    :root:has(#menu-toggle:checked) .backdrop {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.25s, visibility 0s;
+    }
+
+    /* Stop the page behind from scrolling while the panel is open */
+    :root:has(#menu-toggle:checked) body {
+        overflow: hidden;
+    }
+}
+
+.navbar-logo {
+    display: block;
+    height: 64px;
+    width: auto;       /* keeps the image's proportions */
+    max-width: 100%;
+    flex: none;        /* stops the flex row from squashing the image */
+}
+/* Notification bell */
+.notif-wrap { position: relative; display: inline-flex; }
+.notif-btn { position: relative; }
+.notif-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; line-height: 17px; text-align: center; font-weight: 700; }
+.notif-panel { position: absolute; top: calc(100% + 8px); right: 0; width: min(340px, 90vw); max-height: 70vh; overflow: auto; background: var(--surface, #fff); color: var(--text, #111); border: 1px solid rgba(128,128,128,.35); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 1000; text-align: left; }
+.notif-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid rgba(128,128,128,.25); }
+.notif-readall { background: none; border: 0; color: #116eff; cursor: pointer; font: inherit; font-size: 13px; }
+.notif-list { list-style: none; margin: 0; padding: 0; }
+.notif-item a, .notif-item > span { display: block; padding: 10px 14px; color: inherit; text-decoration: none; border-bottom: 1px solid rgba(128,128,128,.15); }
+.notif-item a strong, .notif-item > span strong { display: block; font-size: 14px; }
+.notif-item a span { display: block; font-size: 13px; opacity: .8; margin-top: 2px; }
+.notif-item.unread a { background: rgba(17,110,255,.1); }
+.notif-empty { padding: 16px; text-align: center; opacity: .7; }
+@media (max-width: 760px) { .notif-panel { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; } }
+
+html[dir="rtl"] .notif-panel { right: auto; left: 0; text-align: right; }
+
+[data-lang-toggle] { width: auto; min-width: 40px; padding: 0 12px; }

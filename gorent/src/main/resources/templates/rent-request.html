@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Rent request | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/rental.js}" defer></script>
+  <script th:src="@{/js/review.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='rent-requests')}"></th:block>
+
+  <main class="container"
+        th:with="open=${request.status == 'PENDING' or request.status == 'NEGOTIATING'}">
+    <p class="breadcrumb"><a th:href="@{/rent-requests}">Rent requests</a> <span aria-hidden="true">/</span> #<span th:text="${request.id}"></span></p>
+
+    <section class="page-heading">
+      <p class="eyebrow">RENT REQUEST</p>
+      <h1 th:text="${request.vehicleName}">Vehicle</h1>
+      <p class="subtitle">
+        <span class="rr-badge" th:classappend="${'rr-' + #strings.toLowerCase(request.rentalStatus != null ? request.rentalStatus : request.status)}"
+              th:text="${#strings.replace(request.rentalStatus != null ? request.rentalStatus : request.status, '_', ' ')}"></span>
+      </p>
+    </section>
+    <section class="rr-review" th:if="${request.viewerIsRenter and request.rentalStatus == 'COMPLETED'}">
+      <h2>Rate your experience</h2>
+      <div th:if="${review != null}">
+        <p class="rr-stars" th:attr="aria-label=${review.rating + ' out of 5'}"><span th:each="i : ${#numbers.sequence(1,5)}" th:classappend="${i <= review.rating} ? 'on' : ''">★</span></p>
+        <p class="rr-hint" th:if="${review.comment != null}" th:text="${review.comment}"></p>
+        <p class="rr-hint">Thanks for rating this rental.</p>
+      </div>
+      <form id="review-form" th:if="${review == null}" th:data-id="${request.id}">
+        <div class="rr-stars rr-stars-input" role="radiogroup" aria-label="Rating">
+          <button type="button" data-star="1" aria-label="1 star">★</button><button type="button" data-star="2" aria-label="2 stars">★</button><button type="button" data-star="3" aria-label="3 stars">★</button><button type="button" data-star="4" aria-label="4 stars">★</button><button type="button" data-star="5" aria-label="5 stars">★</button>
+        </div>
+        <label for="review-comment" class="rr-hint">Tell others about your experience (optional)</label>
+        <textarea id="review-comment" maxlength="500" rows="3" placeholder="How was the vehicle and the owner?"></textarea>
+        <p class="field-error" id="review-error" role="alert" hidden></p>
+        <button type="submit" class="primary-button" id="review-submit" disabled>Submit rating</button>
+      </form>
+    </section>
+
+
+    <div id="request-detail" class="rr-detail"
+         th:data-lat="${request.pickupLat}" th:data-lon="${request.pickupLon}"
+         th:data-return-lat="${request.returnLat}" th:data-return-lon="${request.returnLon}">
+      <section class="rr-panel">
+        <h2>Rental terms</h2>
+        <dl>
+          <dt>Vehicle</dt><dd><a th:href="@{/vehicle/{id}(id=${request.vehicleId})}" th:text="${request.vehicleName}"></a></dd>
+          <dt>Owner</dt><dd><a th:href="@{/users/{u}(u=${request.ownerUsername})}" th:text="${request.ownerUsername}"></a></dd>
+          <dt>Renter</dt><dd><a th:href="@{/users/{u}(u=${request.renterUsername})}" th:text="${request.renterUsername}"></a></dd>
+          <dt>From</dt><dd th:text="${request.startDate != null} ? ${#temporals.format(request.startDate, 'd MMM yyyy')} : '—'"></dd>
+          <dt>To</dt><dd th:text="${request.endDate != null} ? ${#temporals.format(request.endDate, 'd MMM yyyy')} : '—'"></dd>
+          <dt>Daily price</dt><dd th:text="${request.dailyPrice != null} ? ('SAR ' + ${#numbers.formatDecimal(request.dailyPrice, 1, 'COMMA', 2, 'POINT')}) : '—'"></dd>
+          <dt>Rental cost</dt><dd th:text="${request.cost != null} ? ('SAR ' + ${#numbers.formatDecimal(request.cost, 1, 'COMMA', 2, 'POINT')}) : '—'"></dd>
+          <th:block th:if="${request.daysLeft != null and (request.rentalStatus == 'ACTIVE' or request.rentalStatus == 'RETURN_PENDING')}">
+            <dt>Time left</dt>
+            <dd th:text="${request.daysLeft > 0} ? (${request.daysLeft} + (${request.daysLeft} == 1 ? ' day left' : ' days left')) : (${request.daysLeft} == 0 ? 'Ends today' : ('Overdue by ' + (0 - ${request.daysLeft}) + ((0 - ${request.daysLeft}) == 1 ? ' day' : ' days')))"></dd>
+          </th:block>
+          <th:block th:if="${request.returnType != null}">
+            <dt>Return</dt>
+            <dd th:text="${request.returnType == 'EARLY' ? 'Early return' : request.returnType == 'LATE' ? 'Late return' : 'Return on time'} + ${request.returnDate != null ? ' on ' + #temporals.format(request.returnDate, 'd MMM yyyy') : ''}"></dd>
+          </th:block>
+          <th:block th:if="${request.returnFee != null}">
+            <dt>Owner fee</dt>
+            <dd th:text="${request.returnFee.signum() > 0} ? ('SAR ' + ${#numbers.formatDecimal(request.returnFee, 1, 'COMMA', 2, 'POINT')}) : 'None (forgiven)'"></dd>
+            <dt>Total due</dt>
+            <dd><strong th:text="'SAR ' + ${#numbers.formatDecimal(request.cost.add(request.returnFee), 1, 'COMMA', 2, 'POINT')}"></strong></dd>
+          </th:block>
+          <dt>City</dt><dd th:text="${request.city}"></dd>
+          <dt>Message</dt><dd th:text="${!#strings.isEmpty(request.message)} ? ${request.message} : '—'"></dd>
+          <th:block th:if="${request.status == 'DECLINED' and !#strings.isEmpty(request.declineReason)}">
+            <dt>Reason for declining</dt><dd th:text="${request.declineReason}"></dd>
+          </th:block>
+        </dl>
+        <div class="rr-form" th:if="${request.viewerIsOwner and open}" style="margin-top:16px">
+          <label for="decline-reason">Reason if you decline <span class="rr-hint">(optional, the renter will see it)</span></label>
+          <textarea id="decline-reason" rows="2" maxlength="300" placeholder="For example: the car is booked for family use that week"></textarea>
+        </div>
+        <div class="rr-actions" style="margin-top: 16px">
+          <th:block th:if="${request.viewerIsOwner and open}">
+            <button class="primary-button" type="button" data-action="accept" th:data-id="${request.id}">Accept</button>
+            <button class="danger-button" type="button" data-action="decline" th:data-id="${request.id}">Decline</button>
+          </th:block>
+          <button class="danger-button" type="button" data-action="cancel" th:data-id="${request.id}"
+                  th:if="${request.viewerIsRenter and open}">Cancel request</button>
+          <a class="primary-button" th:href="@{/return/{id}(id=${request.id})}"
+             th:if="${request.viewerIsRenter and request.rentalStatus == 'ACTIVE'}">Return or extend</a>
+        </div>
+
+        <div class="rr-subpanel" th:if="${request.viewerIsOwner and request.rentalStatus == 'ACTIVE' and request.extensionEnd != null}">
+          <h3>Extension request</h3>
+          <p th:text="${request.renterUsername + ' asks to keep the vehicle until ' + #temporals.format(request.extensionEnd, 'd MMM yyyy') + '. Extra cost: SAR ' + #numbers.formatDecimal(request.extensionCost, 1, 'COMMA', 2, 'POINT')}"></p>
+          <div class="rr-actions">
+            <button class="primary-button" type="button" data-action="ext-accept" th:data-id="${request.id}">Accept extension</button>
+            <button class="danger-button" type="button" data-action="ext-decline" th:data-id="${request.id}">Decline</button>
+          </div>
+        </div>
+        <p class="rr-hint" th:if="${request.viewerIsRenter and request.rentalStatus == 'ACTIVE' and request.extensionEnd != null}" style="margin-top:12px"
+           th:text="${'You asked to extend until ' + #temporals.format(request.extensionEnd, 'd MMM yyyy') + '. Waiting for the owner.'}"></p>
+
+        <div class="rr-subpanel" th:if="${request.viewerIsOwner and request.rentalStatus == 'RETURN_PENDING'}">
+          <h3>Confirm the return</h3>
+          <p th:if="${request.returnType == 'EARLY'}" th:text="${request.renterUsername + ' is returning ' + returnDiff + (returnDiff == 1 ? ' day' : ' days') + ' early. The rental cost will be reduced to the days actually used. You can also add an early-return fee, or leave it at 0 to forgive it.'}"></p>
+          <p th:if="${request.returnType == 'LATE'}" th:text="${request.renterUsername + ' is returning ' + returnDiff + (returnDiff == 1 ? ' day' : ' days') + ' late (daily price SAR ' + #numbers.formatDecimal(request.dailyPrice, 1, 'COMMA', 2, 'POINT') + '). You can charge a late fee, or leave it at 0 to forgive it.'}"></p>
+          <p th:if="${request.returnType == 'ON_TIME'}">Confirm that you have the vehicle back. You may add a fee (for example for damage), or leave it at 0.</p>
+          <label for="return-fee">Fee in SAR <span class="rr-hint">(0 = forgive)</span></label>
+          <input type="number" id="return-fee" min="0" max="1000000" step="0.01" value="0" inputmode="decimal">
+          <div class="rr-actions" style="margin-top:12px">
+            <button class="primary-button" type="button" data-action="returned" th:data-id="${request.id}">Confirm returned</button>
+          </div>
+        </div>
+        <p class="rr-hint" th:if="${request.rentalStatus == 'RETURN_PENDING' and request.viewerIsRenter}" style="margin-top:12px">
+          You asked to return this vehicle. Waiting for the owner to confirm.</p>
+      </section>
+
+      <section class="rr-panel" th:unless="${request.rentalStatus == 'RETURN_PENDING' and request.returnLat != null}">
+        <h2>Pickup point</h2>
+        <th:block th:if="${request.pickupLat != null}">
+          <div id="detail-map" class="detail-map"></div>
+          <p><a id="detail-gmaps" class="secondary-button" href="#" target="_blank" rel="noopener">Open in Google Maps</a></p>
+        </th:block>
+        <p class="subtitle" th:unless="${request.pickupLat != null}">No pickup point was chosen.</p>
+
+        <div class="rr-actions" style="margin-top:12px"
+             th:if="${request.viewerIsRenter and (open or request.rentalStatus == 'ACTIVE' or request.rentalStatus == 'RETURN_PENDING')}">
+          <button class="secondary-button" type="button" id="pickup-edit-open">Change pickup point</button>
+        </div>
+        <div id="pickup-edit" hidden style="margin-top:12px">
+          <p class="rr-hint">Click the map or drag the pin. Selected: <span id="pickup-text">—</span></p>
+          <div id="pickup-edit-map" class="detail-map"></div>
+          <input type="hidden" id="pickup-lat"><input type="hidden" id="pickup-lon">
+          <div class="rr-actions" style="margin-top:12px">
+            <button class="secondary-button" type="button" id="use-my-location">Use my location</button>
+            <button class="primary-button" type="button" id="pickup-save">Save pickup point</button>
+            <button class="secondary-button" type="button" id="pickup-cancel">Cancel</button>
+          </div>
+          <p id="pickup-error" class="rr-error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section class="rr-panel" th:if="${request.returnLat != null and request.rentalStatus == 'RETURN_PENDING'}">
+        <h2>Return point</h2>
+        <p class="rr-hint">Where the renter will hand the vehicle back. It can differ from the pickup point.</p>
+        <div id="return-map" class="detail-map"></div>
+        <p><a id="return-gmaps" class="secondary-button" href="#" target="_blank" rel="noopener">Open in Google Maps</a></p>
+        <div id="return-edit" style="margin-top:12px" th:if="${request.viewerIsRenter}">
+          <p class="rr-hint">Click the map or drag the pin to move the return point, then save. Selected: <span id="return-text">—</span></p>
+          <input type="hidden" id="return-lat"><input type="hidden" id="return-lon">
+          <div class="rr-actions">
+            <button class="secondary-button" type="button" id="use-my-location-return">Use my location</button>
+            <button class="primary-button" type="button" id="return-save">Save return point</button>
+          </div>
+          <p id="return-error" class="rr-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Browse Vehicles | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <script th:src="@{/js/region-filter.js}" defer></script>
+  <script th:src="@{/js/explore.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='browse')}"></th:block>
+
+  <main id="browse" class="container" data-api-url="/api/vehicle/find" data-details-url="/vehicle/">
+    <section class="page-heading" aria-labelledby="page-title">
+      <p class="eyebrow">BROWSE</p>
+      <h1 id="page-title">Browse vehicles</h1>
+      <p id="results-summary" class="subtitle" role="status">Loading vehicles…</p>
+    </section>
+
+    <form id="filter-form" class="filter-bar" role="search" novalidate>
+      <label class="filter-search">
+        <span class="visually-hidden">Search</span>
+        <input id="f-q" name="q" type="search" maxlength="60" placeholder="Search by brand, model, category or owner (e.g. camry)" autocomplete="off">
+      </label>
+      <label>Category
+        <select id="f-category" name="category">
+          <option value="">All categories</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+      </label>
+      <label>Region
+        <select id="f-region" name="region" data-region-for="f-city">
+          <option value="">All regions</option>
+          <option th:each="r : ${regions}" th:value="${r.id}" th:text="${r.name}"></option>
+        </select>
+      </label>
+      <label>City
+        <select id="f-city" name="city">
+          <option value="">All cities</option>
+          <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}" th:attr="data-region-id=${c.regionId}"></option>
+        </select>
+      </label>
+      <label>Min price
+        <input id="f-min" name="minPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="SAR">
+      </label>
+      <label>Max price
+        <input id="f-max" name="maxPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="SAR">
+      </label>
+      <label>Sort by
+        <select id="f-sort" name="sort">
+          <option value="newest">Newest first</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="name">Name (A to Z)</option>
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button class="primary-button" type="submit">Search</button>
+        <button id="f-clear" class="secondary-button" type="button">Clear</button>
+      </div>
+    </form>
+
+    <section id="results" class="results" tabindex="-1" aria-labelledby="results-title">
+      <h2 id="results-title" class="visually-hidden">Available vehicles</h2>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <p id="error-message"></p>
+        <button id="retry-button" class="secondary-button" type="button">Try again</button>
+      </div>
+
+      <p id="loading-indicator" class="loading-indicator" role="status" hidden>Loading vehicles…</p>
+
+      <ul id="vehicle-grid" class="vehicle-grid" hidden></ul>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h3 id="empty-title">No vehicles match your search</h3>
+        <p id="empty-text" class="subtitle">Try a different word, a wider price range, or clear the filters.</p>
+        <button id="empty-clear" class="secondary-button" type="button">Clear filters</button>
+      </div>
+
+      <nav id="pagination" class="pagination" aria-label="Pagination" hidden></nav>
+    </section>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

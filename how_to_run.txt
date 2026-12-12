@@ -1,0 +1,4 @@
+mail test install: docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
+start mailpit: docker start mailpit
+stop mailpit: docker stop mailpit
+project dev running: ./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev,mock"
