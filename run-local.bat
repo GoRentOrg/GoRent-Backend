@@ -9,7 +9,7 @@ echo Starting GoRent... the browser opens by itself in about 30 seconds.
 echo Demo login: username ahmed_riyadh  password Demo@1234
 echo Email codes (sign up / login) appear in this window. Press Ctrl+C to stop.
 start "" cmd /c "timeout /t 30 >nul & start http://localhost:8080"
-call mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mock,local"
+call mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mock,standalone"
 pause
 exit /b 0
 :nojava

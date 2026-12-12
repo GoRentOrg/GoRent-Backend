@@ -46,7 +46,7 @@ The site opens at http://localhost:8080 after about 30 seconds. It uses a built-
 - **Email codes:** sign-up and login codes are not emailed in local mode. They are printed in the console window, between lines of `=====`.
 - **Admin features:** sign up with an email listed in `APP_ADMIN_EMAILS`, or set that variable before starting.
 
-Manual command (same thing): `cd gorent` then `./mvnw spring-boot:run "-Dspring-boot.run.profiles=mock,local"`.
+Manual command (same thing): `cd gorent` then `./mvnw spring-boot:run "-Dspring-boot.run.profiles=mock,standalone"`.
 
 To run with real emails or a real MySQL database, use `run-demo.bat` / `run-mysql.bat` and see Configuration below.
 
