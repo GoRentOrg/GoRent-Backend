@@ -46,6 +46,18 @@ public class RentRequest {
     @Column(name = "context")
     private String context;
 
+    /** Optional note from the owner explaining why the request was declined. */
+    @Column(name = "decline_reason", length = 300)
+    private String declineReason;
+
+    public String getDeclineReason() {
+        return declineReason;
+    }
+
+    public void setDeclineReason(String declineReason) {
+        this.declineReason = declineReason;
+    }
+
     public String getContext() {
         return context;
     }

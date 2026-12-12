@@ -428,21 +428,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(max-width:490px){.about-people{grid-template-columns:1fr}.profile-card{padding:19px}.profile-header{gap:12px}.profile-avatar{width:56px;height:56px}.dashboard-card>header,.dashboard-card .card-body{padding:18px}.site-header.member-header .nav-language{display:none}}
 
 /* Shared teammate fragments: navbar.html / footer.html (kept scoped to avoid clashing with public pages). */
-header.bar { position:sticky;top:0;z-index:60;min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px max(24px,calc((100vw - 1280px)/2));background:var(--navbar-color);border-bottom:1px solid var(--border-color); }
-header.bar .brand { display:flex;align-items:center;gap:10px;flex-shrink:0; }
-header.bar .brand-logo-sm,.app-navbar .brand-logo { width:36px;height:36px;object-fit:contain; }
-header.bar .panel { display:flex;align-items:center;justify-content:space-between;gap:18px;flex:1;min-width:0; }
-header.bar .menu { display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px; }
-header.bar .nav-btn { display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border:1px solid var(--border-color);border-radius:9px;font-size:12px;font-weight:700;color:var(--text-color);background:var(--surface-color);text-decoration:none;white-space:nowrap; }
-header.bar .nav-btn:hover,header.bar .nav-btn[aria-current="page"] { background:var(--page-tint);border-color:var(--primary-color); }
-header.bar .tools { display:flex;align-items:center;gap:9px; }
-header.bar .icon-btn,.app-navbar .icon-btn { width:38px;height:38px;border:1px solid var(--border-color);border-radius:9px;display:grid;place-items:center;cursor:pointer;background:var(--surface-color);color:var(--text-color);font-size:13px;font-weight:700; }
-header.bar .burger { display:none;flex-direction:column;justify-content:center;gap:4px;flex-shrink:0; }
-header.bar .burger span { display:block;width:18px;height:2px;border-radius:1px;background:currentColor; }
-header.bar .when-light { display:none; }
-html[data-theme="light"] header.bar .when-light { display:inline; }
-html[data-theme="light"] header.bar .when-dark { display:none; }
-#menu-toggle + header.bar {} /* Shared controls are sibling elements of the bar. */
 #menu-toggle ~ .backdrop { display:none; }
 .app-footer { background:var(--footer-color);border-top:1px solid var(--border-color);padding:25px 24px; }
 .app-footer .app-container { width:min(100%,1280px);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;font-size:12px;color:var(--muted-color); }
@@ -453,14 +438,32 @@ html[data-theme="light"] header.bar .when-dark { display:none; }
 .app-navbar .app-container { width:min(calc(100% - 48px),1280px);margin:auto;min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:18px; }
 .app-navbar .nav-brand { display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text-color); }
 .app-navbar .nav-actions { display:flex;gap:10px;align-items:center; }
-@media(max-width:1080px) { header.bar { padding:13px 24px;flex-wrap:wrap; } header.bar .panel { flex-basis:100%;justify-content:space-between; } }
-@media(max-width:760px) {
-  header.bar { flex-wrap:nowrap;min-height:72px; }
-  header.bar .burger { display:flex; }
-  header.bar .panel { display:none;position:absolute;inset:100% 0 auto 0;background:var(--navbar-color);border-bottom:1px solid var(--border-color);padding:15px 24px;box-shadow:var(--page-shadow);flex-direction:column;align-items:stretch;gap:15px; }
-  #menu-toggle:checked ~ header.bar .panel { display:flex; }
-  header.bar .menu { flex-direction:column;align-items:stretch; }
-  header.bar .nav-btn { width:100%; }
-  header.bar .tools { justify-content:flex-end; }
-  #menu-toggle:checked ~ .backdrop { display:block;position:fixed;inset:72px 0 0;z-index:40;background:rgba(0,0,0,.4); }
-}
+
+/* dashboard vehicle cards */
+.dashboard-vehicle.dv-card{align-items:stretch;justify-content:flex-start;gap:14px;}
+.dv-media{width:132px;min-height:96px;flex-shrink:0;border-radius:9px;overflow:hidden;background:var(--page-tint);display:flex;align-items:center;justify-content:center;}
+.dv-media img{width:100%;height:100%;object-fit:cover;display:block;}
+.dv-noimg{font-size:11px;color:var(--muted-color);}
+.dv-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.dv-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.dv-status{font-size:10px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid var(--border-color);}
+.dv-rentable{color:#16a34a;border-color:#16a34a;}
+.dv-rented{color:#f59e0b;border-color:#f59e0b;}
+.dv-not_rentable{color:var(--muted-color);}
+.dv-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.dv-chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--page-tint);border:1px solid var(--border-color);}
+.dv-rental{border:1px dashed var(--border-color);border-radius:9px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:3px;}
+.dv-days{font-weight:700;font-size:12px;}
+.dv-overdue{color:#ef4444;}
+.dv-links{display:flex;gap:14px;flex-wrap:wrap;}
+.dv-sub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-color);margin:6px 0 2px;}
+@media (max-width:520px){.dashboard-vehicle.dv-card{flex-direction:column;}.dv-media{width:100%;height:150px;}}
+
+/* ---- profile pictures ---- */
+.profile-avatar { overflow: hidden; }
+.avatar-img, .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-avatar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.st-avatar-row .profile-avatar { width: 84px; height: 84px; flex: none; }
+.avatar { display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--page-tint, rgba(128,128,128,.2)); color: var(--primary-color, #4da3ff); font-weight: 800; flex: none; }
+.avatar-sm { width: 34px; height: 34px; font-size: .75rem; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }

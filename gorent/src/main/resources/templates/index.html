@@ -16,6 +16,7 @@
     <script defer="" src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
     <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}" />
     <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}" />
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 
 <body>
@@ -115,7 +116,7 @@
                         </svg></a><a class="site-btn secondary-button" href="/login" th:href="@{/login}">Log In</a><a
                         class="site-btn ghost" href="#fleet"><svg aria-hidden="true" class="icon xs">
                             <use href="#i-car"></use>
-                        </svg> Explore Example Vehicles</a></div>
+                        </svg> Explore Vehicles</a></div>
             </div>
         </section>
         <div class="feature-strip">
@@ -134,68 +135,32 @@
             <div class="shell">
                 <div class="section-head">
                     <div>
-                        <div class="eyebrow">Vehicle browsing preview</div>
+                        <div class="eyebrow">Latest listings</div>
                         <h2>Explore Vehicles Available for Rent</h2>
-                        <p>These cards demonstrate the vehicle listing layout. Actual images, prices and availability
-                            will be supplied by vehicle owners.</p>
+                        <p>The newest vehicles listed by owners on GoRent.</p>
                     </div><a class="site-btn secondary-button" href="/browse" th:href="@{/browse}">Open Vehicle Browser
                         <svg aria-hidden="true" class="icon xs">
                             <use href="#i-arrow"></use>
                         </svg></a>
                 </div>
-                <div class="vehicle-grid">
-                    <article class="vehicle-card card" data-type="suv">
-                        <div class="vehicle-image"><img alt="Illustrative vehicle preview: Genesis GV80 Prestige"
-                                loading="lazy" src="/assets/vehicle-example-1.webp"
-                                th:src="@{/assets/vehicle-example-1.webp}" /><span class="image-badge"><svg
-                                    aria-hidden="true" class="icon xs">
+                <div class="vehicle-grid" th:if="${featured != null and !#lists.isEmpty(featured)}">
+                    <article class="vehicle-card card" th:each="v : ${featured}">
+                        <a class="vehicle-image" th:href="@{/vehicle/{id}(id=${v.id})}" href="/browse">
+                            <img th:alt="${v.make + ' ' + v.model}" loading="lazy"
+                                th:src="${v.thumbnailURL != null} ? ${v.thumbnailURL} : @{/assets/vehicle-example-1.svg}" src="/assets/vehicle-example-1.svg" />
+                            <span class="image-badge" th:if="${v.cityName != null and v.cityName != 'Not specified'}"><svg aria-hidden="true" class="icon xs">
                                     <use href="#i-pin"></use>
-                                </svg> Riyadh — Al Olaya</span></div>
+                                </svg> <span th:text="${v.cityName}">Riyadh</span></span>
+                        </a>
                         <div class="vehicle-info">
-                            <div class="vehicle-label">Example vehicle preview</div>
-                            <h3>Genesis GV80 Prestige</h3>
-                            <div class="vehicle-specs"><span>Luxury SUV</span><span>7 seats</span><span>Sample
-                                    image</span></div>
-                            <div class="vehicle-bottom"><small>Rental rate: <b class="placeholder">[Owner's
-                                        rate]</b></small><a class="site-btn primary-button" href="/browse"
-                                    th:href="@{/browse}">Browse Listings</a></div>
-                        </div>
-                    </article>
-                    <article class="vehicle-card card" data-type="suv">
-                        <div class="vehicle-image"><img alt="Illustrative vehicle preview: Toyota Land Cruiser GR Sport"
-                                loading="lazy" src="/assets/vehicle-example-2.webp"
-                                th:src="@{/assets/vehicle-example-2.webp}" /><span class="image-badge"><svg
-                                    aria-hidden="true" class="icon xs">
-                                    <use href="#i-pin"></use>
-                                </svg> Jeddah</span></div>
-                        <div class="vehicle-info">
-                            <div class="vehicle-label">Example vehicle preview</div>
-                            <h3>Toyota Land Cruiser GR Sport</h3>
-                            <div class="vehicle-specs"><span>SUV &amp; 4x4</span><span>7 seats</span><span>Sample
-                                    image</span></div>
-                            <div class="vehicle-bottom"><small>Rental rate: <b class="placeholder">[Owner's
-                                        rate]</b></small><a class="site-btn primary-button" href="/browse"
-                                    th:href="@{/browse}">Browse Listings</a></div>
-                        </div>
-                    </article>
-                    <article class="vehicle-card card" data-type="electric">
-                        <div class="vehicle-image"><img alt="Illustrative vehicle preview: Lucid Air Pure"
-                                loading="lazy" src="/assets/vehicle-example-3.webp"
-                                th:src="@{/assets/vehicle-example-3.webp}" /><span class="image-badge"><svg
-                                    aria-hidden="true" class="icon xs">
-                                    <use href="#i-pin"></use>
-                                </svg> Riyadh</span></div>
-                        <div class="vehicle-info">
-                            <div class="vehicle-label">Example vehicle preview</div>
-                            <h3>Lucid Air Pure</h3>
-                            <div class="vehicle-specs"><span>Electric</span><span>5 seats</span><span>Sample
-                                    image</span></div>
-                            <div class="vehicle-bottom"><small>Rental rate: <b class="placeholder">[Owner's
-                                        rate]</b></small><a class="site-btn primary-button" href="/browse"
-                                    th:href="@{/browse}">Browse Listings</a></div>
+                            <h3 th:text="${v.make + ' ' + v.model}">Make Model</h3>
+                            <div class="vehicle-specs"><span th:text="${v.categoryName}">Car</span><span th:text="${v.nickname != null and !#strings.isEmpty(v.nickname) ? v.nickname : v.username}">owner</span></div>
+                            <div class="vehicle-bottom"><small><b th:text="${v.baseDailyPrice != null} ? ('SAR ' + ${#numbers.formatDecimal(v.baseDailyPrice, 1, 'COMMA', 0, 'POINT')} + ' / day') : ''"></b></small><a class="site-btn primary-button" href="/browse"
+                                    th:href="@{/vehicle/{id}(id=${v.id})}">View vehicle</a></div>
                         </div>
                     </article>
                 </div>
+                <p class="section-empty" th:if="${featured == null or #lists.isEmpty(featured)}">No vehicles are listed yet. Be the first to list one!</p>
             </div>
         </section>
         <section class="section alt" id="how-it-works">

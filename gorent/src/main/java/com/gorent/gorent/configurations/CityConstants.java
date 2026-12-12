@@ -27,7 +27,7 @@ public class CityConstants {
     }
 
     public void refresh() {
-        cities = List.copyOf(repository.findAllByOrderByNameAsc());
+        cities = repository.findAllByOrderByNameAsc().stream().filter(c -> !"Not specified".equals(c.name())).toList();
     }
 
     public List<CityDetails> all() {

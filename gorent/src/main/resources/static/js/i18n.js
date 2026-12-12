@@ -125,17 +125,378 @@
         });
 
         document.querySelectorAll('[data-lang-toggle]').forEach(function (button) {
-            button.textContent = lang.toUpperCase();
+            button.textContent = lang === 'ar' ? 'English' : 'عربي'; // shows the language you will switch TO
         });
+    }
+
+    // ---- Whole-page phrase translation (exact text match, works for text added by scripts too) ----
+    var PHRASES_AR = {
+        'Dashboard': 'لوحة التحكم', 'Skip to content': 'انتقل إلى المحتوى', 'My Dashboard': 'لوحتي', 'My profile': 'ملفي الشخصي',
+        'Add a vehicle': 'إضافة مركبة', 'My Vehicles': 'مركباتي', 'All statuses': 'كل الحالات', 'Vehicles registered on your account.': 'المركبات المسجلة في حسابك.',
+        'Loading your vehicles…': 'جارٍ تحميل مركباتك…', 'Loading…': 'جارٍ التحميل…', 'Rented Vehicles': 'المركبات المؤجرة', 'Rentable Vehicles': 'المركبات المتاحة للإيجار',
+        'Unavailable Vehicles': 'المركبات غير المتاحة', 'Vehicle': 'المركبة', 'Browse': 'تصفح', 'Listed by': 'معروضة من', 'Rental': 'الإيجار',
+        'Create an account to rent this vehicle.': 'أنشئ حسابًا لاستئجار هذه المركبة.', 'Explore Vehicles': 'استكشف المركبات', 'How It Works': 'كيف يعمل', 'List Your Car': 'اعرض سيارتك', 'Terms': 'الشروط', 'Privacy': 'الخصوصية', 'Log In': 'تسجيل الدخول', 'Register': 'تسجيل', 'This vehicle is available to rent.': 'هذه المركبة متاحة للإيجار.',
+        'Send rental request': 'إرسال طلب إيجار', 'Your rental request has been sent and has not been accepted yet.': 'تم إرسال طلب الإيجار ولم تتم الموافقة عليه بعد.',
+        'View rental request': 'عرض طلب الإيجار', 'Your last request was declined.': 'تم رفض طلبك الأخير.', 'You own this vehicle. It is listed as available.': 'أنت تملك هذه المركبة وهي معروضة للإيجار.',
+        'Make unavailable': 'جعلها غير متاحة', 'Edit vehicle': 'تعديل المركبة', 'Manage photos': 'إدارة الصور', 'Edit photos': 'تعديل الصور', 'Delete vehicle': 'حذف المركبة',
+        'You own this vehicle. It is not listed for rent.': 'أنت تملك هذه المركبة وهي غير معروضة للإيجار.', 'Make available for rent': 'عرضها للإيجار',
+        'This vehicle is currently rented.': 'هذه المركبة مؤجرة حاليًا.', 'Rental terms': 'شروط الإيجار', 'You are renting this vehicle.': 'أنت تستأجر هذه المركبة.',
+        'Return vehicle': 'إرجاع المركبة', 'This vehicle is not available to rent right now.': 'هذه المركبة غير متاحة للإيجار حاليًا.', 'Why is it unavailable?': 'لماذا هي غير متاحة؟',
+        'View attributes': 'عرض المواصفات', 'Vehicle information': 'معلومات المركبة', 'Description': 'الوصف', 'Category': 'الفئة', 'Make': 'الشركة المصنعة', 'Model': 'الطراز',
+        'Owned since': 'مملوكة منذ', 'Daily price': 'السعر اليومي', 'Location': 'الموقع', 'Get directions in Google Maps': 'الاتجاهات في خرائط جوجل', 'Vehicle attributes': 'مواصفات المركبة',
+        'No attributes have been listed for this vehicle.': 'لم تتم إضافة مواصفات لهذه المركبة.', 'Close': 'إغلاق', 'Why this vehicle is unavailable': 'سبب عدم توفر المركبة',
+        'Reason': 'السبب', 'Started': 'بدأت', 'Will return': 'ستعود', 'Add photos': 'إضافة صور', 'Done': 'تم', 'Delete this vehicle?': 'حذف هذه المركبة؟',
+        'Cancel': 'إلغاء', 'Delete permanently': 'حذف نهائي', 'Make this vehicle unavailable': 'جعل هذه المركبة غير متاحة', 'How long?': 'لكم من الوقت؟', 'Temporarily': 'مؤقتًا',
+        'Permanently': 'بشكل دائم', 'Reason (optional)': 'السبب (اختياري)', 'End date (optional)': 'تاريخ الانتهاء (اختياري)', 'Select a category': 'اختر فئة',
+        'Owned since (year)': 'مملوكة منذ (سنة)', 'Attributes': 'المواصفات', '(up to 10)': '(حتى 10)', 'Name': 'الاسم', 'Text value': 'قيمة نصية', 'Number value': 'قيمة رقمية',
+        'Unit': 'الوحدة', 'Remove': 'إزالة', 'No attributes yet.': 'لا توجد مواصفات بعد.', 'Add attribute': 'إضافة مواصفة', 'Save changes': 'حفظ التغييرات',
+        'Browse Vehicles': 'تصفح المركبات', 'BROWSE': 'تصفح', 'Browse vehicles': 'تصفح المركبات', 'Available vehicles': 'المركبات المتاحة', 'Try again': 'حاول مرة أخرى',
+        'Loading vehicles…': 'جارٍ تحميل المركبات…', '/ day': '/ يوم', 'Previous': 'السابق', 'Next': 'التالي', 'Page': 'صفحة', 'of': 'من',
+        'Search Vehicles': 'البحث عن مركبات', 'SEARCH': 'بحث', 'Search vehicles': 'البحث عن مركبات', 'Owner': 'المالك', 'Any category': 'أي فئة', 'Brand': 'العلامة التجارية',
+        'Minimum daily price': 'أدنى سعر يومي', 'Maximum daily price': 'أعلى سعر يومي', 'Clear': 'مسح', 'Search': 'بحث', 'Search results': 'نتائج البحث', 'Clear filters': 'مسح الفلاتر',
+        'Rent requests': 'طلبات الإيجار', 'RENTALS': 'الإيجارات', 'RENT REQUEST': 'طلب إيجار', 'Requests you sent, and requests people sent for your vehicles.': 'الطلبات التي أرسلتها والطلبات الواردة على مركباتك.',
+        'My requests': 'طلباتي', 'Requests for my vehicles': 'الطلبات على مركباتي', 'Rentals and returns': 'الإيجارات والإرجاع', 'Your active rentals and the vehicles you have rented out.': 'إيجاراتك الحالية والمركبات التي أجّرتها.',
+        'Vehicles I rent': 'المركبات التي أستأجرها', 'My vehicles rented out': 'مركباتي المؤجرة', 'Rent request': 'طلب إيجار', 'Renter': 'المستأجر', 'From': 'من', 'To': 'إلى',
+        'Rental cost': 'تكلفة الإيجار', 'Time left': 'الوقت المتبقي', 'Return': 'إرجاع', 'Owner fee': 'رسوم المالك', 'Total due': 'الإجمالي المستحق', 'City': 'المدينة', 'Message': 'الرسالة',
+        'Accept': 'قبول', 'Decline': 'رفض', 'Cancel request': 'إلغاء الطلب', 'Return or extend': 'إرجاع أو تمديد', 'Extension request': 'طلب تمديد', 'Accept extension': 'قبول التمديد',
+        'Confirm the return': 'تأكيد الإرجاع', 'Fee in SAR': 'الرسوم بالريال', '(0 = forgive)': '(0 = إعفاء)', 'Confirm returned': 'تأكيد الاستلام',
+        'Pickup point': 'نقطة الاستلام', 'Open in Google Maps': 'فتح في خرائط جوجل', 'No pickup point was chosen.': 'لم يتم اختيار نقطة استلام.', 'RETURN OR EXTEND': 'إرجاع أو تمديد',
+        'Extend': 'تمديد', 'Cancel the extension request': 'إلغاء طلب التمديد', 'New end date': 'تاريخ الانتهاء الجديد', 'Ask to extend': 'طلب التمديد', 'Return point': 'نقطة الإرجاع',
+        'Use my location': 'استخدم موقعي', 'Back': 'رجوع', 'Return early': 'إرجاع مبكر', 'Return late': 'إرجاع متأخر',
+        'Settings': 'الإعدادات', 'ACCOUNT': 'الحساب', 'Loading your account…': 'جارٍ تحميل حسابك…', 'Profile': 'الملف الشخصي', 'Privacy': 'الخصوصية', 'Account and Security': 'الحساب والأمان',
+        'First name': 'الاسم الأول', 'Last name': 'اسم العائلة', 'Nickname': 'اللقب', 'Delete': 'حذف', 'Phone number': 'رقم الهاتف', 'Needed so renters and owners can talk about a vehicle.': 'مطلوب ليتواصل المستأجرون والملّاك بشأن المركبة.',
+        'Date of birth': 'تاريخ الميلاد', 'Street': 'الشارع', 'Saved.': 'تم الحفظ.', 'Save': 'حفظ', 'Choose what other members can see on your public profile.': 'اختر ما يمكن للأعضاء الآخرين رؤيته في ملفك العام.',
+        'Show my real name publicly': 'إظهار اسمي الحقيقي للعامة', 'Show my location publicly': 'إظهار موقعي للعامة', 'Show my email publicly': 'إظهار بريدي الإلكتروني للعامة',
+        'Show my phone number publicly': 'إظهار رقم هاتفي للعامة', 'Show my date of birth publicly': 'إظهار تاريخ ميلادي للعامة',
+        'Two-factor authentication': 'المصادقة الثنائية', 'Ask for an emailed code every time you log in.': 'طلب رمز عبر البريد الإلكتروني عند كل تسجيل دخول.', 'Enable': 'تفعيل', 'Disable': 'تعطيل',
+        'Change password': 'تغيير كلمة المرور', 'Current password': 'كلمة المرور الحالية', 'New password': 'كلمة المرور الجديدة', 'Password changed.': 'تم تغيير كلمة المرور.',
+        'Change email': 'تغيير البريد الإلكتروني', 'New email': 'البريد الإلكتروني الجديد', 'Your password': 'كلمة مرورك', 'Send verification code': 'إرسال رمز التحقق', 'Email changed.': 'تم تغيير البريد الإلكتروني.',
+        'Verify': 'تحقق', 'Your data': 'بياناتك', 'Get my data': 'تنزيل بياناتي', 'Delete account': 'حذف الحساب', 'Member': 'عضو',
+        'Contact details are shown only when the member allows it.': 'تظهر بيانات التواصل فقط عندما يسمح بها العضو.', 'Edit in Settings': 'تعديل من الإعدادات', 'Hidden by this member': 'مخفي من قبل هذا العضو',
+        'Not provided': 'غير مُدخل', '(only you can see it)': '(أنت فقط ترى هذا)', 'Email': 'البريد الإلكتروني', 'Member since': 'عضو منذ', 'Call': 'اتصال', 'WhatsApp': 'واتساب',
+        'Vehicles for rent': 'مركبات للإيجار', 'My vehicles for rent': 'مركباتي للإيجار', 'No vehicles are available right now.': 'لا توجد مركبات متاحة حاليًا.', 'View': 'عرض', 'Details': 'التفاصيل',
+        'LIST A VEHICLE': 'إضافة مركبة', 'Price per day (SAR)': 'السعر اليومي (ريال)', 'Photos': 'الصور', 'Publish vehicle': 'نشر المركبة',
+        'Rent a vehicle': 'استئجار مركبة', 'RENT': 'إيجار', 'Start date': 'تاريخ البدء', 'End date': 'تاريخ الانتهاء', 'Message to the owner': 'رسالة إلى المالك', '(optional)': '(اختياري)',
+        'Send rent request': 'إرسال طلب الإيجار', 'Vehicle map': 'خريطة المركبات', 'MAP': 'الخريطة', 'Map': 'الخريطة', 'Find a vehicle near you': 'ابحث عن مركبة قريبة منك', 'All categories': 'كل الفئات', 'Near me': 'بالقرب مني',
+        'Region': 'المنطقة', 'All regions': 'كل المناطق',
+        'Sort by': 'ترتيب حسب', 'Newest first': 'الأحدث أولاً', 'Price: low to high': 'السعر: من الأقل للأعلى', 'Price: high to low': 'السعر: من الأعلى للأقل', 'Name (A to Z)': 'الاسم (أ إلى ي)',
+        'All cities': 'كل المدن', 'Min price': 'أدنى سعر', 'Max price': 'أعلى سعر', 'No vehicles found': 'لم يتم العثور على مركبات', 'No vehicles match your search': 'لا توجد مركبات مطابقة لبحثك',
+        'Try a different word, a wider price range, or clear the filters.': 'جرّب كلمة مختلفة أو نطاق سعر أوسع أو امسح الفلاتر.', 'Search by brand, model, category or owner (e.g. camry)': 'ابحث بالماركة أو الطراز أو الفئة أو المالك (مثال: كامري)',
+        'Category': 'الفئة', 'City': 'المدينة', 'Clear filters': 'مسح الفلاتر',
+        'Notifications': 'الإشعارات', 'Mark all read': 'تحديد الكل كمقروء', 'No notifications yet.': 'لا توجد إشعارات بعد.',
+        'PENDING': 'قيد الانتظار', 'ACCEPTED': 'مقبول', 'DECLINED': 'مرفوض', 'RENTABLE': 'متاحة', 'RENTED': 'مؤجرة', 'NOT_RENTABLE': 'غير متاحة', 'COMPLETED': 'مكتمل', 'ACTIVE': 'نشط',
+        'CAR': 'سيارة', 'Car': 'سيارة', 'Motorbike': 'دراجة نارية', 'Truck': 'شاحنة', 'Van': 'فان', 'Bus': 'حافلة', 'MOTORBIKE': 'دراجة نارية', 'TRUCK': 'شاحنة', 'VAN': 'فان', 'BUS': 'حافلة', 'No vehicles in this category.': 'لا توجد مركبات في هذه الفئة.',
+        'Rented out by me': 'مؤجرة من قبلي', 'Vehicles I am renting': 'مركبات أستأجرها', 'Manage rental': 'إدارة الإيجار', 'Review return': 'مراجعة الإرجاع', 'Review extension': 'مراجعة التمديد'
+    };
+    Object.assign(PHRASES_AR, {
+        'Hello,': 'مرحباً،', 'Username:': 'اسم المستخدم:', 'No photo': 'لا توجد صورة', 'Rented by': 'مؤجرة من', 'View': 'عرض',
+        'UNAVAILABLE': 'غير متاحة', 'RENTING': 'مستأجرة', 'RETURN PENDING': 'بانتظار الإرجاع', 'Ends today': 'ينتهي اليوم',
+        'Return requested - confirm it and set any fee': 'تم طلب الإرجاع - أكّده وحدد أي رسوم',
+        'Overdue: you decide any late fee when it is returned (or forgive it)': 'متأخرة: تقرر رسوم التأخير عند الإرجاع (أو تعفيه منها)',
+        'Details': 'التفاصيل', 'Loading…': 'جارٍ التحميل…', 'Loading your vehicles…': 'جارٍ تحميل مركباتك…',
+        'Rented Vehicles': 'المركبات المؤجرة', 'Rentable Vehicles': 'المركبات المتاحة للإيجار', 'Unavailable Vehicles': 'المركبات غير المتاحة',
+        'Reason for declining': 'سبب الرفض', 'Reason if you decline': 'السبب في حال الرفض', '(optional, the renter will see it)': '(اختياري، سيراه المستأجر)',
+        'Change pickup point': 'تغيير نقطة الاستلام', 'Save pickup point': 'حفظ نقطة الاستلام', 'Cancel': 'إلغاء',
+        'Click the map or drag the pin. Selected:': 'انقر على الخريطة أو اسحب الدبوس. المحدد:',
+        'Please add your phone number so renters and owners can reach you about vehicles.': 'يرجى إضافة رقم هاتفك ليتمكن المستأجرون والملاك من التواصل معك بشأن المركبات.',
+        'Add it in Settings': 'أضفه من الإعدادات', 'Owner': 'المالك', 'Renter': 'المستأجر', 'Vehicle': 'المركبة', 'From': 'من', 'To': 'إلى',
+        'Daily price': 'السعر اليومي', 'Message': 'الرسالة', 'Rental terms': 'شروط الإيجار', 'Rent requests': 'طلبات الإيجار'
+    });
+    Object.assign(PHRASES_AR, {'Make this vehicle available for rent right away': 'اجعل هذه المركبة متاحة للإيجار فوراً', '(leave unticked to keep it hidden until you turn it on from the vehicle page)': '(اتركه غير محدد لإبقائها مخفية حتى تفعّلها من صفحة المركبة)'});
+    Object.assign(PHRASES_AR, {
+        "PEER-TO-PEER VEHICLE RENTAL": "تأجير المركبات بين الأفراد",
+        "Rent a Car from": "استأجر سيارة من",
+        "Local Vehicle Owners": "ملّاك مركبات محليين",
+        "Across Saudi Arabia": "في جميع أنحاء المملكة العربية السعودية",
+        "GoRent helps people find motor vehicles offered by other users. Browse listings, send a rental request, agree on the conditions with the owner, and manage the rental and return through your account.": "يساعدك GoRent في العثور على مركبات يعرضها مستخدمون آخرون. تصفّح القوائم، أرسل طلب إيجار، اتفق مع المالك على الشروط، وأدر الإيجار والإرجاع من حسابك.",
+        "Register Now": "سجّل الآن",
+        "Explore Example Vehicles": "استكشف مركبات تجريبية",
+        "Vehicle Listings": "قوائم المركبات",
+        "Owners add vehicles for other users to discover": "يضيف الملّاك مركباتهم ليكتشفها المستخدمون",
+        "Owner Approval": "موافقة المالك",
+        "Requests are reviewed by the vehicle owner": "يراجع مالك المركبة الطلبات",
+        "Agreed Terms": "شروط متفق عليها",
+        "Price, duration and conditions accepted by both sides": "السعر والمدة والشروط يوافق عليها الطرفان",
+        "Rental & Return": "الإيجار والإرجاع",
+        "Manage active rentals and return requests": "أدر الإيجارات الجارية وطلبات الإرجاع",
+        "Vehicle browsing preview": "معاينة تصفّح المركبات",
+        "Explore Vehicles Available for Rent": "استكشف المركبات المتاحة للإيجار",
+        "These cards demonstrate the vehicle listing layout. Actual images, prices and availability will be supplied by vehicle owners.": "توضح هذه البطاقات شكل قائمة المركبات. الصور والأسعار والتوفر الفعلية يحددها ملّاك المركبات.",
+        "Open Vehicle Browser": "افتح تصفّح المركبات",
+        "Riyadh — Al Olaya": "الرياض — العليا",
+        "Example vehicle preview": "معاينة مركبة تجريبية",
+        "Luxury SUV": "سيارة دفع رباعي فاخرة",
+        "7 seats": "7 مقاعد",
+        "Sample image": "صورة توضيحية",
+        "Rental rate:": "سعر الإيجار:",
+        "[Owner's rate]": "[سعر المالك]",
+        "Browse Listings": "تصفّح القوائم",
+        "Jeddah": "جدة",
+        "SUV & 4x4": "دفع رباعي",
+        "Riyadh": "الرياض",
+        "Electric": "كهربائية",
+        "5 seats": "5 مقاعد",
+        "Simple rental process": "عملية إيجار بسيطة",
+        "How GoRent Works": "كيف يعمل GoRent",
+        "Whether you want to rent a vehicle or offer your own, each agreement goes through clear steps inside the platform.": "سواء أردت استئجار مركبة أو عرض مركبتك، يمر كل اتفاق بخطوات واضحة داخل المنصة.",
+        "For Renters": "للمستأجرين",
+        "For Vehicle Owners": "لملّاك المركبات",
+        "Browse vehicles": "تصفّح المركبات",
+        "Explore available motor vehicles by category and location. Open a listing to review its details.": "استكشف المركبات المتاحة حسب الفئة والموقع. افتح أي إعلان لمراجعة تفاصيله.",
+        "Browse listings": "تصفّح القوائم",
+        "Send a rental request": "أرسل طلب إيجار",
+        "Send your request to the vehicle owner. The owner can approve or decline it.": "أرسل طلبك إلى مالك المركبة، ويمكنه قبوله أو رفضه.",
+        "Owner approval": "موافقة المالك",
+        "Agree and confirm": "اتفق وأكّد",
+        "Discuss the rental period, cost and conditions. The rental starts after both sides accept.": "ناقش مدة الإيجار والتكلفة والشروط. يبدأ الإيجار بعد موافقة الطرفين.",
+        "Mutual acceptance": "قبول الطرفين",
+        "List your vehicle": "اعرض مركبتك",
+        "Provide vehicle information and photos, then set its availability for rental requests.": "أدخل معلومات المركبة وصورها، ثم حدد توفرها لطلبات الإيجار.",
+        "Vehicle management": "إدارة المركبات",
+        "Review requests": "راجع الطلبات",
+        "See incoming requests and decide whether to accept or decline them.": "اطلع على الطلبات الواردة وقرر قبولها أو رفضها.",
+        "Request management": "إدارة الطلبات",
+        "Confirm rental terms": "أكّد شروط الإيجار",
+        "Set the cost, duration and conditions for the renter to review and accept.": "حدد التكلفة والمدة والشروط ليراجعها المستأجر ويوافق عليها.",
+        "Agreement record": "سجل الاتفاق",
+        "LIST YOUR OWN VEHICLE": "اعرض مركبتك الخاصة",
+        "Have a car you would like to rent out?": "هل لديك سيارة تود تأجيرها؟",
+        "GoRent lets vehicle owners list motor vehicles, manage availability and review rental requests. The owner and renter agree on price and conditions before a rental begins.": "يتيح GoRent لملّاك المركبات عرض مركباتهم وإدارة توفرها ومراجعة طلبات الإيجار. يتفق المالك والمستأجر على السعر والشروط قبل بدء الإيجار.",
+        "Update vehicle information and availability.": "حدّث معلومات المركبة وتوفرها.",
+        "Rental agreement": "اتفاق الإيجار",
+        "Both parties accept the rental terms.": "يوافق الطرفان على شروط الإيجار.",
+        "Example Rental Calculation": "مثال على حساب الإيجار",
+        "Illustrative only": "للتوضيح فقط",
+        "Example daily price": "سعر يومي تجريبي",
+        "250 SAR": "250 ريال",
+        "Rental duration": "مدة الإيجار",
+        "7 days": "7 أيام",
+        "Example range": "النطاق التجريبي",
+        "1 to 30 days": "من 1 إلى 30 يوماً",
+        "Example Rental Cost": "تكلفة الإيجار التجريبية",
+        "Daily amount × duration. Not a quote or a guaranteed payout.": "المبلغ اليومي × المدة. ليس عرض سعر ولا دفعة مضمونة.",
+        "1,750 SAR": "1,750 ريال",
+        "Register to List a Vehicle": "سجّل لعرض مركبة",
+        "GoRent Walkthrough": "جولة تعريفية بـ GoRent",
+        "[Introduction video — to be provided by the team]": "[فيديو تعريفي — سيوفره الفريق]",
+        "Video guide": "دليل الفيديو",
+        "See How Renting Works": "تعرّف على طريقة الإيجار",
+        "An introductory video will explain browsing, rental requests, owner approval and the return process. The media file will be added when the project video is available.": "سيشرح فيديو تعريفي التصفّح وطلبات الإيجار وموافقة المالك وعملية الإرجاع. ستتم إضافة الملف عند توفر فيديو المشروع.",
+        "Read the Steps Instead": "اقرأ الخطوات بدلاً من ذلك",
+        "What you can do": "ماذا يمكنك أن تفعل",
+        "One Platform for Owners and Renters": "منصة واحدة للملّاك والمستأجرين",
+        "A GoRent account can be used to rent another person's vehicle and to offer a vehicle you own.": "يمكنك استخدام حساب GoRent لاستئجار مركبة شخص آخر ولعرض مركبة تملكها.",
+        "Browse & Discover": "تصفّح واكتشف",
+        "Find motor vehicles by location or type and view available listing details.": "ابحث عن المركبات حسب الموقع أو النوع واطلع على تفاصيل القوائم المتاحة.",
+        "Manage Requests": "إدارة الطلبات",
+        "Send, review, accept or decline rental requests and follow their status.": "أرسل طلبات الإيجار وراجعها واقبلها أو ارفضها وتابع حالتها.",
+        "Return or Extend": "إرجاع أو تمديد",
+        "Request an on-time return, early return or extension when applicable.": "اطلب إرجاعاً في الموعد أو مبكراً أو تمديداً عند الإمكان.",
+        "Ready to get started with GoRent?": "هل أنت مستعد للبدء مع GoRent؟",
+        "Create your account or log in to manage vehicles and rental requests.": "أنشئ حسابك أو سجّل الدخول لإدارة المركبات وطلبات الإيجار."
+    });
+    Object.assign(PHRASES_AR, {
+        "Service information": "معلومات الخدمة",
+        "Terms of Service": "شروط الخدمة",
+        "Read the service rules for GoRent accounts, vehicle listings, rental requests, returns, personal information and acceptable use.": "اقرأ قواعد الخدمة الخاصة بحسابات GoRent وقوائم المركبات وطلبات الإيجار والإرجاع والمعلومات الشخصية والاستخدام المقبول.",
+        "Service area: Saudi Arabia": "منطقة الخدمة: المملكة العربية السعودية",
+        "Effective date:": "تاريخ السريان:",
+        "12 December 2026": "12 ديسمبر 2026",
+        "Contact:": "التواصل:",
+        "Contact page": "صفحة التواصل",
+        "Print / Save as PDF": "طباعة / حفظ كملف PDF",
+        "Table of Contents": "المحتويات",
+        "GoRent and Your Account": "GoRent وحسابك",
+        "Listing a Vehicle": "عرض مركبة",
+        "Rental Requests and Acceptance": "طلبات الإيجار والموافقة عليها",
+        "Rental Price, Deposits and Payments": "سعر الإيجار والتأمينات والمدفوعات",
+        "Using and Caring for a Vehicle": "استخدام المركبة والعناية بها",
+        "Returns, Early Returns and Extensions": "الإرجاع والإرجاع المبكر والتمديد",
+        "Prohibited Use and Account Conduct": "الاستخدام المحظور وسلوك الحساب",
+        "Moderation, Suspension and Bans": "الإشراف والإيقاف والحظر",
+        "Privacy, Contact and Disputes": "الخصوصية والتواصل والنزاعات",
+        "Questions about these terms?": "هل لديك أسئلة حول هذه الشروط؟",
+        "For a question about a rental or policy, use the support contact shown by GoRent.": "لأي سؤال عن إيجار أو سياسة، استخدم وسيلة التواصل التي يوفرها GoRent.",
+        "GoRent is a peer-to-peer service that connects people offering motor vehicles with people who wish to rent them in Saudi Arabia. You can use the same account to rent one vehicle and list another.": "GoRent خدمة بين الأفراد تربط من يعرضون مركبات بمن يرغبون في استئجارها داخل المملكة العربية السعودية. يمكنك استخدام الحساب نفسه لاستئجار مركبة وعرض مركبة أخرى.",
+        "Who Can Register": "من يمكنه التسجيل",
+        "Users must be adults and meet the driving or ownership requirements applicable to the vehicles they use.": "يجب أن يكون المستخدمون بالغين وأن يستوفوا متطلبات القيادة أو الملكية المنطبقة على المركبات التي يستخدمونها.",
+        "Account Details": "بيانات الحساب",
+        "Registration uses a username, email address, password and a location within Saudi Arabia. Keep your contact and location information accurate.": "يتطلب التسجيل اسم مستخدم وبريداً إلكترونياً وكلمة مرور وموقعاً داخل المملكة العربية السعودية. حافظ على دقة بيانات التواصل والموقع.",
+        "Vehicle-Specific Roles": "الأدوار الخاصة بكل مركبة",
+        "An owner is the person who owns a particular vehicle; a renter is the person who rents that vehicle. These are not permanent account categories.": "المالك هو من يملك مركبة معينة، والمستأجر هو من يستأجر تلك المركبة. وهذه ليست فئات دائمة للحساب.",
+        "Your email address is verified with a one-time code when you register.": "يتم التحقق من بريدك الإلكتروني برمز لمرة واحدة عند التسجيل.",
+        "If you own a motor vehicle, you can add it to GoRent by providing the information necessary for visitors to understand the listing. A newly added vehicle is initially not rentable until its owner makes it available.": "إذا كنت تملك مركبة، يمكنك إضافتها إلى GoRent بتقديم المعلومات اللازمة ليفهم الزوار الإعلان. المركبة المضافة حديثاً لا تكون متاحة للإيجار حتى يجعلها مالكها متاحة.",
+        "Listing Information": "معلومات الإعلان",
+        "Provide the vehicle make, model, category, ownership year, daily price, a short description, its attributes and at least one photo. The vehicle is shown in the city of your account.": "أدخل ماركة المركبة وموديلها وفئتها وسنة الملكية والسعر اليومي ووصفاً قصيراً وخصائصها وصورة واحدة على الأقل. تظهر المركبة في مدينة حسابك.",
+        "Accurate Description": "وصف دقيق",
+        "Keep your listing accurate and update its information when appropriate. Do not present a vehicle as available if it cannot be rented.": "حافظ على دقة إعلانك وحدّث معلوماته عند الحاجة. لا تعرض مركبة على أنها متاحة إن تعذر تأجيرها.",
+        "Availability": "التوفر",
+        "Owners can manage whether their vehicles are rentable, currently rented or not rentable.": "يمكن للملّاك إدارة ما إذا كانت مركباتهم متاحة للإيجار أو مؤجرة حالياً أو غير متاحة.",
+        "The service covers motor vehicles in Saudi Arabia; it does not support selling vehicles or renting non-motorized items.": "تغطي الخدمة المركبات الآلية في المملكة العربية السعودية، ولا تدعم بيع المركبات أو تأجير الأدوات غير الآلية.",
+        "A rental is not confirmed simply by clicking a button. The owner first receives your request and may accept or decline it. If the owner does not respond within seven days, the request expires.": "لا يتأكد الإيجار بمجرد الضغط على زر. يستلم المالك طلبك أولاً ويمكنه قبوله أو رفضه. وإذا لم يرد المالك خلال سبعة أيام ينتهي الطلب.",
+        "Request": "الطلب",
+        "The renter submits a request for a vehicle. The owner can accept or deny the request.": "يرسل المستأجر طلباً لمركبة، ويمكن للمالك قبول الطلب أو رفضه.",
+        "Agree on Terms": "الاتفاق على الشروط",
+        "The owner provides the price, rental duration and other applicable rental conditions for the renter to review.": "يحدد المالك السعر ومدة الإيجار وأي شروط أخرى ليراجعها المستأجر.",
+        "Final Confirmation": "التأكيد النهائي",
+        "The rental begins when both the owner and renter accept the same terms. If those terms change, both must accept them again.": "يبدأ الإيجار عندما يوافق المالك والمستأجر على الشروط نفسها. وإذا تغيرت الشروط فعلى الطرفين الموافقة عليها من جديد.",
+        "Before confirmation, either party can cancel the request. A record of the accepted rental terms remains available in the account.": "قبل التأكيد، يمكن لأي من الطرفين إلغاء الطلب. ويبقى سجل شروط الإيجار المقبولة متاحاً في الحساب.",
+        "The vehicle owner and renter agree on the rental price and duration before the rental is confirmed. Any other costs that apply must be clear before both parties accept the agreement.": "يتفق مالك المركبة والمستأجر على سعر الإيجار ومدته قبل تأكيد الإيجار. ويجب أن تكون أي تكاليف أخرى واضحة قبل موافقة الطرفين على الاتفاق.",
+        "Rental Price": "سعر الإيجار",
+        "The amount agreed by both parties is recorded with the rental terms.": "يُسجَّل المبلغ المتفق عليه بين الطرفين مع شروط الإيجار.",
+        "Service Fees": "رسوم الخدمة",
+        "GoRent does not charge a platform fee or commission. The daily price is set by the vehicle owner.": "لا يفرض GoRent رسوم منصة ولا عمولة. يحدد مالك المركبة السعر اليومي.",
+        "Deposits and Payment": "التأمينات والدفع",
+        "GoRent does not take payments or hold deposits. The owner and renter arrange payment, any deposit and any refund between themselves.": "لا يستلم GoRent مدفوعات ولا يحتفظ بتأمينات. يرتب المالك والمستأجر الدفع وأي تأمين وأي استرداد فيما بينهما.",
+        "GoRent does not provide insurance. Owners and renters are responsible for any insurance a vehicle needs.": "لا يوفر GoRent تأميناً. الملّاك والمستأجرون مسؤولون عن أي تأمين تحتاجه المركبة.",
+        "During a rental, follow applicable traffic laws and the conditions accepted with the owner. The rental agreement may cover maintenance responsibilities, duration, location and other details.": "أثناء الإيجار، التزم بأنظمة المرور المعمول بها وبالشروط المتفق عليها مع المالك. وقد يشمل اتفاق الإيجار مسؤوليات الصيانة والمدة والموقع وتفاصيل أخرى.",
+        "Driver Requirements": "متطلبات السائق",
+        "Only people legally entitled to drive the vehicle should operate it. The renter must hold a valid driving licence and may not let anyone else drive the vehicle without the owner's agreement.": "يجب ألا يقود المركبة إلا من يحق له نظاماً قيادتها. وعلى المستأجر حمل رخصة قيادة سارية، وألا يسمح لغيره بقيادة المركبة دون موافقة المالك.",
+        "Care and Maintenance": "العناية والصيانة",
+        "Follow the vehicle care or maintenance responsibilities stated in the accepted rental terms.": "التزم بمسؤوليات العناية بالمركبة أو صيانتها المذكورة في شروط الإيجار المقبولة.",
+        "Honest Information": "معلومات صادقة",
+        "Do not submit misleading details about your identity, licence, ownership or the vehicle condition.": "لا تقدم معلومات مضللة عن هويتك أو رخصتك أو ملكيتك أو حالة المركبة.",
+        "If an accident or safety issue occurs, follow the applicable official procedures. Tell the vehicle owner as soon as possible, and contact the GoRent team through the": "إذا وقع حادث أو مشكلة تتعلق بالسلامة، اتبع الإجراءات الرسمية المعمول بها. أخبر مالك المركبة في أقرب وقت، وتواصل مع فريق GoRent عبر",
+        "When you are ready to return a rented vehicle, start a return request. The platform supports returning on time, requesting an early return or seeking an extension.": "عندما تكون جاهزاً لإرجاع مركبة مستأجرة، ابدأ طلب إرجاع. تدعم المنصة الإرجاع في الموعد أو طلب إرجاع مبكر أو طلب تمديد.",
+        "Return on Time": "الإرجاع في الموعد",
+        "Start the return request at the end of the agreed period and complete the confirmation steps with the vehicle owner.": "ابدأ طلب الإرجاع عند نهاية المدة المتفق عليها وأكمل خطوات التأكيد مع مالك المركبة.",
+        "Return Early": "الإرجاع المبكر",
+        "If you wish to return before the agreed date, request an early return and review any resulting conditions or costs.": "إذا رغبت في الإرجاع قبل التاريخ المتفق عليه، اطلب إرجاعاً مبكراً وراجع أي شروط أو تكاليف ناتجة.",
+        "Extend the Rental": "تمديد الإيجار",
+        "If you need more time, request an extension and review the updated duration and rental terms.": "إذا احتجت وقتاً أطول، اطلب تمديداً وراجع المدة وشروط الإيجار المحدّثة.",
+        "Fees for early returns, extensions or delays are set by the vehicle owner when the return is confirmed, and the owner may choose to forgive them.": "يحدد مالك المركبة رسوم الإرجاع المبكر أو التمديد أو التأخير عند تأكيد الإرجاع، وله أن يعفي المستأجر منها.",
+        "GoRent is intended for lawful vehicle rentals. Treat other users respectfully and use the platform only for activities related to listing, renting and returning eligible vehicles.": "GoRent مخصص لتأجير المركبات بشكل نظامي. تعامل مع المستخدمين الآخرين باحترام، واستخدم المنصة فقط في الأنشطة المتعلقة بعرض المركبات المؤهلة واستئجارها وإرجاعها.",
+        "Prohibited Activity": "النشاط المحظور",
+        "Do not use the service for fraud, identity impersonation, intentionally false listings or unlawful rental activities.": "لا تستخدم الخدمة في الاحتيال أو انتحال الهوية أو الإعلانات الكاذبة عمداً أو أنشطة الإيجار غير النظامية.",
+        "Misuse of Accounts": "إساءة استخدام الحسابات",
+        "Do not attempt to access another person’s account or misuse someone else’s personal information.": "لا تحاول الوصول إلى حساب شخص آخر أو إساءة استخدام معلوماته الشخصية.",
+        "Unsupported Transactions": "معاملات غير مدعومة",
+        "GoRent is not a marketplace for buying and selling goods or renting bicycles, scooters and other non-motorized items.": "GoRent ليس سوقاً لبيع السلع وشرائها ولا لتأجير الدراجات الهوائية والسكوترات وغيرها من الأدوات غير الآلية.",
+        "Misuse may lead to a warning, a temporary suspension or the removal of the account and its listings.": "قد تؤدي إساءة الاستخدام إلى إنذار أو إيقاف مؤقت أو حذف الحساب وإعلاناته.",
+        "GoRent may need to address reports of deceptive listings, abusive conduct or breaches of the service rules. The exact moderation process and whether moderator tools are enabled are subject to the project’s approved implementation.": "قد يحتاج GoRent إلى معالجة البلاغات عن الإعلانات المضللة أو السلوك المسيء أو مخالفة قواعد الخدمة. وتخضع آلية الإشراف وتفعيل أدوات المشرفين للتنفيذ المعتمد للمشروع.",
+        "Reporting a Concern": "الإبلاغ عن مشكلة",
+        "Report suspected misuse using the contact route provided by GoRent: the": "أبلغ عن أي إساءة استخدام مشتبه بها عبر وسيلة التواصل التي يوفرها GoRent، وهي",
+        "Possible Account Restrictions": "قيود محتملة على الحساب",
+        "Depending on how serious the misuse is, GoRent may warn a user, suspend an account for a period, permanently ban it, or remove a listing that breaks these terms.": "بحسب جسامة إساءة الاستخدام، قد ينذر GoRent المستخدم أو يوقف حسابه مؤقتاً أو يحظره نهائياً أو يزيل إعلاناً يخالف هذه الشروط.",
+        "Appeals and Reviews": "الاعتراضات والمراجعات",
+        "A user who believes an action was a mistake can ask the GoRent team to review it through the": "يمكن للمستخدم الذي يرى أن إجراءً ما كان خاطئاً أن يطلب من فريق GoRent مراجعته عبر",
+        ". The team may reinstate the account or listing if the review finds the action was not justified.": ". وقد يعيد الفريق الحساب أو الإعلان إذا تبين من المراجعة أن الإجراء لم يكن مبرراً.",
+        "A moderation report does not automatically mean that a user has violated the rules.": "لا يعني بلاغ الإشراف تلقائياً أن المستخدم خالف القواعد.",
+        "GoRent uses account and rental information to provide the service. Contact details may be shared between an owner and renter as part of an accepted rental-request process. Read the separate Privacy Policy for more information.": "يستخدم GoRent معلومات الحساب والإيجار لتقديم الخدمة. وقد تتم مشاركة بيانات التواصل بين المالك والمستأجر ضمن إجراءات طلب الإيجار المقبول. اقرأ سياسة الخصوصية المنفصلة لمزيد من المعلومات.",
+        "Privacy Policy": "سياسة الخصوصية",
+        "Read how personal information is used, shared and managed in the separate Privacy Policy.": "اقرأ في سياسة الخصوصية المنفصلة كيف تُستخدم المعلومات الشخصية وتُشارك وتُدار.",
+        "Service Area": "منطقة الخدمة",
+        "Vehicle rental through GoRent is intended for use within the Kingdom of Saudi Arabia.": "تأجير المركبات عبر GoRent مخصص للاستخدام داخل المملكة العربية السعودية.",
+        "Disputes and Support": "النزاعات والدعم",
+        "Owners and renters should first try to settle a disagreement directly. If that fails, contact the GoRent team through the": "على الملّاك والمستأجرين محاولة حل الخلاف مباشرة أولاً. وإذا تعذر ذلك، تواصلوا مع فريق GoRent عبر",
+        "Last updated: 12 December 2026. Any revised policy must be made available to users before it takes effect.": "آخر تحديث: 12 ديسمبر 2026. يجب إتاحة أي سياسة معدّلة للمستخدمين قبل سريانها.",
+        "Have questions about GoRent's terms?": "هل لديك أسئلة حول شروط GoRent؟",
+        "View Privacy Policy": "عرض سياسة الخصوصية"
+    });
+    Object.assign(PHRASES_AR, {'Delete vehicle (admin)': 'حذف المركبة (مشرف)'});
+    Object.assign(PHRASES_AR, {"Rate your experience": "قيّم تجربتك", "Tell others about your experience (optional)": "أخبر الآخرين عن تجربتك (اختياري)", "Submit rating": "إرسال التقييم", "Thanks for rating this rental.": "شكراً لتقييمك هذا الإيجار.", "Rating": "التقييم", "No ratings yet": "لا توجد تقييمات بعد", "review": "تقييم", "reviews": "تقييمات"});
+    Object.assign(PHRASES_AR, {"Post comment": "نشر التعليق", "Write a comment or ask the owner a question…": "اكتب تعليقاً أو اسأل المالك سؤالاً…", "No comments yet. Be the first to comment.": "لا توجد تعليقات بعد. كن أول من يعلّق.", "Log in": "تسجيل الدخول", "to write a comment.": "لكتابة تعليق.", "Delete": "حذف"});
+    Object.assign(PHRASES_AR, {"Reply": "رد", "Post reply": "نشر الرد", "Write a reply…": "اكتب رداً…", "Owner": "المالك"});
+    Object.assign(PHRASES_AR, {"Profile picture (JPG, PNG or GIF, up to 5 MB)": "الصورة الشخصية (JPG أو PNG أو GIF، حتى 5 ميغابايت)", "Upload picture": "رفع صورة", "Remove picture": "إزالة الصورة"});
+    Object.assign(PHRASES_AR, {"Available": "متاحة", "Rented": "مؤجرة", "Unavailable": "غير متاحة"});
+    Object.assign(PHRASES_AR, {"This vehicle is currently rented. You can still edit its details and photos; the current rental keeps its agreed cost.": "هذه المركبة مؤجرة حالياً. يمكنك تعديل تفاصيلها وصورها، وتحتفظ عملية الإيجار الحالية بالتكلفة المتفق عليها.", "Up to 10 photos, 5 MB each (JPG, PNG, GIF or WebP). The cover photo is the one shown in listings.": "حتى 10 صور، بحجم 5 ميغابايت لكل صورة (JPG أو PNG أو GIF أو WebP). صورة الغلاف هي التي تظهر في القوائم.", "This permanently removes the vehicle, its photos and its request history. It cannot be undone. If you only want to stop renters for now, use": "يؤدي هذا إلى حذف المركبة وصورها وسجل طلباتها نهائياً ولا يمكن التراجع عنه. إذا أردت فقط إيقاف المستأجرين مؤقتاً فاستخدم", "instead.": "بدلاً من ذلك.", "The current category could not be identified. Please choose one.": "تعذر تحديد الفئة الحالية. يرجى اختيار فئة."});
+    Object.assign(PHRASES_AR, {"Return point": "نقطة الإرجاع", "Where the renter will hand the vehicle back. It can differ from the pickup point.": "المكان الذي سيسلّم فيه المستأجر المركبة. يمكن أن يختلف عن نقطة الاستلام.", "Change return point": "تغيير نقطة الإرجاع", "Save return point": "حفظ نقطة الإرجاع"});
+    Object.assign(PHRASES_AR, {"Click the map or drag the pin to move the return point, then save. Selected:": "انقر على الخريطة أو اسحب الدبوس لتحريك نقطة الإرجاع ثم احفظ. المحدد:"});
+    Object.assign(PHRASES_AR, {"This vehicle is currently rented. Its details cannot be changed until it is returned; you can still manage its photos.": "هذه المركبة مؤجرة حالياً. لا يمكن تغيير تفاصيلها حتى يتم إرجاعها، ويمكنك إدارة صورها."});
+    Object.assign(PHRASES_AR, {"Latest listings": "أحدث الإعلانات", "The newest vehicles listed by owners on GoRent.": "أحدث المركبات التي عرضها الملّاك على GoRent.", "View vehicle": "عرض المركبة", "No vehicles are listed yet. Be the first to list one!": "لا توجد مركبات معروضة بعد. كن أول من يعرض مركبة!"});
+    Object.assign(PHRASES_AR, {"Explore Vehicles": "استكشف المركبات"});
+    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية' };
+    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Yes': 'نعم', 'No': 'لا' };
+    function partAr(part) {
+        var m;
+        if (PHRASES_AR.hasOwnProperty(part)) return PHRASES_AR[part];
+        if ((m = part.match(/^SAR ([\d.,]+)(?: \/ day)?$/))) return m[1] + (/\/ day$/.test(part) ? ' ريال / اليوم' : ' ريال');
+        if ((m = part.match(/^Owner: (.+)$/))) return 'المالك: ' + m[1];
+        if ((m = part.match(/^(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)$/))) return m[1] + ' إلى ' + m[2];
+        return null;
+    }
+    function patternAr(key) {
+        var m;
+        if ((m = key.match(/^Comments \((\d+)\)$/))) return 'التعليقات (' + m[1] + ')';
+        if ((m = key.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}), (\d{2}:\d{2})$/))) {
+            var mon = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
+            return m[1] + ' ' + mon[m[2]] + ' ' + m[3] + '، ' + m[4];
+        }
+        if ((m = key.match(/^(\d+) days? left(?: \(ends (.+)\))?$/)))
+            return 'باقي ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + (m[2] ? ' (ينتهي ' + m[2] + ')' : '');
+        if ((m = key.match(/^Overdue by (\d+) days?(?: \(ends (.+)\))?$/)))
+            return 'متأخرة ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + (m[2] ? ' (ينتهي ' + m[2] + ')' : '');
+        if ((m = key.match(/^Extension requested until (.+)$/))) return 'تم طلب التمديد حتى ' + m[1];
+        if ((m = key.match(/^([A-Za-z ]+): (.+)$/)) && ATTR_NAMES.hasOwnProperty(m[1]))
+            return ATTR_NAMES[m[1]] + ': ' + (ATTR_VALUES.hasOwnProperty(m[2]) ? ATTR_VALUES[m[2]] : m[2]);
+        if (key.indexOf(' · ') > 0) {
+            var parts = key.split(' · '), changed = false;
+            var out = parts.map(function (x) { var t = partAr(x); if (t !== null) { changed = true; return t; } return x; });
+            if (changed) return out.join(' · ');
+        }
+        return null;
+    }
+    var TEXT_ORIG = new WeakMap();
+    var ATTR_ORIG = new WeakMap();
+    var translating = false;
+    function padded(orig, t) { var m = orig.match(/^(\s*)([\s\S]*?)(\s*)$/); return m[1] + t + m[3]; }
+    function phraseNode(node, lang) {
+        var orig = TEXT_ORIG.has(node) ? TEXT_ORIG.get(node) : node.nodeValue;
+        var key = orig.trim().replace(/\s+/g, ' '); // text that wraps over several lines in the HTML still matches
+        var tr = null;
+        if (lang === 'ar') tr = PHRASES_AR.hasOwnProperty(key) ? PHRASES_AR[key] : (key ? patternAr(key) : null);
+        if (tr !== null) {
+            if (!TEXT_ORIG.has(node)) TEXT_ORIG.set(node, orig);
+            node.nodeValue = padded(orig, tr);
+        } else if (lang === 'en' && TEXT_ORIG.has(node)) {
+            node.nodeValue = TEXT_ORIG.get(node); TEXT_ORIG.delete(node);
+        }
+    }
+    function phraseTree(root, lang) {
+        if (!root) return;
+        translating = true;
+        try {
+            if (root.nodeType === 3) { phraseNode(root, lang); return; }
+            var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode: function (n) {
+                    var p = n.parentNode && n.parentNode.nodeName;
+                    return (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+                }
+            });
+            var n; while ((n = walker.nextNode())) phraseNode(n, lang);
+            if (root.querySelectorAll) {
+                root.querySelectorAll('[placeholder],[title]').forEach(function (el) {
+                    ['placeholder', 'title'].forEach(function (a) {
+                        if (!el.hasAttribute(a) || el.hasAttribute('data-i18n-' + a)) return;
+                        var store = ATTR_ORIG.get(el) || {}; var orig = store[a] !== undefined ? store[a] : el.getAttribute(a);
+                        if (lang === 'ar' && PHRASES_AR.hasOwnProperty(orig.trim())) { store[a] = orig; ATTR_ORIG.set(el, store); el.setAttribute(a, PHRASES_AR[orig.trim()]); }
+                        else if (lang === 'en' && store[a] !== undefined) { el.setAttribute(a, store[a]); delete store[a]; }
+                    });
+                });
+            }
+        } finally { translating = false; }
+    }
+    function phraseAll(lang) { phraseTree(document.body, lang); }
+    var observerStarted = false;
+    function startObserver() {
+        if (observerStarted || !window.MutationObserver) return;
+        observerStarted = true;
+        new MutationObserver(function (muts) {
+            if (translating || current !== 'ar') return;
+            muts.forEach(function (m) {
+                if (m.type === 'characterData') { TEXT_ORIG.delete(m.target); phraseTree(m.target, 'ar'); }
+                else m.addedNodes.forEach(function (n) { phraseTree(n, 'ar'); });
+            });
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     var current = savedLanguage();
     applyToDocument(current); // runs right away, so the direction is correct before the page paints
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () { applyToPage(current); });
+        document.addEventListener('DOMContentLoaded', function () { applyToPage(current); phraseAll(current); startObserver(); });
     } else {
-        applyToPage(current);
+        applyToPage(current); phraseAll(current); startObserver();
     }
 
     document.addEventListener('click', function (event) {
@@ -149,5 +510,6 @@
         } catch (e) { /* storage blocked: the switch still works for this page */ }
         applyToDocument(current);
         applyToPage(current);
+        phraseAll(current);
     });
 })();

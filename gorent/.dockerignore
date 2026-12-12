@@ -1,0 +1,6 @@
+target
+uploads
+.env
+*.ps1
+*.ps1.old
+.git

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Vehicle map | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/map.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='map')}"></th:block>
+
+  <main id="map-page" class="container" th:data-api-url="@{/api/vehicle/map}" th:data-details-url="@{/vehicle/}">
+    <section class="page-heading" aria-labelledby="page-title">
+      <p class="eyebrow">MAP</p>
+      <h1 id="page-title">Find a vehicle near you</h1>
+      <p id="map-count" class="subtitle" role="status">Loading vehicles…</p>
+    </section>
+
+    <div class="map-layout">
+      <aside class="map-side" aria-label="Vehicles on the map">
+        <div class="toolbar">
+          <select id="map-category" aria-label="Filter by category"><option value="">All categories</option></select>
+          <button id="near-me" class="secondary-button" type="button">Near me</button>
+        </div>
+        <ul id="map-list" class="map-list"></ul>
+      </aside>
+      <div id="map" class="map-canvas" role="region" aria-label="Map of available vehicles"></div>
+    </div>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

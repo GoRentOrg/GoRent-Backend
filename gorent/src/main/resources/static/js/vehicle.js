@@ -583,21 +583,21 @@
     for (const [name, label] of [['make', 'Make'], ['model', 'Model']]) {
       const text = get(name).trim();
       if (!text) errors[name] = label + ' is required.';
-      else if (text.length > 50) errors[name] = label + ' must be 50 characters or fewer.';
+      else if (!/^(?=.*\p{L})(?!.*(.)\1{3,})[\p{L}\p{N}][\p{L}\p{N} .+\/\-]{1,49}$/u.test(text)) errors[name] = label + ': use letters and numbers only (2 to 50 characters, at least one letter, no repeated characters).';
       values[name] = text;
     }
 
     const yearText = get('ownershipYear').trim();
     const currentYear = Number(page.dataset.currentYear) || new Date().getFullYear();
-    if (!/^\d{4}$/.test(yearText) || Number(yearText) < 1900 || Number(yearText) > currentYear) {
-      errors.ownershipYear = 'Enter a year from 1900 to ' + currentYear + '.';
+    if (!/^\d{4}$/.test(yearText) || Number(yearText) < 1980 || Number(yearText) > currentYear) {
+      errors.ownershipYear = 'Enter a year from 1980 to ' + currentYear + '.';
     }
     values.ownershipYear = Number(yearText);
 
     const priceText = get('baseDailyPrice').trim();
     const cents = priceToCents(priceText);
     if (cents === null) errors.baseDailyPrice = 'Enter a price with at most two decimal places.';
-    else if (cents > 99999900) errors.baseDailyPrice = 'The price cannot be more than 999999.00.';
+    else if (cents < 2000 || cents > 500000) errors.baseDailyPrice = 'The daily price must be between SAR 20 and SAR 5,000.';
     values.baseDailyPrice = Number(priceText);
 
     const description = get('description').trim();

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class ReturnRequest {
 
     public enum ReturnRequestType {
-        ON_TIME, EARLY, EXTENSION
+        ON_TIME, EARLY, LATE, EXTENSION
     }
 
     public enum ReturnRequestStatus {
@@ -53,6 +53,10 @@ public class ReturnRequest {
     @Column(name = "early_return_fee", precision = 12, scale = 2)
     private BigDecimal earlyReturnFee;
 
+    // set by the owner when confirming a return: the early/late fee (0 = forgiven)
+    @Column(name = "return_fee", precision = 12, scale = 2)
+    private BigDecimal returnFee;
+
     @Column(name = "renter_confirm_at")
     private LocalDateTime renterConfirmAt;
 
@@ -92,6 +96,8 @@ public class ReturnRequest {
     public BigDecimal getEarlyReturnFee() { return earlyReturnFee; }
     public void setEarlyReturnFee(BigDecimal earlyReturnFee) { this.earlyReturnFee = earlyReturnFee; }
 
+    public BigDecimal getReturnFee() { return returnFee; }
+    public void setReturnFee(BigDecimal returnFee) { this.returnFee = returnFee; }
     public LocalDateTime getRenterConfirmAt() { return renterConfirmAt; }
     public void setRenterConfirmAt(LocalDateTime t) { this.renterConfirmAt = t; }
 

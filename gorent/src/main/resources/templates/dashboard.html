@@ -13,6 +13,7 @@
     <script defer src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
     <meta name="robots" content="noindex">
     <title>Dashboard | GoRent</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 
 <body>
@@ -20,6 +21,10 @@
     <div th:replace="~{fragments/navbar :: appNavbar(activePage='dashboard')}"></div>
     <main class="page-main" id="main-content" data-dashboard>
         <div class="shell">
+            <p class="phone-banner" th:if="${missingPhone}">
+                Please add your phone number so renters and owners can reach you about vehicles.
+                <a th:href="@{/settings#profile}">Add it in Settings</a>
+            </p>
             <section class="dashboard-welcome">
                 <div>
                     <div class="eyebrow">My Dashboard</div>
@@ -28,7 +33,10 @@
                     <p>Username: <span id="dashboard-username" th:text="${username != null ? username : '—'}">—</span>
                     </p>
                 </div>
-                <a class="site-btn secondary-button" href="/vehicle/add" th:href="@{/vehicle/add}">Add a vehicle</a>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <a class="site-btn secondary-button" href="/my-profile" th:href="@{/users/{u}(u=${username})}">My profile</a>
+                    <a class="site-btn secondary-button" href="/vehicle/add" th:href="@{/vehicle/add}">Add a vehicle</a>
+                </div>
             </section>
             <div class="dashboard-grid">
                 <section class="dashboard-card" aria-label="My vehicles">

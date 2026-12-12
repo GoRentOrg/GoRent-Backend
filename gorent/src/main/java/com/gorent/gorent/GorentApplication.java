@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
 /*(exclude = DataSourceAutoConfiguration.class)*/
+@org.springframework.scheduling.annotation.EnableScheduling
 @SpringBootApplication
 public class GorentApplication {
 

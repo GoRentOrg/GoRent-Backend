@@ -14,7 +14,7 @@
             <!-- Brand -->
             <div class="footer-brand">
                 <a class="logo" th:href="@{/}">
-                    <img class="logo-mark" th:src="@{/assets/logo.svg}" width="38" height="38" alt="">
+                    <img class="logo-mark" th:src="@{/assets/gorent-logo.svg}" alt="">
 
                     <span class="logo-name">GoRent</span>
                     <span class="badge">KSA</span>
@@ -39,7 +39,7 @@
                 <h2 class="col-title" data-i18n="footer.help">Help &amp; Support</h2>
                 <ul>
                     <li><a href="#" data-i18n="footer.videoGuide">Video Guide</a></li>
-                    <li><a href="#" data-i18n="footer.contact">Contact</a></li>
+                    <li><a href="/about#contact" data-i18n="footer.contact">Contact</a></li>
                     <li><a th:href="@{/settings}" data-i18n="footer.myAccount">My Account</a></li>
                 </ul>
             </nav>
@@ -47,10 +47,10 @@
             <nav class="footer-col" aria-label="Legal and privacy" data-i18n-aria-label="footer.legal">
                 <h2 class="col-title" data-i18n="footer.legal">Legal &amp; Privacy</h2>
                 <ul>
-                    <li><a href="#" data-i18n="footer.terms">Terms of Service</a></li>
-                    <li><a href="#" data-i18n="footer.privacy">Privacy Policy</a></li>
-                    <li><a href="#" data-i18n="footer.cookiesPrefs">Cookies &amp; Preferences</a></li>
-                    <li><a href="#" data-i18n="footer.cookieSettings">Cookie Settings</a></li>
+                    <li><a href="/terms" data-i18n="footer.terms">Terms of Service</a></li>
+                    <li><a href="/privacy-policy" data-i18n="footer.privacy">Privacy Policy</a></li>
+                    <li><a href="/privacy-policy#privacy-cookies" data-i18n="footer.cookiesPrefs">Cookies &amp; Preferences</a></li>
+                    <li><a href="/privacy-policy#privacy-cookies" data-i18n="footer.cookieSettings">Cookie Settings</a></li>
                 </ul>
             </nav>
         </div>
@@ -59,8 +59,8 @@
             <p data-i18n="footer.rights">&copy; GoRent. All rights reserved.</p>
             <div class="bottom-links">
                 <span data-i18n="footer.country">Kingdom of Saudi Arabia</span>
-                <a href="#" data-i18n="footer.termsShort">Terms</a>
-                <a href="#" data-i18n="footer.privacyShort">Privacy</a>
+                <a href="/terms" data-i18n="footer.termsShort">Terms</a>
+                <a href="/privacy-policy" data-i18n="footer.privacyShort">Privacy</a>
             </div>
         </div>
     </div>

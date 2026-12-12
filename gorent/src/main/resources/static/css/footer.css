@@ -11,7 +11,8 @@
 }
 
 /* The footer follows the navbar's theme checkbox (#theme) */
-:root:has(#theme:checked) {
+:root:has(#theme:checked),
+html[data-theme="light"] {
     --footer: #ffffff;
 }
 
@@ -58,8 +59,8 @@ body {
 /* The logo image. The rounded blue square is part of logo.svg itself. */
 .logo-mark {
     display: block;
-    width: 38px;
-    height: 38px;
+    width: auto;
+    height: 56px;
 }
 
 .logo-name {

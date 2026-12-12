@@ -20,6 +20,7 @@
   <!-- Page-Specific CSS -->
   <link rel="stylesheet" href="/css/userProfile.css" th:href="@{/css/userProfile.css}">
   
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 <body>
   <!-- Shared Authenticated Navigation Fragment -->
@@ -101,7 +102,7 @@
           <div class="profile-detail-row">
             <dt class="profile-row-label" data-i18n="userProfile.field.location">Location</dt>
             <dd id="my-location-cell" class="profile-row-value"
-                th:text="${myProfile != null ? (#strings.defaultString(myProfile.street, '') + (myProfile.street != null and myProfile.city != null ? ', ' : '') + #strings.defaultString(myProfile.city, '')) : ''}"></dd>
+                th:text="${myProfile != null ? #strings.defaultString(myProfile.city, '') : ''}"></dd>
           </div>
         </dl>
       </section>
@@ -193,7 +194,7 @@
             <dt class="profile-row-label" data-i18n="userProfile.field.location">Location</dt>
             <dd id="other-location-cell" class="profile-row-value">
               <span th:if="${otherProfile != null and otherProfile.locationVisible and (otherProfile.street != null or otherProfile.city != null)}"
-                    th:text="${#strings.defaultString(otherProfile.street, '') + (otherProfile.street != null and otherProfile.city != null ? ', ' : '') + #strings.defaultString(otherProfile.city, '')}"></span>
+                    th:text="${#strings.defaultString(otherProfile.city, '')}"></span>
               <span th:if="${otherProfile == null or !otherProfile.locationVisible or (otherProfile.street == null and otherProfile.city == null)}" class="privacy-hidden-text" data-i18n="userProfile.privateField">Hidden by privacy settings</span>
             </dd>
           </div>
@@ -203,7 +204,7 @@
   </main>
 
   <!-- Shared Footer Fragment -->
-  <footer th:replace="~{fragments/footer :: appFooter}" class="app-footer"></footer>
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
 
   <!-- Scripts -->
   <script type="module" src="/js/appShared.js" th:src="@{/js/appShared.js}"></script>

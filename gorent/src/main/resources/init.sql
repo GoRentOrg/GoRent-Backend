@@ -78,7 +78,7 @@ INSERT INTO street (street_id, city_id, street_name) VALUES
 INSERT INTO vehicle_categories (
   category_id, name, description
 ) VALUES
-(1, 'CAR', 'Passenger cars for travel and daily transportation.'),
-(2, 'TRUCK', 'Utility vehicles for hauling and transport.'),
-(3, 'MOTORBIKE', 'Motorbikes for personal transport.');
+(1, 'Car', 'Passenger cars for travel and daily transportation.'),
+(2, 'Truck', 'Utility vehicles for hauling and transport.'),
+(3, 'Motorbike', 'Motorbikes for personal transport.');
 

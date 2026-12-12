@@ -39,6 +39,8 @@ public interface RentRequestRepository extends JpaRepository<RentRequest, Long> 
                           @Param("id") Long id,
                           @Param("openStatuses") List<RequestStatus> openStatuses);
 
+    boolean existsByRenterIdAndRentalStatusIn(Long renterId, Collection<RentalStatus> statuses);
+
     // --- rental queries (old RentalRepository's job) ---
 
     @Query("SELECT r FROM RentRequest r WHERE r.renter.id = :renterId " +
@@ -61,6 +63,10 @@ public interface RentRequestRepository extends JpaRepository<RentRequest, Long> 
                                              @Param("endDate") LocalDate endDate);
 
     boolean existsByRequestIdAndRenterId(Long requestId, Long renterId);
+
+    Optional<RentRequest> findFirstByRenterIdAndVehicleIdOrderByCreatedAtDesc(Long renterId, Long vehicleId);
+
+    boolean existsByVehicleIdAndRenterIdAndRentalStatusIn(Long vehicleId, Long renterId, Collection<RentalStatus> statuses);
 
     boolean existsByVehicleOwnerIdAndRequestId(Long vehicleOwnerId, Long requestId);
     boolean existsByRequestIdAndRentalStatusIn(Long requestId, Collection<String> statuses);

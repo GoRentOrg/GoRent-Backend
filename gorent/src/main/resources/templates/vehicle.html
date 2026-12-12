@@ -29,6 +29,11 @@
   <link rel="stylesheet" th:href="@{/css/navbar.css}">
   <link rel="stylesheet" th:href="@{/css/footer.css}">
   <script src="vehicle.js" th:src="@{/js/vehicle.js}" defer></script>
+  <script th:src="@{/js/vehicle-photos.js}" defer></script>
+  <script th:src="@{/js/comments.js}" defer></script>
+  <script th:src="@{/js/attr-edit.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 
 <body>
@@ -68,7 +73,10 @@
     <header class="vehicle-header">
       <div>
         <h1 id="vehicle-title" th:text="${vehicle.make + ' ' + vehicle.model}"></h1>
-        <p class="subtitle">Listed by <span th:text="${vehicle.username}"></span></p>
+        <p class="subtitle owner-line">Listed by <span class="avatar avatar-sm" aria-hidden="true"><img th:if="${ownerAvatarUrl != null}" th:src="${ownerAvatarUrl}" alt=""><span th:unless="${ownerAvatarUrl != null}" th:text="${ownerInitials}">GR</span></span> <a th:href="@{/users/{u}(u=${vehicle.username})}" th:text="${ownerDisplay}"></a>
+          <span class="owner-rating" th:if="${ownerRating != null and ownerRating.avg != null}"> · <span class="rr-stars"><span class="on">★</span></span> <span th:text="${ownerRating.avg}"></span> (<span th:text="${ownerRating.count}"></span>)</span>
+        </p>
+        <p class="vehicle-location" th:if="${vehicle.cityName != null}">&#128205; <strong th:text="${vehicle.cityName}"></strong></p>
       </div>
       <p class="status-badge" th:classappend="${'status-' + #strings.toLowerCase(status)}"
          th:text="${status == 'RENTABLE'} ? 'Available' : (${status == 'RENTED'} ? 'Rented' : 'Unavailable')"></p>
@@ -135,6 +143,8 @@
           <div class="panel-actions">
             <button class="secondary-button" type="button" data-open="unavailable-dialog">Make unavailable</button>
             <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
+            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
+            <button class="secondary-button danger-button" type="button" data-open="delete-dialog" th:if="${canEdit}">Delete vehicle</button>
           </div>
         </th:block>
 
@@ -143,13 +153,22 @@
           <div class="panel-actions">
             <button class="primary-button" type="button" data-action="to-rentable">Make available for rent</button>
             <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
+            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
+            <button class="secondary-button danger-button" type="button" data-open="delete-dialog" th:if="${canEdit}">Delete vehicle</button>
+          </div>
+        </th:block>
+
+        <th:block th:if="${isAdmin == true and !isOwner}">
+          <div class="panel-actions">
+            <button class="secondary-button danger-button" type="button" data-open="delete-dialog">Delete vehicle (admin)</button>
           </div>
         </th:block>
 
         <th:block th:if="${sOwnerRented}">
-          <p class="panel-note">This vehicle is currently rented.</p>
-          <div class="panel-actions" th:if="${rentRequestId != null}">
-            <a class="primary-button" href="#" th:href="@{/rent-request/{id}(id=${rentRequestId})}">Rental terms</a>
+          <p class="panel-note">This vehicle is currently rented. Its details cannot be changed until it is returned; you can still manage its photos.</p>
+          <div class="panel-actions">
+            <a class="primary-button" href="#" th:href="@{/rent-request/{id}(id=${rentRequestId})}" th:if="${rentRequestId != null}">Rental terms</a>
+            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
           </div>
         </th:block>
 
@@ -187,6 +206,7 @@
         <p th:text="${!#strings.isEmpty(vehicle.description)} ? ${vehicle.description} : 'No description has been added.'"></p>
       </div>
       <dl class="info-grid">
+        <div th:if="${vehicle.cityName != null}"><dt>Location</dt><dd th:text="${vehicle.cityName}"></dd></div>
         <div><dt>Category</dt><dd th:text="${!#strings.isEmpty(vehicle.category)} ? ${vehicle.category} : '—'"></dd></div>
         <div><dt>Make</dt><dd th:text="${vehicle.make}"></dd></div>
         <div><dt>Model</dt><dd th:text="${vehicle.model}"></dd></div>
@@ -194,6 +214,43 @@
         <div><dt>Daily price</dt>
           <dd th:text="${vehicle.baseDailyPrice != null} ? (${currency} + ' ' + ${#numbers.formatDecimal(vehicle.baseDailyPrice, 1, 'COMMA', 2, 'POINT')} + ' / day') : 'Price unavailable'"></dd></div>
       </dl>
+    </section>
+
+
+    <section class="vehicle-comments" id="comments" aria-labelledby="comments-title" th:attr="data-vehicle-id=${vehicle.id}">
+      <h2 id="comments-title" th:text="${'Comments (' + (comments != null ? #lists.size(comments) : 0) + ')'}">Comments (0)</h2>
+      <form id="comment-form" th:if="${authed}">
+        <textarea id="comment-text" maxlength="500" rows="3" placeholder="Write a comment or ask the owner a question…"></textarea>
+        <p class="field-error" id="comment-error" role="alert" hidden></p>
+        <button type="submit" class="primary-button">Post comment</button>
+      </form>
+      <p class="panel-note" th:unless="${authed}"><a th:href="@{/login}">Log in</a> to write a comment.</p>
+      <p class="panel-note" th:if="${comments == null or #lists.isEmpty(comments)}">No comments yet. Be the first to comment.</p>
+      <ul class="comment-list">
+        <li th:each="c : ${comments}" class="comment-item">
+          <div class="comment-head">
+            <span class="avatar avatar-sm" aria-hidden="true"><img th:if="${c.avatarUrl != null}" th:src="${c.avatarUrl}" alt=""><span th:unless="${c.avatarUrl != null}" th:text="${c.initials}">GR</span></span>
+            <a th:href="@{/users/{u}(u=${c.username})}" th:text="${c.display}"></a>
+            <span class="comment-badge" th:if="${c.isOwner}">Owner</span>
+            <span class="comment-when" th:text="${c.when}"></span>
+            <button type="button" class="secondary-button danger-button comment-delete" th:if="${c.canDelete}" th:attr="data-comment-id=${c.id}">Delete</button>
+          </div>
+          <p class="comment-body" th:text="${c.body}"></p>
+          <button type="button" class="comment-reply-btn" th:if="${authed}" th:attr="data-parent-id=${c.id}">Reply</button>
+          <ul class="comment-replies" th:if="${!#lists.isEmpty(c.replies)}">
+            <li th:each="r : ${c.replies}" class="comment-item comment-reply">
+              <div class="comment-head">
+                <span class="avatar avatar-sm" aria-hidden="true"><img th:if="${r.avatarUrl != null}" th:src="${r.avatarUrl}" alt=""><span th:unless="${r.avatarUrl != null}" th:text="${r.initials}">GR</span></span>
+                <a th:href="@{/users/{u}(u=${r.username})}" th:text="${r.display}"></a>
+                <span class="comment-badge" th:if="${r.isOwner}">Owner</span>
+                <span class="comment-when" th:text="${r.when}"></span>
+                <button type="button" class="secondary-button danger-button comment-delete" th:if="${r.canDelete}" th:attr="data-comment-id=${r.id}">Delete</button>
+              </div>
+              <p class="comment-body" th:text="${r.body}"></p>
+            </li>
+          </ul>
+        </li>
+      </ul>
     </section>
 
     <dialog id="attributes-dialog" class="modal" aria-labelledby="attributes-title">
@@ -222,6 +279,27 @@
           <dd th:text="${unavailable.whenEnd != null} ? ${#strings.toString(unavailable.whenEnd)} : 'No return date set'"></dd></div>
       </dl>
       <form method="dialog" class="modal-actions"><button class="secondary-button" type="submit">Close</button></form>
+    </dialog>
+
+    <dialog id="photos-dialog" class="modal modal-wide" aria-labelledby="photos-title" th:if="${canEdit and isOwner}">
+      <h2 id="photos-title">Manage photos</h2>
+      <p class="field-hint">Up to 10 photos, 5 MB each (JPG, PNG, GIF or WebP). The cover photo is the one shown in listings.</p>
+      <div id="photo-grid" class="photo-grid" aria-live="polite"></div>
+      <p class="field-error" id="photos-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" id="photos-add">Add photos</button>
+        <button class="primary-button" type="button" id="photos-done">Done</button>
+      </div>
+    </dialog>
+
+    <dialog id="delete-dialog" class="modal" aria-labelledby="delete-title" th:if="${(canEdit and isOwner) or (isAdmin == true)}">
+      <h2 id="delete-title">Delete this vehicle?</h2>
+      <p>This permanently removes the vehicle, its photos and its request history. It cannot be undone. If you only want to stop renters for now, use <strong>Make unavailable</strong> instead.</p>
+      <p class="field-error" id="delete-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-cancel>Cancel</button>
+        <button class="primary-button danger-button" type="button" id="delete-confirm">Delete permanently</button>
+      </div>
     </dialog>
 
     <dialog id="unavailable-dialog" class="modal" aria-labelledby="unavailable-title" th:if="${sOwnerRentable}">
@@ -289,6 +367,10 @@
           <label for="edit-description">Description</label>
           <textarea id="edit-description" name="description" rows="5" th:text="${vehicle.description}"></textarea>
           <p class="field-error" id="description-error" hidden></p>
+        </div>
+        <div class="field">
+          <label>Photos</label>
+          <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos>Edit photos</button>
         </div>
         <fieldset class="field attribute-editor">
           <legend>Attributes <span class="field-hint">(up to 10)</span></legend>

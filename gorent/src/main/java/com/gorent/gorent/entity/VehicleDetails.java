@@ -14,5 +14,8 @@ public record VehicleDetails(
         String category,
         Integer ownershipYear,
         BigDecimal baseDailyPrice,
-        VehicleStatus vehicleStatus) {
+        VehicleStatus vehicleStatus,
+        String cityName,
+        String landmark,
+        Long cityId) {
 }

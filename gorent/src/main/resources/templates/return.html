@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Return vehicle | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/rental.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='return-requests')}"></th:block>
+
+  <main class="container">
+    <p class="breadcrumb"><a th:href="@{/return-requests}">Rentals</a> <span aria-hidden="true">/</span> Return</p>
+
+    <section class="page-heading">
+      <p class="eyebrow">RETURN OR EXTEND</p>
+      <h1 th:text="${request.vehicleName}">Vehicle</h1>
+      <p class="subtitle" th:if="${request.rentalStatus == 'ACTIVE' and request.viewerIsRenter}">
+        Your rental ends on <strong th:text="${#temporals.format(request.endDate, 'd MMM yyyy')}"></strong>.
+        Choose to keep the vehicle longer, or to hand it back.</p>
+      <p class="subtitle" th:unless="${request.rentalStatus == 'ACTIVE' and request.viewerIsRenter}">This rental cannot be returned or extended from here right now.</p>
+    </section>
+
+    <div class="rr-detail" th:if="${request.rentalStatus == 'ACTIVE' and request.viewerIsRenter}">
+      <section class="rr-panel">
+        <h2>Extend</h2>
+        <p class="rr-hint">Ask the owner to let you keep the vehicle for more days. The owner accepts or declines.</p>
+        <div th:if="${request.extensionEnd != null}">
+          <p class="ok-note" th:text="${'You already asked to extend until ' + #temporals.format(request.extensionEnd, 'd MMM yyyy') + '. Waiting for the owner.'}"></p>
+          <button class="secondary-button" type="button" data-action="ext-cancel" th:data-id="${request.id}">Cancel the extension request</button>
+        </div>
+        <form id="extend-form" class="rr-form" novalidate th:if="${request.extensionEnd == null}"
+              th:data-id="${request.id}" th:data-end="${request.endDate}" th:data-price="${request.dailyPrice}">
+          <div>
+            <label for="new-end-date">New end date</label>
+            <input type="date" id="new-end-date" th:min="${minExtendDate}" required>
+            <p id="extend-summary" class="rr-hint"></p>
+          </div>
+          <p id="extend-error" class="rr-error" role="alert" hidden></p>
+          <div><button class="primary-button" type="submit">Ask to extend</button></div>
+        </form>
+      </section>
+
+      <section class="rr-panel">
+        <h2 th:text="${returnLabel}">Return</h2>
+        <p class="rr-hint" th:if="${returnKind == 'EARLY'}" th:text="${'You are returning ' + returnDiff + (returnDiff == 1 ? ' day' : ' days') + ' before the end date. The owner may set an early-return fee, or forgive it.'}"></p>
+        <p class="rr-hint" th:if="${returnKind == 'LATE'}" th:text="${'You are ' + returnDiff + (returnDiff == 1 ? ' day' : ' days') + ' past the end date. The owner may set a late fee, or forgive it.'}"></p>
+        <p class="rr-hint" th:if="${returnKind == 'ON_TIME'}">You are returning on the end date. The owner confirms once they have the vehicle.</p>
+        <form id="return-form" class="rr-form" novalidate
+              th:data-id="${request.id}" th:data-city="${request.city}" th:data-lat="${request.pickupLat}" th:data-lon="${request.pickupLon}">
+          <div>
+            <label for="pickup-map">Return point <span class="rr-hint">Click the map or drag the pin. Selected: <span id="pickup-text">—</span></span></label>
+            <div id="pickup-map" class="pick-map"></div>
+            <p><button id="use-my-location" class="secondary-button" type="button">Use my location</button></p>
+            <input type="hidden" id="pickup-lat"><input type="hidden" id="pickup-lon">
+          </div>
+          <p id="return-error" class="rr-error" role="alert" hidden></p>
+          <div><button class="primary-button" type="submit" th:text="${returnLabel}">Return</button>
+            <a class="secondary-button" th:href="@{/rent-request/{id}(id=${request.id})}">Back</a></div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

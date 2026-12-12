@@ -29,7 +29,8 @@ import com.gorent.gorent.repository.VehicleRepository;
 public class VehicleImageService {
 
     public static final int MAX_FILES_PER_REQUEST = 5;
-    public static final long MAX_FILE_SIZE_BYTES = 2L * 1024 * 1024; // 2MB
+    public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024; // 5MB
+    public static final int MAX_IMAGES_PER_VEHICLE = 10;
 
     private enum ImageType {
         JPEG("jpg", MediaType.IMAGE_JPEG),
@@ -85,6 +86,11 @@ public class VehicleImageService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found");
         }
 
+        if (images.countByVehicleId(vehicleId) + files.size() > MAX_IMAGES_PER_VEHICLE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A vehicle can have at most " + MAX_IMAGES_PER_VEHICLE + " photos. Remove some first.");
+        }
+
         // Validate everything first, so nothing is written if one file is bad.
         List<ImageType> types = new ArrayList<>();
         for (MultipartFile file : files) {
@@ -93,7 +99,7 @@ public class VehicleImageService {
             }
             if (file.getSize() > MAX_FILE_SIZE_BYTES) {
                 throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE,
-                        "Each image must be at most 2 MB");
+                        "Each image must be at most 5 MB");
             }
             types.add(detectType(file));
         }
@@ -172,6 +178,65 @@ public class VehicleImageService {
             }
         }
         return true;
+    }
+
+    public record ImageInfo(Long imageId, String url, boolean thumbnail) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<ImageInfo> list(Long vehicleId) {
+        return images.findByVehicleIdOrderByThumbnailDesc(vehicleId).stream()
+                .map(i -> new ImageInfo(i.getImageId(), "/vehicle-images/" + i.getImagePath(),
+                        Boolean.TRUE.equals(i.getThumbnail())))
+                .toList();
+    }
+
+    /** Removes one photo (row and file). The vehicle must keep at least one photo; a new cover is chosen if needed. */
+    @Transactional
+    public void delete(Long vehicleId, Long imageId) {
+        VehicleImage image = images.findById(imageId)
+                .filter(i -> i.getVehicle().getId().equals(vehicleId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found"));
+        List<VehicleImage> all = images.findByVehicleIdOrderByThumbnailDesc(vehicleId);
+        if (all.size() <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A vehicle needs at least one photo. Add another photo first, then remove this one.");
+        }
+        boolean wasCover = Boolean.TRUE.equals(image.getThumbnail());
+        Path file = root.resolve(image.getImagePath()).normalize();
+        images.delete(image);
+        images.flush();
+        if (wasCover) {
+            all.stream().filter(i -> !i.getImageId().equals(imageId)).findFirst().ifPresent(i -> {
+                i.setThumbnail(true);
+                images.save(i);
+            });
+        }
+        if (file.startsWith(root)) {
+            deleteQuietly(List.of(file));
+        }
+    }
+
+    @Transactional
+    public void makeCover(Long vehicleId, Long imageId) {
+        List<VehicleImage> all = images.findByVehicleIdOrderByThumbnailDesc(vehicleId);
+        if (all.stream().noneMatch(i -> i.getImageId().equals(imageId))) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found");
+        }
+        for (VehicleImage i : all) {
+            i.setThumbnail(i.getImageId().equals(imageId));
+        }
+        images.saveAll(all);
+    }
+
+    /** Deletes every stored file of a vehicle (the rows go with the vehicle). */
+    public void deleteFiles(Long vehicleId) {
+        List<Path> files = new ArrayList<>();
+        for (VehicleImage i : images.findByVehicleIdOrderByThumbnailDesc(vehicleId)) {
+            Path p = root.resolve(i.getImagePath()).normalize();
+            if (p.startsWith(root)) files.add(p);
+        }
+        deleteQuietly(files);
     }
 
     private static void deleteQuietly(List<Path> paths) {

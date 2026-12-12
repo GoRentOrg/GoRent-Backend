@@ -33,3 +33,5 @@ build/
 .vscode/
 
 src/main/resources/static/assets/**
+# GoRent: keep the logo and example images (needed for deploys)
+!src/main/resources/static/assets/**

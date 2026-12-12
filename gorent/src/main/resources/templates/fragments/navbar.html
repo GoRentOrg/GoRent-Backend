@@ -16,10 +16,11 @@
            data-i18n-aria-label="nav.openMenu">
     <script th:replace="~{fragments/navbar :: navbarScript}"></script>
     <script th:src="@{/js/i18n.js}"></script>
+    <script th:src="@{/js/notifications.js}" defer></script>
 
-    <header class="bar" dir="rtl">
+    <header class="bar">
         <a class="brand" th:href="@{/}">
-            <img class="navbar-logo" th:src="@{/assets/logo.svg}">
+            <img class="navbar-logo" th:src="@{/assets/gorent-logo.svg}">
         </a>
 
         <!-- On a computer this wrapper disappears from the layout (display: contents).
@@ -30,8 +31,8 @@
                    th:aria-current="${activePage == 'dashboard'} ? 'page'">Dashboard</a>
                 <a class="nav-btn" th:href="@{/browse}" data-i18n="nav.browse"
                    th:aria-current="${activePage == 'browse'} ? 'page'">Browse</a>
-                <a class="nav-btn" th:href="@{/search}" data-i18n="nav.search"
-                   th:aria-current="${activePage == 'search'} ? 'page'">Search</a>
+                <a class="nav-btn" th:href="@{/map}"
+                   th:aria-current="${activePage == 'map'} ? 'page'">Map</a>
                 <a class="nav-btn" th:href="@{/rent-requests}" data-i18n="nav.rentRequests"
                    th:aria-current="${activePage == 'rent-requests'} ? 'page'">Rent Requests</a>
                 <a class="nav-btn" th:href="@{/return-requests}" data-i18n="nav.returnRequests"
@@ -55,9 +56,7 @@
                     <span class="when-light">🌙</span>
                 </label>
                 <button class="icon-btn" type="button" title="Switch language"
-                        data-i18n-title="nav.switchLanguage" data-lang-toggle>EN</button>
-            </div>
-
+                        data-i18n-title="nav.switchLanguage" data-lang-toggle>عربي</button>
              <!-- Logout must be a POST. th:action adds the CSRF token automatically. -->
                 <form th:action="@{/logout}" method="post">
                     <button class="icon-btn" type="submit" title="Log out" aria-label="Log out"
@@ -71,6 +70,7 @@
                         </svg>
                     </button>
                 </form>
+            </div>
         </div>
 
         <!-- Three lines, shown on phones only -->
@@ -96,9 +96,9 @@
     <script th:replace="~{fragments/navbar :: navbarScript}"></script>
     <script th:src="@{/js/i18n.js}"></script>
 
-    <header class="bar bar--auth" dir="rtl">
+    <header class="bar bar--auth">
         <a class="brand" th:href="@{/}">
-            <img class="navbar-logo" th:src="@{/assets/logo.svg}">
+            <img class="navbar-logo" th:src="@{/assets/gorent-logo.svg}">
         </a>
 
         <div class="tools">
@@ -108,7 +108,7 @@
                 <span class="when-light">🌙</span>
             </label>
             <button class="icon-btn" type="button" title="Switch language"
-                    data-i18n-title="nav.switchLanguage" data-lang-toggle>EN</button>
+                    data-i18n-title="nav.switchLanguage" data-lang-toggle>عربي</button>
         </div>
     </header>
 </th:block>
@@ -143,9 +143,10 @@
         <symbol id="i-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m12 2 1.5 3.2 3.4.8.4 3.2 3 2.8-3 2.7-.4 3.3-3.4.8L12 22l-1.5-3.2-3.4-.8-.4-3.3-3-2.7 3-2.8.4-3.2 3.4-.8L12 2Z"></path></symbol>
     </svg>
  
+    <script th:src="@{/js/i18n.js}"></script>
     <header class="navbar site-header">
         <div class="shell header-inner">
-            <a aria-label="GoRent Home" class="brand" href="/" th:href="@{/}"><img class="navbar-logo" th:src="@{/assets/logo.svg}" width="36" height="36" alt=""><span>GoRent</span><span class="ksa">KSA</span></a>
+            <a aria-label="GoRent Home" class="brand" href="/" th:href="@{/}"><img class="navbar-logo" th:src="@{/assets/gorent-logo.svg}" alt=""><span>GoRent</span><span class="ksa">KSA</span></a>
             <nav aria-label="Main navigation" class="nav-links" id="site-navigation">
                 <a href="/#fleet" th:href="@{/#fleet}">Explore Vehicles</a>
                 <a href="/#how-it-works" th:href="@{/#how-it-works}">How It Works</a>
@@ -155,6 +156,7 @@
             </nav>
             <div class="nav-actions">
                 <button aria-label="Toggle Theme" class="icon-action" data-theme-toggle="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-sun"></use></svg></button>
+                <button aria-label="Switch language" class="icon-action" data-lang-toggle="" type="button" style="width:auto;padding:0 12px">عربي</button>
                 <a class="site-btn ghost login-link" href="/login" th:href="@{/login}">Log In</a>
                 <a class="site-btn primary-button signup-link" href="/register" th:href="@{/register}">Register</a>
                 <button aria-controls="site-navigation" aria-expanded="false" aria-label="Menu" class="icon-action menu-button" data-menu-button="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-menu"></use></svg></button>
@@ -172,21 +174,31 @@
 <script th:fragment="navbarScript">
     (function () {
         var theme = document.getElementById('theme');
+        if (!theme) return;
+        var root = document.documentElement;
 
+        // The theme is kept under several names (older pages used their own), so read any of them
         try {
-            var saved = localStorage.getItem('theme');
+            var saved = localStorage.getItem('theme') || localStorage.getItem('gorent-theme') || localStorage.getItem('gorent_theme');
             if (saved) {
                 theme.checked = saved === 'light';
             }
         } catch (e) { /* storage blocked: keep the default theme */ }
 
-        document.addEventListener('change', function (event) {
-            if (event.target !== theme) {
-                return;
-            }
+        // Tell every page stylesheet too (they use html[data-theme="light"])
+        function apply() {
+            var value = theme.checked ? 'light' : 'dark';
+            root.dataset.theme = value;
             try {
-                localStorage.setItem('theme', theme.checked ? 'light' : 'dark');
+                localStorage.setItem('theme', value);
+                localStorage.setItem('gorent-theme', value);
+                localStorage.setItem('gorent_theme', value);
             } catch (e) { /* storage blocked: the switch still works for this page */ }
+        }
+        apply();
+
+        document.addEventListener('change', function (event) {
+            if (event.target === theme) apply();
         });
     })();
 </script>

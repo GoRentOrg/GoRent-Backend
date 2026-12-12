@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/css/registration.css" th:href="@{/css/registration.css}">
   <link rel="stylesheet" th:href="@{/css/navbar.css}">
   <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 <body>
   <!-- Minimal Header: Logo + Language + Theme Only (Thymeleaf Fragment) -->
@@ -108,6 +109,16 @@
               <div class="input-feedback"></div>
             </div>
 
+            <div class="app-input-group terms-agree">
+              <label class="terms-label">
+                <input type="checkbox" id="agree-terms" name="agreeTerms" required>
+                <span>I have read and agree to the
+                  <a th:href="@{/terms-of-service}" href="/terms-of-service" target="_blank" rel="noopener">Terms of Service</a>
+                  and the <a th:href="@{/privacy-policy}" href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+              </label>
+              <div class="input-feedback" id="agree-terms-feedback" style="color:#EF4444" hidden>Please accept the Terms of Service to continue.</div>
+            </div>
+
             <button type="submit" id="step-1-submit-btn" class="app-btn-primary" data-i18n="reg.step1.submit">
               Register
             </button>
@@ -165,7 +176,7 @@
         <section id="step-3-panel" class="step-panel" aria-labelledby="step-3-heading">
           <div class="step-intro">
             <h2 id="step-3-heading" data-i18n="reg.step3.heading">3. Finish Registration</h2>
-            <p data-i18n="reg.step3.desc">Provide your personal details, city and street, and account password.</p>
+            <p data-i18n="reg.step3.desc">Provide your personal details, phone number, city and account password.</p>
           </div>
 
           <form id="step-3-form" th:action="@{/api/account/register/finish}" th:method="post" method="post" novalidate>
@@ -214,25 +225,50 @@
               <div class="input-feedback"></div>
             </div>
 
+            <div class="app-input-group">
+              <label class="app-label" for="phone">Phone number</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="app-input"
+                placeholder="05XXXXXXXX"
+                autocomplete="tel"
+                inputmode="tel"
+                maxlength="16"
+                required
+              >
+              <div class="input-feedback"></div>
+              <small>Other users use this to contact you about vehicles. You can hide it later in Settings.</small>
+            </div>
+
             <!-- Thymeleaf-populated City & Street (City filters Street; only Street ID is sent as location) -->
             <div class="location-section">
               <div class="location-header">
                 <span data-i18n="reg.location.heading">Location</span>
                 <span class="location-region-tag" data-i18n="reg.location.country">Saudi Arabia</span>
               </div>
+              <p class="rr-hint" style="margin:0 0 10px">Your region and city. Renters see this city on every vehicle you list.</p>
+              <div class="app-input-group">
+                <label class="app-label" for="region">Region</label>
+                <select id="region" class="app-input" data-region-for="city">
+                  <option value="">All regions</option>
+                  <option th:each="r : ${regions}" th:value="${r.id}" th:text="${r.name}"></option>
+                </select>
+              </div>
               <div class="form-grid-2">
                 <div class="app-input-group">
                   <label class="app-label" for="city" data-i18n="reg.city.label">City</label>
                   <select id="city" name="city" class="app-input" required>
                     <option value="" data-i18n="reg.city.placeholder">Select City</option>
-                    <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}"></option>
+                    <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}" th:attr="data-region-id=${city.regionId}"></option>
                   </select>
                   <div class="input-feedback"></div>
                 </div>
 
-                <div class="app-input-group">
+                <div class="app-input-group" style="display:none" aria-hidden="true">
                   <label class="app-label" for="street" data-i18n="reg.street.label">Street</label>
-                  <select id="street" name="location" class="app-input" disabled required>
+                  <select id="street" name="location" class="app-input" data-city-select="city" disabled>
                     <option value="" data-i18n="reg.street.placeholderFirst">Select City First</option>
                     <option th:each="street : ${streets}" th:value="${street.id}" th:text="${street.name}" th:attr="data-city-id=${street.cityId}"></option>
                   </select>
@@ -295,6 +331,9 @@
   <footer th:replace="~{fragments/footer :: footer}" class="app-footer"></footer>
 
   <!-- Script (Self-Contained) -->
+  <script th:src="@{/js/terms-agree.js}"></script>
+  <script src="/js/region-filter.js" th:src="@{/js/region-filter.js}" defer></script>
+  <script src="/js/auto-street.js" th:src="@{/js/auto-street.js}" defer></script>
   <script type="module" src="/js/registration.js" th:src="@{/js/registration.js}"></script>
 </body>
 </html>

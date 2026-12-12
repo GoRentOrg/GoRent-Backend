@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import com.gorent.gorent.entity.Vehicle;
 import com.gorent.gorent.entity.VehicleDetails;
+import com.gorent.gorent.entity.VehicleMapPin;
 import com.gorent.gorent.entity.VehicleSummary;
 
 @Repository
@@ -23,12 +24,35 @@ public interface VehicleRepository
 
     @Query("""
         SELECT new com.gorent.gorent.entity.VehicleDetails(
-            v.id, v.owner.id, v.owner.username, v.description, v.model, v.make, v.category.name, v.ownershipYear, v.baseDailyPrice, v.vehicleStatus
+            v.id, o.id, o.username, v.description, v.model, v.make, v.category.name, v.ownershipYear, v.baseDailyPrice, v.vehicleStatus,
+            COALESCE(vc.name, oc.name), v.landmark, COALESCE(vc.id, oc.id)
         )
         FROM Vehicle v
+        JOIN v.owner o
+        LEFT JOIN v.street vs LEFT JOIN vs.city vc
+        LEFT JOIN o.street os LEFT JOIN os.city oc
         WHERE v.id = :id
         """)
     Optional<VehicleDetails> findDetailsById(Long id);
+
+    @Query("""
+        SELECT new com.gorent.gorent.entity.VehicleMapPin(
+            v.id, v.make, v.model, v.category.name, v.baseDailyPrice,
+            COALESCE(vc.name, oc.name), v.landmark,
+            (
+                SELECT MIN(i.imagePath)
+                FROM VehicleImage i
+                WHERE i.vehicle.id = v.id AND i.thumbnail IS TRUE
+            )
+        )
+        FROM Vehicle v
+        JOIN v.owner o
+        LEFT JOIN v.street vs LEFT JOIN vs.city vc
+        LEFT JOIN o.street os LEFT JOIN os.city oc
+        WHERE v.vehicleStatus IN :statuses
+        ORDER BY v.id
+        """)
+    List<VehicleMapPin> findMapPins(Collection<Vehicle.VehicleStatus> statuses);
 
     @Query("""
         SELECT new com.gorent.gorent.entity.VehicleSummary(
@@ -85,4 +109,6 @@ public interface VehicleRepository
     List<VehicleSummary> findSummariesByOwnerIdAndVehicleStatusIn(@Param("uid") Long userId, Collection<Vehicle.VehicleStatus> inStatuses);
 
     Long countByOwnerIdAndVehicleStatus(Long userId, Vehicle.VehicleStatus statues);
+
+    List<Vehicle> findByOwnerId(Long ownerId);
 }

@@ -1,14 +1,14 @@
-/.gitignore
-
-AI-context.txt
+# Project documents (kept locally, not tracked)
+*.pdf
 
 # Build output
 target/
 build/
 *.class
 
-# Project documents (kept locally, not tracked)
-*.pdf
+# Maven
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
 
 # IDE
 .idea/
@@ -28,9 +28,17 @@ Thumbs.db
 
 # Logs
 *.log
+/_backup-before-search-merge/
+/_backup-before-vehicle-location/
+/_backup-before-no-street/
+/_backup-before-no-reg-location/
+/_backup-before-owner-city/
+/_render/
 
-# Claude Code session files (never commit)
-.claude/
-.mcp.json
+cloudflared.exe
+gorent/data/
+*.old
 
-uploads/
+cloudflared.exe
+gorent/data/
+*.old

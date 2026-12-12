@@ -134,27 +134,84 @@
   };
   const vehicleName = v => [first(v.brand,v.make,v.manufacturer),first(v.model,v.vehicleModel)].filter(Boolean).join(' ') || first(v.name,v.title,'Vehicle');
   const emptyNote = (node, message) => { node.replaceChildren(); const p=document.createElement('p');p.className='info-message';p.textContent=message;node.append(p); };
-  const showVehicle = (v, node) => {
-    const item = document.createElement('div'); item.className='dashboard-vehicle';
-    const desc = document.createElement('div'); const title=document.createElement('strong');title.textContent=vehicleName(v);const line=document.createElement('small');line.textContent=brandStatus(v).replaceAll('_',' ');desc.append(title,line);item.append(desc);
+  const el = (tag, cls, txt) => { const n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; };
+  const money = v => 'SAR ' + Number(v||0).toLocaleString('en',{maximumFractionDigits:2});
+  const timeLeft = d => d == null ? '' : d > 0 ? d + (d === 1 ? ' day left' : ' days left') : d === 0 ? 'Ends today' : 'Overdue by ' + (-d) + (d === -1 ? ' day' : ' days');
+  const carCard = v => {
+    const item = el('div','dashboard-vehicle dv-card');
+    const media = el('div','dv-media');
+    if (v.thumbnailURL) { const img=document.createElement('img'); img.src=urlAt(v.thumbnailURL); img.alt=''; img.loading='lazy'; media.append(img); }
+    else media.append(el('span','dv-noimg','No photo'));
+    const body = el('div','dv-body');
+    const top = el('div','dv-top');
+    top.append(el('strong',null,[v.make,v.model].filter(Boolean).join(' ') || 'Vehicle'));
+    const st = brandStatus(v);
+    top.append(el('span','dv-status dv-'+st.toLowerCase(), st === 'NOT_RENTABLE' ? 'UNAVAILABLE' : st));
+    body.append(top);
+    body.append(el('small',null,[v.category, v.year, v.dailyPrice != null ? money(v.dailyPrice)+' / day' : null].filter(Boolean).join(' · ')));
+    if (v.attributes && v.attributes.length) {
+      const chips = el('div','dv-chips');
+      v.attributes.slice(0,6).forEach(a => chips.append(el('span','dv-chip', a.name + ': ' + a.value)));
+      body.append(chips);
+    }
+    if (v.rental) {
+      const r = v.rental;
+      const box = el('div','dv-rental');
+      const by = el('div',null,'Rented by '); const byA = document.createElement('a'); byA.href = urlAt('/users/' + encodeURIComponent(r.renterUsername)); byA.textContent = r.renterUsername; by.append(byA); box.append(by);
+      box.append(el('div','dv-days'+(r.daysLeft != null && r.daysLeft < 0 ? ' dv-overdue':''), timeLeft(r.daysLeft) + (r.endDate ? ' (ends ' + r.endDate + ')' : '')));
+      if (r.rentalStatus === 'RETURN_PENDING') box.append(el('div',null,'Return requested - confirm it and set any fee'));
+      else if (r.extensionEnd) box.append(el('div',null,'Extension requested until ' + r.extensionEnd));
+      else if (r.daysLeft != null && r.daysLeft < 0) box.append(el('div',null,'Overdue: you decide any late fee when it is returned (or forgive it)'));
+      const ra = document.createElement('a'); ra.href = urlAt('/rent-request/' + r.requestId); ra.textContent = 'Manage rental'; box.append(ra);
+      body.append(box);
+    }
+    const links = el('div','dv-links');
     const id=first(v.vehicleId,v.vehicle_id,v.id);
-    if (id !== undefined && /^\d+$/.test(String(id))) {const a=document.createElement('a');a.href=urlAt('/browse/'+encodeURIComponent(String(id)));a.textContent='View'; item.append(a);}
-    node.append(item);
+    if (id !== undefined && /^\d+$/.test(String(id))) {const a=document.createElement('a');a.href=urlAt('/vehicle/'+encodeURIComponent(String(id)));a.textContent='View';links.append(a);}
+    body.append(links);
+    item.append(media, body);
+    return item;
+  };
+  const rentingCard = r => {
+    const item = el('div','dashboard-vehicle dv-card');
+    const media = el('div','dv-media');
+    if (r.thumbnailURL) { const img=document.createElement('img'); img.src=urlAt(r.thumbnailURL); img.alt=''; img.loading='lazy'; media.append(img); }
+    else media.append(el('span','dv-noimg','No photo'));
+    const body = el('div','dv-body');
+    const top = el('div','dv-top'); top.append(el('strong',null,r.vehicleName), el('span','dv-status dv-rented', r.rentalStatus === 'RETURN_PENDING' ? 'RETURN PENDING' : 'RENTING'));
+    body.append(top);
+    body.append(el('small',null,'Owner: ' + r.ownerUsername + ' · ' + r.startDate + ' to ' + r.endDate + ' · ' + money(r.cost)));
+    body.append(el('div','dv-days'+(r.daysLeft != null && r.daysLeft < 0 ? ' dv-overdue':''), timeLeft(r.daysLeft)));
+    const links = el('div','dv-links');
+    const a=document.createElement('a'); a.href=urlAt('/rent-request/'+r.requestId); a.textContent='Details'; links.append(a);
+    if (r.rentalStatus === 'ACTIVE') { const b=document.createElement('a'); b.href=urlAt('/return/'+r.requestId); b.textContent='Return or extend'; links.append(b); }
+    body.append(links);
+    item.append(media, body);
+    return item;
   };
   async function loadDashboard() {
     const root=$('[data-dashboard]'); if (!root) return;
     const containers = ['dashboard-all','dashboard-rented','dashboard-rentable','dashboard-unavailable'].map(id => document.getElementById(id));
     try {
-      const [rawUser,rawVehicles] = await Promise.all([apiFetch('/api/account'),apiFetch('/api/account/vehicles')]);
+      const [rawUser,dash] = await Promise.all([apiFetch('/api/account'),apiFetch('/api/dashboard')]);
       const user=unwrap(rawUser) || {};
       const name=first(user.fullName,user.full_name, [first(user.firstName,user.first_name),first(user.lastName,user.last_name)].filter(Boolean).join(' '),user.nickname,user.username,'there');
       text('dashboard-name',name); text('dashboard-username',first(user.username,user.userName));
-      const vehicles=listOf(rawVehicles);
+      const vehicles=dash.owned || [], renting=dash.renting || [];
       const groups={RENTED:[],RENTABLE:[],NOT_RENTABLE:[]};
       vehicles.forEach(v => {const status=brandStatus(v); if(groups[status])groups[status].push(v);});
-      text('dashboard-count',vehicles.length);text('rented-count',groups.RENTED.length);text('rentable-count',groups.RENTABLE.length);text('unavailable-count',groups.NOT_RENTABLE.length);
+      text('dashboard-count',vehicles.length);text('rented-count',groups.RENTED.length + renting.length);text('rentable-count',groups.RENTABLE.length);text('unavailable-count',groups.NOT_RENTABLE.length);
       const sets=[vehicles,groups.RENTED,groups.RENTABLE,groups.NOT_RENTABLE];
-      containers.forEach((node,i)=>{node.replaceChildren(); if (!sets[i].length) emptyNote(node,i===0?'You have not added a vehicle yet.':'No vehicles in this category.'); else sets[i].forEach(v=>showVehicle(v,node));});
+      containers.forEach((node,i)=>{
+        node.replaceChildren();
+        if (i === 1) {
+          if (groups.RENTED.length) { node.append(el('h3','dv-sub','Rented out by me')); groups.RENTED.forEach(v=>node.append(carCard(v))); }
+          if (renting.length) { node.append(el('h3','dv-sub','Vehicles I am renting')); renting.forEach(r=>node.append(rentingCard(r))); }
+          if (!groups.RENTED.length && !renting.length) emptyNote(node,'No rented vehicles right now.');
+          return;
+        }
+        if (!sets[i].length) emptyNote(node,i===0?'You have not added a vehicle yet.':'No vehicles in this category.'); else sets[i].forEach(v=>node.append(carCard(v)));
+      });
     } catch(e) { containers.forEach(node=>emptyNote(node,e.message));text('dashboard-count','—'); }
   }
   async function loadProfile() {

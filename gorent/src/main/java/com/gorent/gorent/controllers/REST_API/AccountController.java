@@ -45,8 +45,14 @@ public class AccountController {
     private final UserService userService;
     private final SessionService sessionService;
     private final AuthService authService;
+    private final com.gorent.gorent.repository.UserRepository userRepository;
+    private final com.gorent.gorent.repository.VehicleRepository vehicleRepository;
 
-    public AccountController(UserService userService, SessionService sessionService, AuthService authService) {
+    public AccountController(UserService userService, SessionService sessionService, AuthService authService,
+            com.gorent.gorent.repository.UserRepository userRepository,
+            com.gorent.gorent.repository.VehicleRepository vehicleRepository) {
+        this.userRepository = userRepository;
+        this.vehicleRepository = vehicleRepository;
         this.userService = userService;
         this.sessionService = sessionService;
         this.authService = authService;
@@ -157,8 +163,9 @@ public class AccountController {
     @PostMapping("/change-email")
     public ResponseEntity<Void> changeEmail(@Valid @RequestBody ChangeEmailRequest cer, Authentication auth,
             HttpServletRequest request) {
-        userService.changeUsersEmail(Long.parseLong(auth.getName()), cer.getNewEmail(), cer.getPassword());
+        Long otpId = userService.changeUsersEmail(Long.parseLong(auth.getName()), cer.getNewEmail(), cer.getPassword());
         var session = request.getSession(false);
+        session.setAttribute(Constants.Session.Attributes.OTP_ID, otpId);
         session.setAttribute(Constants.Session.Attributes.NEW_EMAIL, cer.getNewEmail());
         return ResponseEntity.ok().build();
     }
@@ -179,5 +186,35 @@ public class AccountController {
     @GetMapping("/get-data")
     public ResponseEntity<UserData> getUserData(Authentication auth) {
         return ResponseEntity.ok(userService.getUserData(Long.parseLong(auth.getName())));
+    }
+
+    /** Basic info about the logged-in user (used by the dashboard header). */
+    @GetMapping
+    public ResponseEntity<java.util.Map<String, Object>> me(Authentication auth) {
+        var u = userRepository.findById(Long.parseLong(auth.getName()))
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "User not found"));
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("username", u.getUsername());
+        m.put("firstName", u.getFirstName());
+        m.put("lastName", u.getLastName());
+        m.put("fullName", u.getFirstName() + " " + u.getLastName());
+        m.put("email", u.getEmail());
+        return ResponseEntity.ok(m);
+    }
+
+    /** All vehicles owned by the logged-in user, with their status (dashboard lists). */
+    @GetMapping("/vehicles")
+    public ResponseEntity<java.util.List<java.util.Map<String, Object>>> myVehicles(Authentication auth) {
+        var out = new java.util.ArrayList<java.util.Map<String, Object>>();
+        for (var v : vehicleRepository.findByOwnerId(Long.parseLong(auth.getName()))) {
+            var m = new java.util.LinkedHashMap<String, Object>();
+            m.put("vehicleId", v.getId());
+            m.put("make", v.getMake());
+            m.put("model", v.getModel());
+            m.put("vehicleStatus", v.getVehicleStatus().name());
+            out.add(m);
+        }
+        return ResponseEntity.ok(out);
     }
 }

@@ -30,7 +30,7 @@ public class StreetConstants {
     }
     
     public synchronized void refresh() {
-        List<StreetDetails> all = List.copyOf(repository.findAllDetails());
+        List<StreetDetails> all = repository.findAllDetails().stream().filter(s -> !"Not specified".equals(s.name())).toList();
 
         Map<Long, List<StreetDetails>> byCityId = all.stream()
                 .collect(Collectors.collectingAndThen(

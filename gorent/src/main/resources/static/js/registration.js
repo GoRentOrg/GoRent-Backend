@@ -79,7 +79,7 @@ const TRANSLATIONS = {
     'reg.otp.resend': 'Resend',
     'reg.cancel': 'Cancel',
     'reg.step3.heading': '3. Finish Registration',
-    'reg.step3.desc': 'Provide your personal details, city and street, and account password.',
+    'reg.step3.desc': 'Provide your personal details, phone number, city and account password.',
     'reg.fname.label': 'First Name',
     'reg.fname.placeholder': 'First name',
     'reg.lname.label': 'Last Name',
@@ -193,7 +193,7 @@ const TRANSLATIONS = {
     'reg.otp.resend': 'إعادة الإرسال',
     'reg.cancel': 'إلغاء',
     'reg.step3.heading': '3. إكمال التسجيل',
-    'reg.step3.desc': 'أدخل بياناتك الشخصية، المدينة والشارع، وكلمة المرور.',
+    'reg.step3.desc': 'أدخل بياناتك الشخصية ورقم الهاتف والمدينة وكلمة المرور.',
     'reg.fname.label': 'الاسم الأول',
     'reg.fname.placeholder': 'الاسم الأول',
     'reg.lname.label': 'اسم العائلة',
@@ -281,6 +281,9 @@ function resolveInitialLanguage() {
   const urlLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
   if (urlLang) return urlLang;
 
+  const sharedLang = normalizeLang(localStorage.getItem('lang')); // the navbar language button (i18n.js)
+  if (sharedLang) return sharedLang;
+
   const cookieLang = normalizeLang(readCookie(LANG_STORAGE_KEY));
   if (cookieLang) return cookieLang;
 
@@ -324,6 +327,7 @@ function applyLanguageDirection(language) {
 
 function applyStaticTranslations(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
+    if (el.closest('footer, .app-navbar')) return; // the shared footer and navbar are translated by i18n.js
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key, null, lang);
   });
@@ -691,6 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fnameInput = document.getElementById('fname');
   const lnameInput = document.getElementById('lname');
   const dobInput = document.getElementById('dob');
+  const phoneInput = document.getElementById('phone');
   const citySelect = document.getElementById('city');
   const streetSelect = document.getElementById('street');
   const passwordInput = document.getElementById('password');
@@ -919,7 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  [usernameInput, emailInput, otpCodeInput, fnameInput, lnameInput, dobInput, citySelect, streetSelect, passwordInput]
+  [usernameInput, emailInput, otpCodeInput, fnameInput, lnameInput, dobInput, phoneInput, citySelect, streetSelect, passwordInput]
     .filter(Boolean)
     .forEach((el) => {
       const evt = el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input';
@@ -1091,8 +1096,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const fname = fnameInput ? fnameInput.value.trim() : '';
       const lname = lnameInput ? lnameInput.value.trim() : '';
       const dob = dobInput ? dobInput.value.trim() : '';
+      const phone = phoneInput ? phoneInput.value.trim() : '';
       const cityId = citySelect ? citySelect.value.trim() : '';
-      const streetId = streetSelect ? streetSelect.value.trim() : '';
+      let streetId = streetSelect ? streetSelect.value.trim() : '';
+      if (!streetId && cityId) {
+        // the street is not asked from the user: use one of the chosen city's streets
+        const fallback = allStreets.find((st) => st.cityId === String(cityId));
+        if (fallback) streetId = String(fallback.id);
+      }
       const password = passwordInput ? passwordInput.value : '';
 
       let valid = true;
@@ -1119,14 +1130,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      {
+        const digits = phone.replace(/[\s\-().]/g, '').replace(/^(\+966|00966|966)/, '').replace(/^0/, '');
+        if (!/^5\d{8}$/.test(digits) && !/^1[1-467]\d{7}$/.test(digits)) {
+          showFieldError(phoneInput, 'Enter a valid Saudi phone number, for example 0551234567.');
+          valid = false;
+        }
+      }
+
+      // The city is asked here; every vehicle the user lists shows this city.
+      const parsedStreetId = Number(streetId);
       if (!cityId) {
         showFieldError(citySelect, t('reg.err.city'));
         valid = false;
-      }
-
-      const parsedStreetId = Number(streetId);
-      if (!streetId || !Number.isInteger(parsedStreetId) || parsedStreetId <= 0) {
-        showFieldError(streetSelect, t('reg.err.street'));
+      } else if (!Number.isInteger(parsedStreetId) || parsedStreetId <= 0) {
+        showFieldError(citySelect, t('reg.err.street'));
         valid = false;
       }
 
@@ -1145,9 +1163,10 @@ document.addEventListener('DOMContentLoaded', () => {
         fname,
         lname,
         password,
-        location: parsedStreetId,
         dob,
+        phone,
       };
+      payload.location = parsedStreetId;
 
       try {
         const { data } = await apiRequest('/api/account/register/finish', {
@@ -1183,4 +1202,11 @@ window.addEventListener('popstate', () => {
 window.addEventListener('pageshow', () => {
   initTheme();
   initLanguage();
+});
+
+// The navbar language button is handled by i18n.js (which runs first); keep this page's own texts in step with it.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('[data-lang-toggle]')) return;
+  const lang = normalizeLang(document.documentElement.getAttribute('lang'));
+  if (lang) applyLanguage(lang);
 });

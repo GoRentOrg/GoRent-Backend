@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title>Settings | GoRent</title>
+
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <link rel="stylesheet" th:href="@{/css/shared.css}">
+  <link rel="stylesheet" th:href="@{/css/browse.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/rental.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script th:src="@{/js/gorent-map.js}" defer></script>
+  <script th:src="@{/js/region-filter.js}" defer></script>
+  <script th:src="@{/js/settings.js}" defer></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+</head>
+
+<body>
+  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='settings')}"></th:block>
+
+  <main class="container">
+    <section class="page-heading">
+      <p class="eyebrow">ACCOUNT</p>
+      <h1>Settings</h1>
+      <p id="account-line" class="subtitle" role="status">Loading your account…</p>
+    </section>
+
+    <div class="st-layout">
+      <nav class="st-nav" aria-label="Settings sections">
+        <button type="button" class="st-tab active" data-tab="profile">Profile</button>
+        <button type="button" class="st-tab" data-tab="privacy">Privacy</button>
+        <button type="button" class="st-tab" data-tab="account">Account and Security</button>
+      </nav>
+
+      <div class="st-content">
+        <!-- PROFILE -->
+        <section class="rr-panel st-pane" id="pane-profile">
+          <h2>Profile</h2>
+          <div class="st-avatar-row">
+            <div class="profile-avatar" id="st-avatar" aria-hidden="true"><img th:if="${myAvatarUrl != null}" th:src="${myAvatarUrl}" alt="" class="avatar-img"><span th:unless="${myAvatarUrl != null}" th:text="${myInitials}">GR</span></div>
+            <div>
+              <p class="rr-hint">Profile picture (JPG, PNG or GIF, up to 5 MB)</p>
+              <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/gif" hidden>
+              <button type="button" class="secondary-button" id="avatar-pick">Upload picture</button>
+              <button type="button" class="secondary-button danger-button" id="avatar-remove" th:if="${myAvatarUrl != null}">Remove picture</button>
+              <p class="field-error" id="avatar-error" role="alert" hidden></p>
+            </div>
+          </div>
+          <form id="profile-form" class="rr-form" novalidate>
+            <div class="st-row2">
+              <label>First name <input id="p-fname" type="text" th:value="${me.firstName}" maxlength="50"></label>
+              <label>Last name <input id="p-lname" type="text" th:value="${me.lastName}" maxlength="50"></label>
+            </div>
+            <label>Nickname
+              <span class="st-inline"><input id="p-nick" type="text" th:value="${me.nickname}" maxlength="50" placeholder="Optional">
+              <button type="button" class="danger-button" id="p-nick-del">Delete</button></span></label>
+            <label>Phone number
+              <span class="st-inline"><input id="p-phone" type="tel" dir="ltr" th:value="${me.phone}" maxlength="16" placeholder="05XXXXXXXX">
+              <button type="button" class="danger-button" id="p-phone-del">Delete</button></span>
+              <span class="rr-hint">Needed so renters and owners can talk about a vehicle.</span></label>
+            <label>Date of birth <input id="p-dob" type="date" th:value="${me.dob}"></label>
+            <label>Region
+              <select id="p-region" data-region-for="p-city">
+                <option value="">All regions</option>
+                <option th:each="r : ${regions}" th:value="${r.id}" th:text="${r.name}"></option>
+              </select></label>
+            <div class="st-row2">
+              <label>City
+                <select id="p-city">
+                  <option value="">Not set</option>
+                  <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}" th:attr="data-region-id=${c.regionId}"></option>
+                </select></label>
+              <label style="display:none">Street
+                <select id="p-street">
+                  <option th:each="s : ${streets}" th:value="${s.id}" th:text="${s.name}" th:attr="data-city-id=${s.cityId}" th:selected="${s.id == me.streetId}"></option>
+                </select></label>
+            </div>
+            <p id="profile-error" class="rr-error" role="alert" hidden></p>
+            <p id="profile-ok" class="ok-note" hidden>Saved.</p>
+            <div><button class="primary-button" type="submit">Save</button></div>
+          </form>
+        </section>
+
+        <!-- PRIVACY -->
+        <section class="rr-panel st-pane" id="pane-privacy" hidden>
+          <h2>Privacy</h2>
+          <p class="rr-hint">Choose what other members can see on your public profile.</p>
+          <div id="privacy-rows"></div>
+          <p id="privacy-note" class="ok-note" hidden></p>
+          <div><button class="primary-button" type="button" id="privacy-save">Save</button></div>
+        </section>
+
+        <!-- ACCOUNT AND SECURITY -->
+        <section class="rr-panel st-pane" id="pane-account" hidden>
+          <h2>Account and Security</h2>
+
+          <div class="switch-row">
+            <span><strong>Two-factor authentication</strong><br><span class="rr-hint">Ask for an emailed code every time you log in.</span></span>
+            <button type="button" class="secondary-button" id="toggle-2fa">Enable</button>
+          </div>
+          <p id="twofa-note" class="ok-note" hidden></p>
+
+          <h3 class="st-h3">Change password</h3>
+          <form id="password-form" class="rr-form" novalidate>
+            <label>Current password <input id="current-password" type="password" autocomplete="current-password" required></label>
+            <label>New password <input id="new-password" type="password" autocomplete="new-password" required>
+              <span class="rr-hint">8 to 64 characters with a lowercase letter, an uppercase letter, a digit and a symbol.</span></label>
+            <p id="password-error" class="rr-error" role="alert" hidden></p>
+            <p id="password-ok" class="ok-note" hidden>Password changed.</p>
+            <div><button class="primary-button" type="submit">Change password</button></div>
+          </form>
+
+          <h3 class="st-h3">Change email</h3>
+          <p class="rr-hint" id="email-current"></p>
+          <form id="email-form" class="rr-form" novalidate>
+            <label>New email <input id="new-email" type="email" autocomplete="email" required></label>
+            <label>Your password <input id="email-password" type="password" autocomplete="current-password" required></label>
+            <p id="email-error" class="rr-error" role="alert" hidden></p>
+            <div><button class="primary-button" type="submit">Send verification code</button></div>
+          </form>
+          <form id="email-code-form" class="rr-form" novalidate hidden>
+            <label>6-digit code sent to the new email <input id="email-code" type="text" inputmode="numeric" maxlength="6" dir="ltr"></label>
+            <p id="email-code-error" class="rr-error" role="alert" hidden></p>
+            <p id="email-ok" class="ok-note" hidden>Email changed.</p>
+            <div><button class="primary-button" type="submit">Verify</button></div>
+          </form>
+
+          <h3 class="st-h3">Your data</h3>
+          <div><button type="button" class="secondary-button" id="get-data">Get my data</button></div>
+
+          <h3 class="st-h3">Delete account</h3>
+          <p class="rr-hint">Your account is scheduled for deletion. Log in again before it is removed to cancel. Vehicles that are currently rented must be returned first.</p>
+          <form id="delete-form" class="rr-form" novalidate>
+            <label>Your password <input id="delete-password" type="password" autocomplete="current-password"></label>
+            <p id="delete-error" class="rr-error" role="alert" hidden></p>
+            <div><button class="danger-button" type="submit">Delete account</button></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+
+</html>

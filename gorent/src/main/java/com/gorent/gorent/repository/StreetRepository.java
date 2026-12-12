@@ -26,4 +26,6 @@ public interface StreetRepository extends JpaRepository<Street, Long> {
         WHERE s.id = :id
         """)
     Optional<StreetDetails> findDetailsById(Long id);
+
+    Optional<Street> findFirstByName(String name);
 }

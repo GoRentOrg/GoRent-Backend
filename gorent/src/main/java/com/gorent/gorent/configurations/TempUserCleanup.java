@@ -20,6 +20,6 @@ public class TempUserCleanup {
     @Scheduled (fixedRate = 10 * 60 * 1000)   // every 10 minutes
     @Transactional 
     public void removeAbandoned() {
-        tempUserRepository.deleteExpired(LocalDateTime.now());
+        tempUserRepository.deleteExpired(java.time.Instant.now());
     }
 }

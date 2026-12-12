@@ -193,6 +193,9 @@ function resolveInitialLanguage() {
   const urlLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
   if (urlLang) return urlLang;
 
+  const sharedLang = normalizeLang(localStorage.getItem('lang')); // the navbar language button (i18n.js)
+  if (sharedLang) return sharedLang;
+
   const cookieLang = normalizeLang(readCookie(LANG_STORAGE_KEY));
   if (cookieLang) return cookieLang;
 
@@ -236,6 +239,7 @@ function applyLanguageDirection(language) {
 
 function applyStaticTranslations(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
+    if (el.closest('footer, .app-navbar')) return; // the shared footer and navbar are translated by i18n.js
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key, null, lang);
   });
@@ -876,4 +880,11 @@ window.addEventListener('popstate', () => {
 window.addEventListener('pageshow', () => {
   initTheme();
   initLanguage();
+});
+
+// The navbar language button is handled by i18n.js (which runs first); keep this page's own texts in step with it.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('[data-lang-toggle]')) return;
+  const lang = normalizeLang(document.documentElement.getAttribute('lang'));
+  if (lang) applyLanguage(lang);
 });

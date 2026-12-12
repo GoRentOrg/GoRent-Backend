@@ -252,6 +252,7 @@
     const link = document.createElement('a');
     link.className = 'vehicle-card-link';
     link.href = config.detailsUrl + encodeURIComponent(vehicle.id);
+    link.textContent = vehicle.make + ' ' + vehicle.model;
 
     const media = document.createElement('div');
     media.className = 'vehicle-card-media';
@@ -270,7 +271,10 @@
     body.className = 'vehicle-card-body';
 
     const owner = text('p', 'vehicle-card-owner', 'Listed by ');
-    owner.append(text('span', '', vehicle.username));
+    const ownerLink = text('a', 'vehicle-card-owner-link', vehicle.username);
+    ownerLink.href = '/users/' + encodeURIComponent(vehicle.username);
+    ownerLink.title = 'View ' + vehicle.username + "'s profile";
+    owner.append(ownerLink);
 
     const price = text('p', 'vehicle-card-price');
     const formatted = formatPrice(vehicle.baseDailyPrice);
@@ -279,13 +283,12 @@
 
     body.append(
       text('p', 'vehicle-card-category', vehicle.categoryName),
-      text('h3', 'vehicle-card-title', vehicle.make + ' ' + vehicle.model),
+      (() => { const h = text('h3', 'vehicle-card-title'); h.append(link); return h; })(),
       owner,
       price
     );
 
-    link.append(media, body);
-    card.append(link);
+    card.append(media, body);
     return card;
   }
 

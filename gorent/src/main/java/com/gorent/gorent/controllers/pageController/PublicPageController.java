@@ -19,6 +19,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class PublicPageController {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.gorent.gorent.repository.RegionRepository regionRepository;
+
     private final LocationService locationService;
     private final AuthService authService;
     private final SessionService sessionService;
@@ -35,8 +38,19 @@ public class PublicPageController {
         this.userService = userService;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.gorent.gorent.services.VehicleFinder vehicleFinder;
+
     @GetMapping ("/")
-    public String basePage(){
+    public String basePage(Model model){
+        if (sessionService.hasRole(Constants.Session.Roles.BASIC_USER))
+            return "redirect:/dashboard"; // already logged in
+        try { // the newest rentable vehicles, shown to visitors in place of sample cards
+            var page = vehicleFinder.find(new com.gorent.gorent.services.VehicleFinder.Filter(null, null, null, null, null, null, "newest"), 1);
+            model.addAttribute("featured", page.getContent().stream().limit(3).toList());
+        } catch (RuntimeException e) {
+            model.addAttribute("featured", java.util.List.of());
+        }
         return "index";
     }
 
@@ -50,6 +64,7 @@ public class PublicPageController {
         }
         model.addAttribute("cities", cityConstants.all());
         model.addAttribute("streets", streetConstants.all());
+        model.addAttribute("regions", regionRepository.findAllByOrderByNameAsc());
         return "registration";
     }
 

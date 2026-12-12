@@ -16,6 +16,7 @@
     <script defer="" src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
     <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}" />
     <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}" />
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 
 <body>
@@ -29,9 +30,7 @@
                     <h1>Terms of Service <span class="blue">/ شروط الخدمة</span></h1>
                     <p>Read the service rules for GoRent accounts, vehicle listings, rental requests, returns, personal
                         information and acceptable use.</p>
-                    <div class="legal-meta"><span>Service area: Saudi Arabia</span><span>Effective date: <b
-                                class="placeholder">[Policy effective date]</b></span><span>Contact: <b
-                                class="placeholder">[Support email]</b></span></div>
+                    <div class="legal-meta"><span>Service area: Saudi Arabia</span><span>Effective date: <b>12 December 2026</b></span><span>Contact: <b><a href="/about#contact" th:href="@{/about#contact}">Contact page</a></b></span></div>
                 </div>
                 <button class="site-btn secondary-button" data-print="" type="button"><svg aria-hidden="true"
                         class="icon">
@@ -56,7 +55,7 @@
                 <div class="side-box secondary">
                     <h2>Questions about these terms?</h2>
                     <p>For a question about a rental or policy, use the support contact shown by GoRent.</p>
-                    <p style="margin-top:8px;color:var(--primary-color)">[Support email]</p>
+                    <p style="margin-top:8px;color:var(--primary-color)"><a href="/about#contact" th:href="@{/about#contact}">Contact page</a></p>
                 </div>
             </aside>
             <article class="legal-doc">
@@ -95,7 +94,7 @@
                     </div>
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
                             <use href="#i-info"></use>
-                        </svg> <span>Account verification details: [Additional eligibility checks, if adopted].</span>
+                        </svg> <span>Your email address is verified with a one-time code when you register.</span>
                     </div>
                 </section>
                 <section class="legal-section" id="sec-2">
@@ -111,8 +110,7 @@
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Listing Information</h3>
-                            <p>Provide the vehicle make, model, category, VIN/serial number, ownership year,
-                                registration information and at least one image.</p>
+                            <p>Provide the vehicle make, model, category, ownership year, daily price, a short description, its attributes and at least one photo. The vehicle is shown in the city of your account.</p>
                         </div>
                         <div class="legal-tile">
                             <div class="tile-icon"><svg aria-hidden="true" class="icon">
@@ -193,20 +191,19 @@
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Service Fees</h3>
-                            <p>[GoRent platform fee or commission policy]</p>
+                            <p>GoRent does not charge a platform fee or commission. The daily price is set by the vehicle owner.</p>
                         </div>
                         <div class="legal-tile">
                             <div class="tile-icon"><svg aria-hidden="true" class="icon">
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Deposits and Payment</h3>
-                            <p>[Security deposit, payment and refund policy]</p>
+                            <p>GoRent does not take payments or hold deposits. The owner and renter arrange payment, any deposit and any refund between themselves.</p>
                         </div>
                     </div>
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
                             <use href="#i-info"></use>
-                        </svg> <span>Insurance coverage, if offered: [Insurance provider, coverage and
-                            exclusions].</span></div>
+                        </svg> <span>GoRent does not provide insurance. Owners and renters are responsible for any insurance a vehicle needs.</span></div>
                 </section>
                 <section class="legal-section" id="sec-5">
                     <div class="section-heading"><span class="section-number">05</span>
@@ -221,8 +218,7 @@
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Driver Requirements</h3>
-                            <p>Only people legally entitled to drive the vehicle should operate it. Additional driver
-                                rules: [Approved driver policy].</p>
+                            <p>Only people legally entitled to drive the vehicle should operate it. The renter must hold a valid driving licence and may not let anyone else drive the vehicle without the owner's agreement.</p>
                         </div>
                         <div class="legal-tile">
                             <div class="tile-icon"><svg aria-hidden="true" class="icon">
@@ -244,7 +240,7 @@
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
                             <use href="#i-info"></use>
                         </svg> <span>If an accident or safety issue occurs, follow the applicable official procedures.
-                            GoRent incident reporting or support: [Incident and assistance policy].</span></div>
+                            Tell the vehicle owner as soon as possible, and contact the GoRent team through the <a href="/about#contact" th:href="@{/about#contact}">Contact page</a>.</span></div>
                 </section>
                 <section class="legal-section" id="sec-6">
                     <div class="section-heading"><span class="section-number">06</span>
@@ -280,8 +276,7 @@
                     </div>
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
                             <use href="#i-info"></use>
-                        </svg> <span>Fees for early returns, extensions or delays: [Applicable charges and calculation
-                            rules].</span></div>
+                        </svg> <span>Fees for early returns, extensions or delays are set by the vehicle owner when the return is confirmed, and the owner may choose to forgive them.</span></div>
                 </section>
                 <section class="legal-section" id="sec-7">
                     <div class="section-heading"><span class="section-number">07</span>
@@ -317,7 +312,7 @@
                     </div>
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
                             <use href="#i-info"></use>
-                        </svg> <span>Additional prohibited conduct or penalties: [Approved acceptable-use rules].</span>
+                        </svg> <span>Misuse may lead to a warning, a temporary suspension or the removal of the account and its listings.</span>
                     </div>
                 </section>
                 <section class="legal-section" id="sec-8">
@@ -333,7 +328,7 @@
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Reporting a Concern</h3>
-                            <p>Report suspected misuse using the contact route provided by GoRent: [Reporting method].
+                            <p>Report suspected misuse using the contact route provided by GoRent: the <a href="/about#contact" th:href="@{/about#contact}">Contact page</a>.
                             </p>
                         </div>
                         <div class="legal-tile">
@@ -341,14 +336,14 @@
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Possible Account Restrictions</h3>
-                            <p>[Rules for warnings, temporary suspension, permanent bans and review of listings].</p>
+                            <p>Depending on how serious the misuse is, GoRent may warn a user, suspend an account for a period, permanently ban it, or remove a listing that breaks these terms.</p>
                         </div>
                         <div class="legal-tile">
                             <div class="tile-icon"><svg aria-hidden="true" class="icon">
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Appeals and Reviews</h3>
-                            <p>[Account review, appeal and reinstatement process].</p>
+                            <p>A user who believes an action was a mistake can ask the GoRent team to review it through the <a href="/about#contact" th:href="@{/about#contact}">Contact page</a>. The team may reinstate the account or listing if the review finds the action was not justified.</p>
                         </div>
                     </div>
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
@@ -384,12 +379,12 @@
                                     <use href="#i-check"></use>
                                 </svg></div>
                             <h3>Disputes and Support</h3>
-                            <p>[Support contact and dispute-resolution procedure].</p>
+                            <p>Owners and renters should first try to settle a disagreement directly. If that fails, contact the GoRent team through the <a href="/about#contact" th:href="@{/about#contact}">Contact page</a>.</p>
                         </div>
                     </div>
                     <div class="legal-note" style="margin-top:14px"><svg aria-hidden="true" class="icon">
                             <use href="#i-info"></use>
-                        </svg> <span>Last updated: [Policy effective date]. Any revised policy must be made available to
+                        </svg> <span>Last updated: 12 December 2026. Any revised policy must be made available to
                             users before it takes effect.</span></div>
                 </section>
             </article>
@@ -397,7 +392,7 @@
         <section class="legal-bottom" id="contact">
             <div class="shell legal-bottom-inner">
                 <div><strong>Have questions about GoRent's terms?</strong>
-                    <p>Contact: <span class="placeholder">[Support email]</span></p>
+                    <p>Contact: <a href="/about#contact" th:href="@{/about#contact}">Contact page</a></p>
                 </div>
                 <div><a class="site-btn secondary-button" href="/privacy-policy" th:href="@{/privacy-policy}">View
                         Privacy Policy <svg aria-hidden="true" class="icon xs">

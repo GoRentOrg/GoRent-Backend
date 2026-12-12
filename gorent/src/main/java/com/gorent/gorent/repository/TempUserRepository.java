@@ -25,5 +25,5 @@ public interface TempUserRepository extends JpaRepository<TempUser, Long> {
     // scheduled sweep: registrations that were never verified
     @Modifying
     @Query("DELETE FROM TempUser t WHERE t.expireAt < :now")
-    int deleteExpired(@Param("now") LocalDateTime now);
+    int deleteExpired(@Param("now") java.time.Instant now);
 }

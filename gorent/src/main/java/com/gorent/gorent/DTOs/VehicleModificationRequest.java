@@ -22,24 +22,29 @@ public class VehicleModificationRequest {
     private Long category;
 
     @Size(max = 50, message = "Must be at most 50 characters")
-    @Pattern(regexp = "(?s).*\\S.*", message = "Must not be blank")
+    @Pattern(regexp = "^(?=.*\\p{L})(?!.*(.)\\1{3,})[\\p{L}\\p{N}][\\p{L}\\p{N} .+/\\-]{1,49}$", message = "Use letters and numbers only (2 to 50 characters, at least one letter, no repeated characters)")
     private String make;
 
     @Size(max = 50, message = "Must be at most 50 characters")
-    @Pattern(regexp = "(?s).*\\S.*", message = "Must not be blank")
+    @Pattern(regexp = "^(?=.*\\p{L})(?!.*(.)\\1{3,})[\\p{L}\\p{N}][\\p{L}\\p{N} .+/\\-]{1,49}$", message = "Use letters and numbers only (2 to 50 characters, at least one letter, no repeated characters)")
     private String model;
     
-    @Min(value = 1900, message = "Year must be 1900 or later")
+    @Min(value = 1980, message = "Year must be 1980 or later")
     @MaxCurrentYear
     private Integer ownershipYear;
     
-    @DecimalMin(value = "0.00", inclusive = true, message = "Must be greater than 0")
-    @DecimalMax(value = "999999.00", inclusive = true, message = "Must be less than 999999.00")
+    @DecimalMin(value = "20.00", inclusive = true, message = "The daily price must be at least SAR 20")
+    @DecimalMax(value = "5000.00", inclusive = true, message = "The daily price must be at most SAR 5,000")
     @Digits(integer = 6, fraction = 2, message = "Up to 6 digits and 2 decimal places")
     private BigDecimal baseDailyPrice;
 
     @Size(max = 1024, message = "Must be at most 1024 characters")
     private String description;
+
+    private Long location;
+
+    @Size(max = 100, message = "The landmark must be at most 100 characters")
+    private String landmark;
 
     private List<@NotNull(message = "Remove ID must not be null") Long> remove;
 
@@ -48,11 +53,13 @@ public class VehicleModificationRequest {
     public VehicleModificationRequest(
             @NotNull(message = "id cannot be empty") @PositiveOrZero(message = "id must not be negative") Long id,
             Long category,
-            @Size(max = 50, message = "Must be at most 50 characters") @Pattern(regexp = "(?s).*\\S.*", message = "Must not be blank") String make,
-            @Size(max = 50, message = "Must be at most 50 characters") @Pattern(regexp = "(?s).*\\S.*", message = "Must not be blank") String model,
-            @Min(value = 1900, message = "Year must be 1900 or later") Integer ownershipYear,
-            @DecimalMin(value = "0.00", inclusive = true, message = "Must be greater than 0") @DecimalMax(value = "999999.00", inclusive = true, message = "Must be less than 999999.00") @Digits(integer = 6, fraction = 2, message = "Up to 6 digits and 2 decimal places") BigDecimal baseDailyPrice,
+            @Size(max = 50, message = "Must be at most 50 characters") @Pattern(regexp = "^(?=.*\\p{L})(?!.*(.)\\1{3,})[\\p{L}\\p{N}][\\p{L}\\p{N} .+/\\-]{1,49}$", message = "Use letters and numbers only (2 to 50 characters, at least one letter, no repeated characters)") String make,
+            @Size(max = 50, message = "Must be at most 50 characters") @Pattern(regexp = "^(?=.*\\p{L})(?!.*(.)\\1{3,})[\\p{L}\\p{N}][\\p{L}\\p{N} .+/\\-]{1,49}$", message = "Use letters and numbers only (2 to 50 characters, at least one letter, no repeated characters)") String model,
+            @Min(value = 1980, message = "Year must be 1980 or later") Integer ownershipYear,
+            @DecimalMin(value = "20.00", inclusive = true, message = "The daily price must be at least SAR 20") @DecimalMax(value = "5000.00", inclusive = true, message = "The daily price must be at most SAR 5,000") @Digits(integer = 6, fraction = 2, message = "Up to 6 digits and 2 decimal places") BigDecimal baseDailyPrice,
             @Size(max = 1024, message = "Must be at most 1024 characters") String description,
+            Long location,
+            @Size(max = 100, message = "The landmark must be at most 100 characters") String landmark,
             List<@NotNull(message = "Remove ID must not be null") Long> remove,
             List<@NotNull(message = "Add item must not be null") @Valid VehicleAttributeDTO> add) {
         this.id = id;
@@ -62,8 +69,18 @@ public class VehicleModificationRequest {
         this.ownershipYear = ownershipYear;
         this.baseDailyPrice = baseDailyPrice;
         this.description = description;
+        this.location = location;
+        this.landmark = landmark;
         this.remove = remove;
         this.add = add;
+    }
+
+    public String getLandmark() {
+        return landmark;
+    }
+
+    public Long getLocation() {
+        return location;
     }
 
     public Long getId() {

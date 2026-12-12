@@ -25,15 +25,23 @@ public class FinishRegistrationRequest {
     @Size(min = 2, max = 50, message = "Nickname must be between 3 and 100 characters")
     private String lname;
 
-    @NotNull
-    @PositiveOrZero
-    private Long location;
+    @jakarta.validation.constraints.NotNull(message = "Please choose your city")
+    @jakarta.validation.constraints.Positive
+    private Long location; // street id; the street itself is picked automatically from the chosen city
 
     // Date of birth
     @NotNull(message = "Date of birth is required")
     @AgeRange(min = 18, max = 120)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dob;
+
+    @NotBlank(message = "Phone number is required")
+    @Size(min = 6, max = 16, message = "Phone number must be between 6 and 16 characters")
+    @SaudiPhone(mobileOnly = false, message = "Phone number must be from Saudi Arabia")
+    private String phone;
+
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
     public String getPassword() {
         return password;

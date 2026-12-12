@@ -42,9 +42,16 @@ public class UserService {
     private final StreetRepository streetRepo;
     private final AuthService authService;
     private final VehicleService vehicleService;
+    private final com.gorent.gorent.repository.RentRequestRepository rentRepo;
+
+    /** How long an account stays locked (and can still be saved) before it is really deleted. */
+    @org.springframework.beans.factory.annotation.Value("${app.delete-pending-minutes:1}")
+    private int deletePendingMinutes = 1;
 
     public UserService(UserRepository userRepo, TempUserRepository tempUserRepo, PasswordEncoder passwordEncoder,
-            StreetRepository streetRepo, AuthService authService, VehicleService vehicleService) {
+            StreetRepository streetRepo, AuthService authService, VehicleService vehicleService,
+            com.gorent.gorent.repository.RentRequestRepository rentRepo) {
+        this.rentRepo = rentRepo;
         this.userRepo = userRepo;
         this.tempUserRepo = tempUserRepo;
         this.passwordEncoder = passwordEncoder;
@@ -117,8 +124,13 @@ public class UserService {
                 finRegReq.getFname(),
                 finRegReq.getLname(),
                 passwordEncoder.encode(finRegReq.getPassword()),
-                streetRepo.getReferenceById(finRegReq.getLocation()),
+                finRegReq.getLocation() != null
+                        ? streetRepo.getReferenceById(finRegReq.getLocation())
+                        : streetRepo.findFirstByName("Not specified")
+                                .orElseThrow(() -> new IllegalStateException("The default location is missing")),
                 finRegReq.getDob());
+        user.setPhone(com.gorent.gorent.DTOs.SaudiPhoneValidator.toE164(finRegReq.getPhone()));
+        user.setShowPhone(true); // so renters and owners can contact each other; changeable in Settings > Privacy
         Long userID = userRepo.save(user).getId();
         tempUserRepo.delete(tempUser);
         return userID;
@@ -128,7 +140,11 @@ public class UserService {
         var user = userRepo.findByUsername(username);
 
         if (user.isEmpty() || !passwordMatches(user.get().getId(), user.get().getPasswordHash(), password))
-            throw new IllegalStateException("Incorrect username or password");
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED, "Incorrect username or password");
+
+        if (user.get().getAccountStatus() == User.AccountStatus.DELETION_PENDING)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    "This account was deleted and is being removed. Please register a new account in a minute.");
 
         return new ShortUserInfo(user.get().getId(), user.get().getUsername(), user.get().getEmail(), null, user.get().getTwoFactorEnabled());
     }
@@ -166,11 +182,17 @@ public class UserService {
         if (vehicleService.amountOfRentedVehicleOfUser(userId) != 0)
             throw new DeletionException("Some vehicles are still rented");
 
-        if (!passwordMatches(userId, password, user.getPasswordHash()))
+        if (rentRepo.existsByRenterIdAndRentalStatusIn(userId, java.util.List.of(
+                com.gorent.gorent.entity.RentRequest.RentalStatus.CONFIRMED,
+                com.gorent.gorent.entity.RentRequest.RentalStatus.ACTIVE,
+                com.gorent.gorent.entity.RentRequest.RentalStatus.RETURN_PENDING)))
+            throw new DeletionException("You are still renting a vehicle. Return it first");
+
+        if (!passwordMatches(userId, user.getPasswordHash(), password))
             throw new ResourceNotFoundException("User", userId);
 
         user.setAccountStatus(User.AccountStatus.DELETION_PENDING);
-        user.setLockedUntil(LocalDateTime.now().plusMinutes(Constants.Defaults.DEFAULT_DELETE_PENDING_TIME_IN_MINUTES));
+        user.setLockedUntil(LocalDateTime.now().plusMinutes(deletePendingMinutes));
 
         userRepo.save(user);
     }
@@ -189,7 +211,7 @@ public class UserService {
 
     public boolean passwordMatches(Long userId, String password) {
         Optional<UserSimple> user = userRepo.findSimpleById(userId);
-        return user.isPresent() && passwordMatches(userId, password, user.get().getPasswordHash());
+        return user.isPresent() && passwordMatches(userId, user.get().getPasswordHash(), password);
     }
 
     public boolean passwordMatches(Long userId, String currentPassword, String passwordToMatch){
@@ -221,7 +243,7 @@ public class UserService {
         else if (cupv.getDeleteNickname())
             user.setNickname(null);
         if (cupv.getPhoneNumber() != null && !cupv.getDeletePhoneNumber())
-            user.setPhone(cupv.getPhoneNumber());
+            user.setPhone(com.gorent.gorent.DTOs.SaudiPhoneValidator.toE164(cupv.getPhoneNumber()));
         else if (cupv.getDeletePhoneNumber())
             user.setPhone(null);
 
@@ -267,7 +289,7 @@ public class UserService {
         UserSimple user = userRepo.findSimpleById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
-        if (!passwordMatches(userId, password, user.getPasswordHash()))
+        if (!passwordMatches(userId, user.getPasswordHash(), password))
             throw new ResourceNotFoundException("User", userId);
 
         OtpInfo otpInfo = authService.createOTP(String.valueOf(userId), email, Otp.Purpose.EMAIL_CHANGE);
@@ -301,7 +323,7 @@ public class UserService {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
-        if (!passwordMatches(userId, currentPassword, user.getPasswordHash()))
+        if (!passwordMatches(userId, user.getPasswordHash(), currentPassword))
             throw new ResourceNotFoundException("User", userId);
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));

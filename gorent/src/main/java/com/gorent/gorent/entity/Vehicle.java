@@ -51,6 +51,24 @@ public class Vehicle {
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleAttribute> attributes = new ArrayList<>();
 
+    /** Where the vehicle is. Optional: older vehicles without one use their owner's street. */
+    @jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)
+    @jakarta.persistence.JoinColumn(name = "street_id")
+    private Street street;
+
+    /** Optional free text from the owner, e.g. "near Riyadh Park". */
+    @jakarta.persistence.Column(name = "landmark", length = 100)
+    private String landmark;
+
+    public String getLandmark() { return landmark; }
+    public void setLandmark(String landmark) { this.landmark = landmark; }
+
+    public Street getStreet() { return street; }
+    public void setStreet(Street street) { this.street = street; }
+
+    /** The street to use for this vehicle: its own, or else its owner's. */
+    public Street effectiveStreet() { return street != null ? street : owner.getStreet(); }
+
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleAvailabilityBlock> availabilityBlocks = new ArrayList<>();
 
