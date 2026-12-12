@@ -271,19 +271,17 @@
         <section class="section alt" id="walkthrough">
             <div class="shell">
                 <div class="video-box">
-                    <div class="video-preview">
-                        <div>
-                            <div class="play-icon"><svg aria-hidden="true" class="icon lg">
-                                    <use href="#i-play"></use>
-                                </svg></div>
-                            <h2>GoRent Walkthrough</h2>
-                            <p>[Introduction video — to be provided by the team]</p>
-                        </div>
+                    <div class="video-preview video-player">
+                        <video controls preload="metadata" playsinline poster="/video/gorent-demo-poster.jpg"
+                            th:poster="@{/video/gorent-demo-poster.jpg}" aria-label="GoRent walkthrough video">
+                            <source src="/video/gorent-demo.mp4" th:src="@{/video/gorent-demo.mp4}" type="video/mp4">
+                            Your browser does not support video.
+                        </video>
                     </div>
                     <div class="video-copy"><span class="badge">Video guide</span>
                         <h2>See How Renting Works</h2>
-                        <p>An introductory video will explain browsing, rental requests, owner approval and the return
-                            process. The media file will be added when the project video is available.</p><a
+                        <p>Watch a short walkthrough of browsing vehicles, listing your own, sending a rental request,
+                            owner approval and the return process.</p><a
                             class="site-btn secondary-button" href="#how-it-works">Read the Steps Instead <svg
                                 aria-hidden="true" class="icon xs">
                                 <use href="#i-arrow"></use>

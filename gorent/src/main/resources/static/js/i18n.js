@@ -405,6 +405,9 @@
     Object.assign(PHRASES_AR, {"This vehicle is currently rented. Its details cannot be changed until it is returned; you can still manage its photos.": "هذه المركبة مؤجرة حالياً. لا يمكن تغيير تفاصيلها حتى يتم إرجاعها، ويمكنك إدارة صورها."});
     Object.assign(PHRASES_AR, {"Latest listings": "أحدث الإعلانات", "The newest vehicles listed by owners on GoRent.": "أحدث المركبات التي عرضها الملّاك على GoRent.", "View vehicle": "عرض المركبة", "No vehicles are listed yet. Be the first to list one!": "لا توجد مركبات معروضة بعد. كن أول من يعرض مركبة!"});
     Object.assign(PHRASES_AR, {"Explore Vehicles": "استكشف المركبات"});
+    Object.assign(PHRASES_AR, {
+        "Watch a short walkthrough of browsing vehicles, listing your own, sending a rental request, owner approval and the return process.": "شاهد جولة قصيرة تشرح تصفّح المركبات وإضافة مركبتك وإرسال طلب الإيجار وموافقة المالك وعملية الإرجاع."
+    });
     var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية' };
     var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Yes': 'نعم', 'No': 'لا' };
     function partAr(part) {
