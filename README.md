@@ -35,18 +35,20 @@ Business logic lives in `services`, data access in `repository` (Spring Data JPA
 | Build | Maven (wrapper included) |
 | Hosting | Docker on Railway |
 
-## Run
+## Run locally (2 steps, nothing to configure)
 
-Requirements: JDK 25.
+1. Install the **JDK 25** (Temurin from https://adoptium.net).
+2. Double-click **`run-local.bat`** (Windows) or run `./run-local.sh` (Mac / Linux).
 
-```
-cd gorent
-./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev,mock"
-```
+The site opens at http://localhost:8080 after about 30 seconds. It uses a built-in in-memory database filled with demo users and sample vehicles, so you need no database server, no email account and no secrets. Everything resets when you stop it.
 
-Then open http://localhost:8080. The `mock` profile uses an in-memory database with demo data. Demo accounts (password `Demo@1234`): `ahmed_riyadh`, `sara_jeddah`, `khalid_dammam`, `noura_madinah`, `faisal_abha`, `lama_tabuk` and `demo_renter`.
+- **Demo login:** `ahmed_riyadh` / `Demo@1234` (also `sara_jeddah`, `khalid_dammam`, `noura_madinah`, `faisal_abha`, `lama_tabuk`, `demo_renter`).
+- **Email codes:** sign-up and login codes are not emailed in local mode. They are printed in the console window, between lines of `=====`.
+- **Admin features:** sign up with an email listed in `APP_ADMIN_EMAILS`, or set that variable before starting.
 
-Registration and login send a code by email. For local testing run Mailpit (`docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit`) and read the codes at http://localhost:8025. On Windows, `run-demo.bat` does the setup.
+Manual command (same thing): `cd gorent` then `./mvnw spring-boot:run "-Dspring-boot.run.profiles=mock,local"`.
+
+To run with real emails or a real MySQL database, use `run-demo.bat` / `run-mysql.bat` and see Configuration below.
 
 ## Configuration
 

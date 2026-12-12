@@ -28,6 +28,10 @@ public class EmailService {
     @Value("${app.mail.enabled:true}")
     private boolean mailEnabled;
 
+    // Local mode: print one-time codes in the console instead of sending email.
+    @Value("${app.mail.log-codes:false}")
+    private boolean logCodes;
+
     // Optional: send through Brevo's HTTPS API (works on hosts that block SMTP ports).
     @Value("${BREVO_API_KEY:}")
     private String brevoApiKey;
@@ -62,6 +66,9 @@ public class EmailService {
     @Async
     public void sendHtml(String to, String subject, String template,
             Map<String, Object> variables) {
+        if (logCodes && variables != null && variables.get("code") != null) {
+            log.warn("\n=====================================\n  GoRent code for {}:  {}\n=====================================", to, variables.get("code"));
+        }
         if (!mailEnabled) {
             return;
         }
