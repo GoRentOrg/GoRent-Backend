@@ -42,3 +42,5 @@ gorent/data/
 cloudflared.exe
 gorent/data/
 *.old
+
+gorent/uploads/
