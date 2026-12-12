@@ -25,7 +25,7 @@ public class SecurityConfig {
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                         .requestMatchers("/index.html", "/assets/**", "/css/**", "/js/**", "/vehicle-images/**", "/video/**", "/avatar/*").permitAll()
                         .requestMatchers("/vehicle/add").hasRole(Constants.Session.Roles.BASIC_USER)
-                        .requestMatchers("/", "/about", "/error", "/login", "/register", "/pp", "/terms", "/privacy-policy", "/terms-of-service", "/vehicle/*").permitAll()
+                        .requestMatchers("/", "/about", "/video-guide", "/error", "/login", "/register", "/pp", "/terms", "/privacy-policy", "/terms-of-service", "/vehicle/*").permitAll()
                         .requestMatchers("/api/logout", "/api/csrf", "/api/account/register/start",
                                 "/api/account/login", "/api/vehicle/get/**", "/api/vehicle/get-short/**")
                         .permitAll()

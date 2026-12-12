@@ -408,6 +408,11 @@
     Object.assign(PHRASES_AR, {
         "Watch a short walkthrough of browsing vehicles, listing your own, sending a rental request, owner approval and the return process.": "شاهد جولة قصيرة تشرح تصفّح المركبات وإضافة مركبتك وإرسال طلب الإيجار وموافقة المالك وعملية الإرجاع."
     });
+    Object.assign(PHRASES_AR, {
+        "Video Guide | GoRent": "دليل الفيديو | GoRent",
+        "GoRent Walkthrough": "جولة في GoRent",
+        "Walkthrough": "جولة تعريفية"
+    });
     var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية' };
     var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Yes': 'نعم', 'No': 'لا' };
     function partAr(part) {

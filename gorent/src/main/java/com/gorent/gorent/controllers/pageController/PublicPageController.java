@@ -85,6 +85,11 @@ public class PublicPageController {
         return "terms";
     }
 
+    @GetMapping ("/video-guide")
+    public String videoGuidePage() {
+        return "video-guide";
+    }
+
     @GetMapping ("/about")
     public String aboutPage(Model model){
         return "about";
