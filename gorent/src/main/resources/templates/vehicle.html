@@ -259,7 +259,8 @@
           <dt th:text="${a.name}"></dt>
           <dd th:if="${a.valueText != null}" th:text="${a.valueText}"></dd>
           <dd th:if="${a.valueText == null and a.valueNumber != null}"
-              th:text="${#strings.isEmpty(a.unit)} ? ${a.valueNumber} : |${a.valueNumber} ${a.unit}|"></dd>
+              th:with="num=${a.valueNumber.stripTrailingZeros().toPlainString()}"
+              th:text="${#strings.isEmpty(a.unit)} ? ${num} : |${num} ${a.unit}|"></dd>
           <dd th:if="${a.valueText == null and a.valueNumber == null}">—</dd>
         </div>
       </dl>

@@ -26,7 +26,7 @@
         <!-- On a computer this wrapper disappears from the layout (display: contents).
              On a phone it becomes the side panel. -->
         <div class="panel" id="panel">
-            <nav class="menu" dir="ltr" aria-label="Main">
+            <nav class="menu" aria-label="Main">
                 <a class="nav-btn" th:href="@{/dashboard}" data-i18n="nav.dashboard"
                    th:aria-current="${activePage == 'dashboard'} ? 'page'">Dashboard</a>
                 <a class="nav-btn" th:href="@{/browse}" data-i18n="nav.browse"

@@ -147,9 +147,10 @@
       }
       const uname = role === 'owner' ? r.renterUsername : r.ownerUsername;
       const who = (role === 'owner' ? 'Renter: ' : 'Owner: ') + '<a href="/users/' + encodeURIComponent(uname) + '">' + G.esc(uname) + '</a>';
+      const vlink = '/vehicle/' + encodeURIComponent(r.vehicleId); // the vehicle's own page
       const img = r.thumbnailURL ? '<img src="' + G.esc(r.thumbnailURL) + '" alt="" width="160" height="120" loading="lazy">' : '<div class="rr-noimg"></div>';
-      return '<li class="rr-card">' + img + '<div class="rr-body">' +
-        '<div class="rr-top"><h3>' + G.esc(r.vehicleName) + '</h3>' + badge(rentals && r.rentalStatus ? r.rentalStatus : r.status) + '</div>' +
+      return '<li class="rr-card"><a class="rr-thumb" href="' + vlink + '" tabindex="-1" aria-hidden="true">' + img + '</a><div class="rr-body">' +
+        '<div class="rr-top"><h3><a class="rr-vlink" href="' + vlink + '">' + G.esc(r.vehicleName) + '</a></h3>' + badge(rentals && r.rentalStatus ? r.rentalStatus : r.status) + '</div>' +
         '<p>' + who + ' · ' + G.esc(r.city) + '</p>' +
         '<p>' + fmt(r.startDate) + ' → ' + fmt(r.endDate) + ' · <strong>' + money(r.cost) + '</strong></p>' +
         (rentals && r.daysLeft != null && (r.rentalStatus === 'ACTIVE' || r.rentalStatus === 'RETURN_PENDING') ? '<p>' + (r.daysLeft > 0 ? r.daysLeft + (r.daysLeft === 1 ? ' day left' : ' days left') : r.daysLeft === 0 ? 'Ends today' : 'Overdue by ' + (-r.daysLeft) + (r.daysLeft === -1 ? ' day' : ' days')) + '</p>' : '') +
