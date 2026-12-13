@@ -101,6 +101,9 @@ body {
     gap: 12px;
 }
 
+/* Arabic: mirror the order of the button group (bell, theme, language, logout) */
+html[dir="rtl"] .tools { flex-direction: row-reverse; }
+
 /* ---------- Small square buttons (theme, language) ---------- */
 
 .icon-btn {
