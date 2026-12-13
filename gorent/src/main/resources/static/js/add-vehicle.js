@@ -10,17 +10,10 @@
   const show = (m) => { err.textContent = m || ''; err.hidden = !m; };
 
   // Common attributes come with ready-made choices; "Other" lets the owner type their own.
-  const PRESETS = {
-    'Seats': { options: ['2', '3', '4', '5', '6', '7', '8', '9'] },
-    'Transmission': { options: ['Automatic', 'Manual'] },
-    'Fuel type': { options: ['Petrol', 'Diesel', 'Hybrid', 'Electric'] },
-    'Color': { options: ['White', 'Black', 'Silver', 'Gray', 'Red', 'Blue', 'Green', 'Brown', 'Gold', 'Beige', 'Orange', 'Yellow'] },
-    'Doors': { options: ['2', '3', '4', '5'] },
-    'Drive': { options: ['FWD', 'RWD', 'AWD', '4WD'] },
-    'Mileage': { unit: 'km' },
-    'Engine': { unit: 'L' },
-    'Horsepower': { unit: 'hp' }
-  };
+  const catSel = document.getElementById('category');
+  const catName = () => (catSel.selectedOptions[0] ? catSel.selectedOptions[0].textContent : '');
+  let PRESETS = window.GR_PRESETS.forCategory(catName());
+
   const OTHER = '__other__';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -80,7 +73,26 @@
     rows.appendChild(line);
   }
   document.getElementById('attr-add').addEventListener('click', () => addRow());
-  addRow('Seats', '5', '', true); addRow('Transmission', 'Automatic', '', true);
+  addRow('Seats', PRESETS.Seats.start, '', true); addRow('Transmission', PRESETS.Transmission.start, '', true);
+
+  // Changing the category swaps the choices: a motorbike has 1-2 seats, no doors, engine size in cc, and so on.
+  let lastKind = PRESETS;
+  catSel.addEventListener('change', () => {
+    const next = window.GR_PRESETS.forCategory(catName());
+    if (next === lastKind) return;
+    PRESETS = next; lastKind = next;
+    Array.from(rows.children).forEach((line) => {
+      const pick = line.querySelector('.a-pick');
+      if (pick.value !== OTHER && !PRESETS[pick.value]) { line.remove(); return; } // e.g. Doors on a motorbike
+      if (pick.value === OTHER) return;
+      const p = PRESETS[pick.value];
+      const old = line.querySelector('.a-value').value;
+      pick.dispatchEvent(new Event('change'));            // rebuilds value choices and unit
+      const v = line.querySelector('.a-value');
+      if (v.tagName === 'SELECT' && Array.from(v.options).some((o) => o.value === old)) v.value = old;
+      else if (v.tagName === 'SELECT' && p.start) v.value = p.start;
+    });
+  });
 
   const MAX_PHOTOS = 5, MAX_BYTES = 5 * 1024 * 1024;
   let selected = [];

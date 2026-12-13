@@ -4,17 +4,10 @@
   // stay in the page, hidden; this layer shows ready-made choices and copies what the owner picks into them.
   const list = document.getElementById('attribute-rows');
   if (!list) return;
-  const PRESETS = {
-    'Seats': { options: ['2', '3', '4', '5', '6', '7', '8', '9'], numeric: true },
-    'Transmission': { options: ['Automatic', 'Manual'] },
-    'Fuel type': { options: ['Petrol', 'Diesel', 'Hybrid', 'Electric'] },
-    'Color': { options: ['White', 'Black', 'Silver', 'Gray', 'Red', 'Blue', 'Green', 'Brown', 'Gold', 'Beige', 'Orange', 'Yellow'] },
-    'Doors': { options: ['2', '3', '4', '5'], numeric: true },
-    'Drive': { options: ['FWD', 'RWD', 'AWD', '4WD'] },
-    'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'L', numeric: true },
-    'Horsepower': { unit: 'hp', numeric: true }
-  };
+  const catSel = document.getElementById('edit-category');
+  const catName = () => (catSel && catSel.selectedOptions[0] ? catSel.selectedOptions[0].textContent : '');
+  let PRESETS = window.GR_PRESETS.forCategory(catName());
+
   const FIXED = ['Seats', 'Transmission'];
   const OTHER = '__other__';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -115,6 +108,12 @@
   const enhanceAll = () => list.querySelectorAll('.attr-row:not(.enhanced)').forEach(build);
   enhanceAll();
   new MutationObserver(enhanceAll).observe(list, { childList: true });
+  if (catSel) catSel.addEventListener('change', () => {
+    const next = window.GR_PRESETS.forCategory(catName());
+    if (next === PRESETS) return;
+    PRESETS = next;
+    list.querySelectorAll('.attr-row').forEach(build); // choices follow the new category; saved values are kept
+  });
   const form = list.closest('form');
   if (form) form.addEventListener('reset', () => setTimeout(() => list.querySelectorAll('.attr-row').forEach(build), 0));
 })();

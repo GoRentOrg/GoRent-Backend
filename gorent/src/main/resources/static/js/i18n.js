@@ -716,14 +716,15 @@
  "[Privacy email address]": "[البريد الإلكتروني للخصوصية]",
  "Read the terms of use": "قراءة شروط الاستخدام"
 });
-    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية' };
-    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Yes': 'نعم', 'No': 'لا' };
+    Object.assign(PHRASES_AR, { "Semi-automatic": "نصف أوتوماتيك", "Chain": "سلسلة", "Belt": "سير", "Shaft": "عمود", "Payload": "الحمولة" });
+    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية', 'Payload': 'الحمولة' };
+    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Semi-automatic': 'نصف أوتوماتيك', 'Chain': 'سلسلة', 'Belt': 'سير', 'Shaft': 'عمود', 'Yes': 'نعم', 'No': 'لا' };
     var ATTR_COLORS = { 'Beige': 'بيج', 'Black': 'أسود', 'Blue': 'أزرق', 'Brown': 'بني', 'Gold': 'ذهبي', 'Gray': 'رمادي', 'Grey': 'رمادي', 'Green': 'أخضر', 'Orange': 'برتقالي', 'Red': 'أحمر', 'Silver': 'فضي', 'White': 'أبيض', 'Yellow': 'أصفر' };
     function valAr(v) {
         var m;
         if (ATTR_VALUES.hasOwnProperty(v)) return ATTR_VALUES[v];
         if (ATTR_COLORS.hasOwnProperty(v)) return ATTR_COLORS[v];
-        if ((m = v.match(/^([\d.,]+) (km|hp|L)$/))) return m[1] + ' ' + (m[2] === 'km' ? 'كم' : m[2] === 'hp' ? 'حصان' : 'لتر');
+        if ((m = v.match(/^([\d.,]+) (km|hp|L|cc|kg)$/))) return m[1] + ' ' + (m[2] === 'km' ? 'كم' : m[2] === 'hp' ? 'حصان' : m[2] === 'L' ? 'لتر' : m[2] === 'kg' ? 'كجم' : 'سي سي');
         return v;
     }
     function partAr(part) {
