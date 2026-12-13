@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const tr = (s) => (window.GoRentTr ? window.GoRentTr(s) : s);
+
   const G = window.GoRentMap;
   const meta = (name) => document.querySelector('meta[name="' + name + '"]')?.content || '';
   const API = '/api/rent-and-return';
@@ -102,21 +104,21 @@
       // the owner may explain why (optional)
       const box = document.getElementById('decline-reason');
       if (box) {
-        if (!window.confirm(a[1])) return;
+        if (!window.confirm(tr(a[1]))) return;
         body.reason = box.value.trim();
       } else {
-        const why = window.prompt('Reason for declining (optional). Press Cancel to keep the request.', '');
+        const why = window.prompt(tr('Reason for declining (optional). Press Cancel to keep the request.'), '');
         if (why === null) return;
         body.reason = why.trim();
       }
-    } else if (!window.confirm(a[1])) return;
+    } else if (!window.confirm(tr(a[1]))) return;
     btn.disabled = true;
     if (btn.dataset.action === 'returned') {
       const fee = document.getElementById('return-fee');
       if (fee && fee.value !== '') body.fee = fee.value;
     }
     try { await send('POST', API + a[0], body); onDone(); }
-    catch (ex) { window.alert(ex.message); btn.disabled = false; }
+    catch (ex) { window.alert(tr(ex.message)); btn.disabled = false; }
   }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');

@@ -51,7 +51,7 @@
   let deleteNick = false, deletePhone = false;
   $('p-nick-del').addEventListener('click', () => { $('p-nick').value = ''; deleteNick = true; });
   $('p-phone-del').addEventListener('click', () => {
-    if (!confirm('Without a phone number people cannot contact you about a vehicle. Delete it?')) return;
+    if (!confirm(window.GoRentTr('Without a phone number people cannot contact you about a vehicle. Delete it?'))) return;
     $('p-phone').value = ''; deletePhone = true;
   });
   $('p-nick').addEventListener('input', () => { deleteNick = false; });
@@ -145,7 +145,7 @@
   // ---- delete account
   $('delete-form').addEventListener('submit', async (e) => {
     e.preventDefault(); $('delete-error').hidden = true;
-    if (!confirm('Delete your account? Within about a minute your account, your vehicles, your requests and your photos are permanently removed. You will be logged out now.')) return;
+    if (!confirm(window.GoRentTr('Delete your account? Within about a minute your account, your vehicles, your requests and your photos are permanently removed. You will be logged out now.'))) return;
     try {
       await call('POST', '/api/account/delete', { password: $('delete-password').value });
       const c = await (await fetch('/api/csrf', { credentials: 'same-origin' })).json();

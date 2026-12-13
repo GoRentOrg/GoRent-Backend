@@ -151,3 +151,9 @@
 .attr-line .fv-msg { grid-column: 1 / -1; }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error-color) !important; }
 .rr-row { align-items: start; }
+
+/* Settings > Profile: two columns, so a wide panel is not mostly empty */
+#profile-form { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-3); align-items: start; }
+#profile-form .st-row2 { display: contents; }
+#profile-form > p, #profile-form > div:last-child { grid-column: 1 / -1; }
+@media (max-width: 860px) { #profile-form { grid-template-columns: 1fr; } }

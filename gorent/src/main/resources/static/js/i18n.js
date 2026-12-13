@@ -717,6 +717,40 @@
  "Read the terms of use": "قراءة شروط الاستخدام"
 });
     Object.assign(PHRASES_AR, { "Semi-automatic": "نصف أوتوماتيك", "Chain": "سلسلة", "Belt": "سير", "Shaft": "عمود", "Payload": "الحمولة", "Bus": "حافلة", "Bicycle": "دراجة هوائية", "E-scooter": "سكوتر كهربائي", "Other": "أخرى", "Bike type": "نوع الدراجة", "Frame size": "حجم الإطار", "Gears": "التروس", "Helmet included": "الخوذة متوفرة", "Max speed": "السرعة القصوى", "Range": "المدى", "Weight limit": "الحد الأقصى للوزن", "Driver": "السائق", "Vehicle type": "نوع المركبة", "Licence required": "رخصة مطلوبة", "Not included": "غير مشمول", "Included": "مشمول", "None (pedal)": "لا يوجد (دواسة)", "City": "مدينة", "Mountain": "جبلية", "Road": "طرق", "Folding": "قابلة للطي", "Kids": "أطفال", "Other motorised or pedal vehicles. Describe it and any licence it needs.": "مركبات أخرى بمحرك أو بدواسات. صف المركبة وأي رخصة تحتاجها.", "Buses and minibuses for groups and long trips.": "حافلات وحافلات صغيرة للمجموعات والرحلات الطويلة.", "Bicycles for short trips and leisure.": "دراجات هوائية للرحلات القصيرة والترفيه.", "Electric scooters for short city trips.": "سكوترات كهربائية لرحلات المدينة القصيرة." });
+    Object.assign(PHRASES_AR, {
+        "1 star": "نجمة واحدة", "2 stars": "نجمتان", "3 stars": "3 نجوم", "4 stars": "4 نجوم", "5 stars": "5 نجوم",
+        "CONFIRMED": "مؤكد", "CANCELLED": "ملغى", "EXPIRED": "منتهي الصلاحية", "NEGOTIATING": "قيد التفاوض", "RETURN PENDING": "بانتظار الإرجاع",
+        "The map could not be loaded. Check your internet connection.": "تعذّر تحميل الخريطة. تحقق من اتصالك بالإنترنت.",
+        "Rentals": "الإيجارات", "Rent": "استئجار", "Renter:": "المستأجر:", "Owner:": "المالك:",
+        "This rental cannot be returned or extended from here right now.": "لا يمكن إرجاع هذا الإيجار أو تمديده من هنا حالياً.",
+        "Choose your dates and a pickup point. The owner will review your request.": "اختر التواريخ ونقطة الاستلام. سيراجع المالك طلبك.",
+        "Tell the owner about your trip": "أخبر المالك عن رحلتك",
+        "You asked to return this vehicle. Waiting for the owner to confirm.": "طلبت إرجاع هذه المركبة. بانتظار تأكيد المالك.",
+        "How was the vehicle and the owner?": "كيف كانت المركبة والمالك؟",
+        "Your rental ends on": "ينتهي إيجارك في",
+        ". Choose to keep the vehicle longer, or to hand it back.": ". اختر الاحتفاظ بالمركبة لفترة أطول أو إعادتها.",
+        "Ask the owner to let you keep the vehicle for more days. The owner accepts or declines.": "اطلب من المالك السماح لك بالاحتفاظ بالمركبة أياماً إضافية. يقبل المالك الطلب أو يرفضه.",
+        "None (forgiven)": "لا يوجد (تم العفو)",
+        "For example: the car is booked for family use that week": "مثال: السيارة محجوزة لاستخدام عائلي في ذلك الأسبوع",
+        "You have not sent any rent requests yet.": "لم ترسل أي طلبات إيجار بعد.",
+        "No rentals yet.": "لا توجد إيجارات بعد.",
+        "Nobody has asked to rent your vehicles yet.": "لم يطلب أحد استئجار مركباتك بعد.",
+        "The end date must be on or after the start date.": "يجب أن يكون تاريخ النهاية في نفس يوم البداية أو بعده.",
+        "Accept this extension request?": "قبول طلب التمديد هذا؟",
+        "Accept this request? The vehicle will be marked as rented.": "قبول هذا الطلب؟ ستُعلَّم المركبة كمؤجرة.",
+        "Cancel this request?": "إلغاء هذا الطلب؟",
+        "Cancel your extension request?": "إلغاء طلب التمديد؟",
+        "Choose the new end date.": "اختر تاريخ النهاية الجديد.",
+        "Click the map to choose the new pickup point.": "انقر على الخريطة لاختيار نقطة الاستلام الجديدة.",
+        "Confirm that the vehicle has been returned to you?": "تأكيد أن المركبة أُعيدت إليك؟",
+        "Decline this extension request?": "رفض طلب التمديد هذا؟",
+        "Decline this request?": "رفض هذا الطلب؟",
+        "Pick a date after the current end date.": "اختر تاريخاً بعد تاريخ النهاية الحالي.",
+        "Reason for declining (optional). Press Cancel to keep the request.": "سبب الرفض (اختياري). اضغط إلغاء للاحتفاظ بالطلب.",
+        "Delete this comment?": "حذف هذا التعليق؟",
+        "Without a phone number people cannot contact you about a vehicle. Delete it?": "بدون رقم هاتف لا يستطيع الآخرون التواصل معك بشأن مركبة. هل تريد حذفه؟",
+        "Delete your account? Within about a minute your account, your vehicles, your requests and your photos are permanently removed. You will be logged out now.": "حذف حسابك؟ خلال دقيقة تقريباً سيتم حذف حسابك ومركباتك وطلباتك وصورك نهائياً. سيتم تسجيل خروجك الآن."
+    });
     var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية', 'Payload': 'الحمولة', 'Bike type': 'نوع الدراجة', 'Frame size': 'حجم الإطار', 'Gears': 'التروس', 'Helmet included': 'الخوذة متوفرة', 'Max speed': 'السرعة القصوى', 'Range': 'المدى', 'Weight limit': 'الحد الأقصى للوزن', 'Driver': 'السائق', 'Vehicle type': 'نوع المركبة', 'Licence required': 'رخصة مطلوبة' };
     var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Semi-automatic': 'نصف أوتوماتيك', 'Not included': 'غير مشمول', 'Included': 'مشمول', 'None (pedal)': 'لا يوجد (دواسة)', 'Kids': 'أطفال', 'City': 'مدينة', 'Mountain': 'جبلية', 'Road': 'طرق', 'Folding': 'قابلة للطي', 'Chain': 'سلسلة', 'Belt': 'سير', 'Shaft': 'عمود', 'Yes': 'نعم', 'No': 'لا' };
     var ATTR_COLORS = { 'Beige': 'بيج', 'Black': 'أسود', 'Blue': 'أزرق', 'Brown': 'بني', 'Gold': 'ذهبي', 'Gray': 'رمادي', 'Grey': 'رمادي', 'Green': 'أخضر', 'Orange': 'برتقالي', 'Red': 'أحمر', 'Silver': 'فضي', 'White': 'أبيض', 'Yellow': 'أصفر' };
@@ -737,6 +771,16 @@
     }
     function patternAr(key) {
         var m;
+        if ((m = key.match(/^(\d+) stars?$/))) return m[1] === '1' ? 'نجمة واحدة' : m[1] + ' نجوم';
+        if ((m = key.match(/^(\d+) days? × SAR ([\d.,]+) =$/))) return m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + ' × ' + m[2] + ' ريال =';
+        if ((m = key.match(/^Rent the (.+)$/))) return 'استئجار ' + m[1];
+        if ((m = key.match(/^· (.+)$/))) return '· ' + (PHRASES_AR.hasOwnProperty(m[1]) ? PHRASES_AR[m[1]] : m[1]);
+        if ((m = key.match(/^(\d{1,2} \w{3} \d{4}) → (\d{1,2} \w{3} \d{4})( ·)?$/))) return (patternAr(m[1]) || m[1]) + ' ← ' + (patternAr(m[2]) || m[2]) + (m[3] || '');
+        if ((m = key.match(/^(Early return|Late return|Return on time) on (.+)$/))) return ({ 'Early return': 'إرجاع مبكر', 'Late return': 'إرجاع متأخر', 'Return on time': 'إرجاع في الوقت' })[m[1]] + ' في ' + (patternAr(m[2]) || m[2]);
+        if ((m = key.match(/^You are returning (\d+) days? before the end date\. The owner may set an early-return fee, or forgive it\.$/))) return 'ستعيد المركبة قبل تاريخ النهاية بـ ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + '. يمكن للمالك تحديد رسوم إرجاع مبكر أو العفو عنها.';
+        if ((m = key.match(/^You are (\d+) days? past the end date\. The owner may set a late fee, or forgive it\.$/))) return 'تجاوزت تاريخ النهاية بـ ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + '. يمكن للمالك تحديد رسوم تأخير أو العفو عنها.';
+        if ((m = key.match(/^(.+) is returning (\d+) days? early\. The rental cost will be reduced to the days actually used\. You can also add an early-return fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة قبل الموعد بـ ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + '. ستُخفَّض تكلفة الإيجار إلى الأيام المستخدمة فعلياً. يمكنك أيضاً إضافة رسوم إرجاع مبكر، أو اتركها 0 للعفو عنها.';
+        if ((m = key.match(/^(.+) is returning (\d+) days? late \(daily price SAR ([\d.,]+)\)\. You can charge a late fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة متأخراً ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + ' (السعر اليومي ' + m[3] + ' ريال). يمكنك فرض رسوم تأخير، أو اتركها 0 للعفو عنها.';
         if ((m = key.match(/^SAR ([\d.,]+)(?: \/ day)?$/))) return m[1] + (/\/ day$/.test(key) ? ' ريال / اليوم' : ' ريال');
         if ((m = key.match(/^([\d.,]+) km$/))) return m[1] + ' كم';
         if ((m = key.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/))) {
@@ -768,6 +812,16 @@
         }
         return null;
     }
+    // For browser pop-up dialogs (confirm / prompt / alert), which the page translator cannot reach.
+    window.GoRentTr = function (text) {
+        try {
+            if (savedLanguage() !== 'ar') return text;
+            var k = String(text).trim().replace(/\s+/g, ' ');
+            if (PHRASES_AR.hasOwnProperty(k)) return PHRASES_AR[k];
+            var p = patternAr(k);
+            return p !== null && p !== undefined ? p : text;
+        } catch (e) { return text; }
+    };
     var TEXT_ORIG = new WeakMap();
     var ATTR_ORIG = new WeakMap();
     var translating = false;

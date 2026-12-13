@@ -45,7 +45,7 @@
       return;
     }
     const b = e.target.closest('.comment-delete'); if (!b) return;
-    if (!window.confirm('Delete this comment?')) return;
+    if (!window.confirm(window.GoRentTr ? window.GoRentTr('Delete this comment?') : 'Delete this comment?')) return;
     b.disabled = true;
     try { await post('/api/comment/delete', { id: Number(b.dataset.commentId) }); window.location.hash = 'comments'; window.location.reload(); }
     catch (ex) { window.alert(ex.message); b.disabled = false; }
