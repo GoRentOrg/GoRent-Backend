@@ -155,20 +155,25 @@
         (rentals && r.daysLeft != null && (r.rentalStatus === 'ACTIVE' || r.rentalStatus === 'RETURN_PENDING') ? '<p>' + (r.daysLeft > 0 ? r.daysLeft + (r.daysLeft === 1 ? ' day left' : ' days left') : r.daysLeft === 0 ? 'Ends today' : 'Overdue by ' + (-r.daysLeft) + (r.daysLeft === -1 ? ' day' : ' days')) + '</p>' : '') +
         '<div class="rr-actions">' + actions + '<a class="secondary-button" href="/rent-request/' + r.id + '">Details</a></div></div></li>';
     }
-    async function load() {
-      status.textContent = 'Loading…'; out.replaceChildren();
+    async function load(quiet) {
+      if (!quiet) { status.textContent = 'Loading…'; out.replaceChildren(); lastHtml = null; } // a quiet refresh keeps what is on screen
       try {
         const items = await send('GET', API + (rentals ? '/rentals' : '/rent-requests') + '?role=' + role);
         status.textContent = items.length ? '' : (rentals ? 'No rentals yet.' : (role === 'owner' ? 'Nobody has asked to rent your vehicles yet.' : 'You have not sent any rent requests yet.'));
-        out.innerHTML = items.map(card).join('');
+        const html = items.map(card).join('');
+        if (html !== lastHtml) { out.innerHTML = html; lastHtml = html; } // only redraw when something changed
       } catch (ex) { status.textContent = ex.message; }
     }
+    let lastHtml = null;
     tabs.forEach((t) => t.addEventListener('click', () => {
       role = t.dataset.role;
       tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
       load();
     }));
     load();
+    // the other side may have accepted, declined or cancelled: keep the list up to date without a reload
+    setInterval(() => { if (!document.hidden) load(true); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
   }
 
   // ---- request detail page: pickup map + return-confirm ----------------------------------
@@ -272,4 +277,27 @@
       } catch (ex) { showError(err, ex.message); btn.disabled = false; }
     });
   }
+
+  // ---- request page and return page: when the other person changes the request, show it without a manual refresh ----
+  (function watchRequest() {
+    const m = location.pathname.match(/^\/(?:rent-request|return)\/(\d+)\/?$/);
+    if (!m) return;
+    const sig = (v) => JSON.stringify([v.status, v.rentalStatus, v.returnStatus, v.returnType, v.returnDate, v.returnFee, v.extensionEnd, v.extensionCost, v.endDate, v.cost, v.declineReason]);
+    let base = null;
+    async function check() {
+      if (document.hidden) return;
+      try {
+        const v = await send('GET', API + '/rent-request/' + m[1]);
+        const now = sig(v);
+        if (base === null) { base = now; return; }
+        if (now === base) return;
+        const a = document.activeElement;
+        const busy = document.querySelector('dialog[open]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+        if (!busy) location.reload(); // otherwise wait: what the person is typing must not be lost
+      } catch (e) { /* try again next time */ }
+    }
+    check();
+    setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+  })();
 })();
