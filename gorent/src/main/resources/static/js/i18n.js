@@ -716,15 +716,15 @@
  "[Privacy email address]": "[البريد الإلكتروني للخصوصية]",
  "Read the terms of use": "قراءة شروط الاستخدام"
 });
-    Object.assign(PHRASES_AR, { "Semi-automatic": "نصف أوتوماتيك", "Chain": "سلسلة", "Belt": "سير", "Shaft": "عمود", "Payload": "الحمولة" });
-    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية', 'Payload': 'الحمولة' };
-    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Semi-automatic': 'نصف أوتوماتيك', 'Chain': 'سلسلة', 'Belt': 'سير', 'Shaft': 'عمود', 'Yes': 'نعم', 'No': 'لا' };
+    Object.assign(PHRASES_AR, { "Semi-automatic": "نصف أوتوماتيك", "Chain": "سلسلة", "Belt": "سير", "Shaft": "عمود", "Payload": "الحمولة", "Bus": "حافلة", "Bicycle": "دراجة هوائية", "E-scooter": "سكوتر كهربائي", "Other": "أخرى", "Bike type": "نوع الدراجة", "Frame size": "حجم الإطار", "Gears": "التروس", "Helmet included": "الخوذة متوفرة", "Max speed": "السرعة القصوى", "Range": "المدى", "Weight limit": "الحد الأقصى للوزن", "Driver": "السائق", "Vehicle type": "نوع المركبة", "Licence required": "رخصة مطلوبة", "Not included": "غير مشمول", "Included": "مشمول", "None (pedal)": "لا يوجد (دواسة)", "City": "مدينة", "Mountain": "جبلية", "Road": "طرق", "Folding": "قابلة للطي", "Kids": "أطفال", "Other motorised or pedal vehicles. Describe it and any licence it needs.": "مركبات أخرى بمحرك أو بدواسات. صف المركبة وأي رخصة تحتاجها.", "Buses and minibuses for groups and long trips.": "حافلات وحافلات صغيرة للمجموعات والرحلات الطويلة.", "Bicycles for short trips and leisure.": "دراجات هوائية للرحلات القصيرة والترفيه.", "Electric scooters for short city trips.": "سكوترات كهربائية لرحلات المدينة القصيرة." });
+    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية', 'Payload': 'الحمولة', 'Bike type': 'نوع الدراجة', 'Frame size': 'حجم الإطار', 'Gears': 'التروس', 'Helmet included': 'الخوذة متوفرة', 'Max speed': 'السرعة القصوى', 'Range': 'المدى', 'Weight limit': 'الحد الأقصى للوزن', 'Driver': 'السائق', 'Vehicle type': 'نوع المركبة', 'Licence required': 'رخصة مطلوبة' };
+    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Semi-automatic': 'نصف أوتوماتيك', 'Not included': 'غير مشمول', 'Included': 'مشمول', 'None (pedal)': 'لا يوجد (دواسة)', 'Kids': 'أطفال', 'City': 'مدينة', 'Mountain': 'جبلية', 'Road': 'طرق', 'Folding': 'قابلة للطي', 'Chain': 'سلسلة', 'Belt': 'سير', 'Shaft': 'عمود', 'Yes': 'نعم', 'No': 'لا' };
     var ATTR_COLORS = { 'Beige': 'بيج', 'Black': 'أسود', 'Blue': 'أزرق', 'Brown': 'بني', 'Gold': 'ذهبي', 'Gray': 'رمادي', 'Grey': 'رمادي', 'Green': 'أخضر', 'Orange': 'برتقالي', 'Red': 'أحمر', 'Silver': 'فضي', 'White': 'أبيض', 'Yellow': 'أصفر' };
     function valAr(v) {
         var m;
         if (ATTR_VALUES.hasOwnProperty(v)) return ATTR_VALUES[v];
         if (ATTR_COLORS.hasOwnProperty(v)) return ATTR_COLORS[v];
-        if ((m = v.match(/^([\d.,]+) (km|hp|L|cc|kg)$/))) return m[1] + ' ' + (m[2] === 'km' ? 'كم' : m[2] === 'hp' ? 'حصان' : m[2] === 'L' ? 'لتر' : m[2] === 'kg' ? 'كجم' : 'سي سي');
+        if ((m = v.match(/^([\d.,]+) (km|hp|L|cc|kg|km\/h)$/))) return m[1] + ' ' + (m[2] === 'km' ? 'كم' : m[2] === 'hp' ? 'حصان' : m[2] === 'L' ? 'لتر' : m[2] === 'kg' ? 'كجم' : m[2] === 'km/h' ? 'كم/س' : 'سي سي');
         return v;
     }
     function partAr(part) {

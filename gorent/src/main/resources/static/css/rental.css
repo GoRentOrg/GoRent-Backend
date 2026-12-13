@@ -144,3 +144,10 @@
 .attr-line [hidden] { display: none !important; }
 .attr-line:has(.a-unit[hidden]) { grid-template-columns: 1.2fr 1.5fr auto; }
 .attr-line:has(.a-unit[hidden]):has(button[hidden]) { grid-template-columns: 1.2fr 1.5fr; }
+
+/* Field-by-field checks on the add vehicle page */
+.fv-msg { color: var(--error-color); font-size: .85rem; font-weight: 500; margin: 4px 0 0; }
+.fv-msg[hidden] { display: none; }
+.attr-line .fv-msg { grid-column: 1 / -1; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error-color) !important; }
+.rr-row { align-items: start; }

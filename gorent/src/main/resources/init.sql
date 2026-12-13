@@ -80,5 +80,9 @@ INSERT INTO vehicle_categories (
 ) VALUES
 (1, 'Car', 'Passenger cars for travel and daily transportation.'),
 (2, 'Truck', 'Utility vehicles for hauling and transport.'),
-(3, 'Motorbike', 'Motorbikes for personal transport.');
+(3, 'Motorbike', 'Motorbikes for personal transport.'),
+(4, 'Bus', 'Buses and minibuses for groups and long trips.'),
+(5, 'Bicycle', 'Bicycles for short trips and leisure.'),
+(6, 'E-scooter', 'Electric scooters for short city trips.'),
+(7, 'Other', 'Other motorised or pedal vehicles. Describe it and any licence it needs.');
 
