@@ -165,10 +165,9 @@
         </th:block>
 
         <th:block th:if="${sOwnerRented}">
-          <p class="panel-note">This vehicle is currently rented. Its details cannot be changed until it is returned; you can still manage its photos.</p>
+          <p class="panel-note">This vehicle is currently rented. Its details and photos cannot be changed until it is returned.</p>
           <div class="panel-actions">
             <a class="primary-button" href="#" th:href="@{/rent-request/{id}(id=${rentRequestId})}" th:if="${rentRequestId != null}">Rental terms</a>
-            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
           </div>
         </th:block>
 
