@@ -157,3 +157,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 #profile-form .st-row2 { display: contents; }
 #profile-form > p, #profile-form > div:last-child { grid-column: 1 / -1; }
 @media (max-width: 860px) { #profile-form { grid-template-columns: 1fr; } }
+
+/* Settings > Account and Security: sections side by side on a wide screen */
+#pane-account:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--space-3) * 2); align-items: start; }
+#pane-account > h2, #pane-account > .switch-row, #pane-account > #twofa-note { grid-column: 1 / -1; }
+#pane-account .rr-form { max-width: none; }
+@media (max-width: 860px) { #pane-account:not([hidden]) { grid-template-columns: 1fr; } }
