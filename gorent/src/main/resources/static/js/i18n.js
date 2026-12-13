@@ -718,6 +718,8 @@
 });
     Object.assign(PHRASES_AR, { "Semi-automatic": "نصف أوتوماتيك", "Chain": "سلسلة", "Belt": "سير", "Shaft": "عمود", "Payload": "الحمولة", "Bus": "حافلة", "Bicycle": "دراجة هوائية", "E-scooter": "سكوتر كهربائي", "Other": "أخرى", "Bike type": "نوع الدراجة", "Frame size": "حجم الإطار", "Gears": "التروس", "Helmet included": "الخوذة متوفرة", "Max speed": "السرعة القصوى", "Range": "المدى", "Weight limit": "الحد الأقصى للوزن", "Driver": "السائق", "Vehicle type": "نوع المركبة", "Licence required": "رخصة مطلوبة", "Not included": "غير مشمول", "Included": "مشمول", "None (pedal)": "لا يوجد (دواسة)", "City": "مدينة", "Mountain": "جبلية", "Road": "طرق", "Folding": "قابلة للطي", "Kids": "أطفال", "Other motorised or pedal vehicles. Describe it and any licence it needs.": "مركبات أخرى بمحرك أو بدواسات. صف المركبة وأي رخصة تحتاجها.", "Buses and minibuses for groups and long trips.": "حافلات وحافلات صغيرة للمجموعات والرحلات الطويلة.", "Bicycles for short trips and leisure.": "دراجات هوائية للرحلات القصيرة والترفيه.", "Electric scooters for short city trips.": "سكوترات كهربائية لرحلات المدينة القصيرة." });
     Object.assign(PHRASES_AR, {
+        "A vehicle you asked to rent is no longer available because its owner deleted their account.": "لم تعد المركبة التي طلبت استئجارها متاحة لأن مالكها حذف حسابه.",
+        "just now": "الآن",
         "1 star": "نجمة واحدة", "2 stars": "نجمتان", "3 stars": "3 نجوم", "4 stars": "4 نجوم", "5 stars": "5 نجوم",
         "CONFIRMED": "مؤكد", "CANCELLED": "ملغى", "EXPIRED": "منتهي الصلاحية", "NEGOTIATING": "قيد التفاوض", "RETURN PENDING": "بانتظار الإرجاع",
         "The map could not be loaded. Check your internet connection.": "تعذّر تحميل الخريطة. تحقق من اتصالك بالإنترنت.",
@@ -781,6 +783,17 @@
         if ((m = key.match(/^You are (\d+) days? past the end date\. The owner may set a late fee, or forgive it\.$/))) return 'تجاوزت تاريخ النهاية بـ ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + '. يمكن للمالك تحديد رسوم تأخير أو العفو عنها.';
         if ((m = key.match(/^(.+) is returning (\d+) days? early\. The rental cost will be reduced to the days actually used\. You can also add an early-return fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة قبل الموعد بـ ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + '. ستُخفَّض تكلفة الإيجار إلى الأيام المستخدمة فعلياً. يمكنك أيضاً إضافة رسوم إرجاع مبكر، أو اتركها 0 للعفو عنها.';
         if ((m = key.match(/^(.+) is returning (\d+) days? late \(daily price SAR ([\d.,]+)\)\. You can charge a late fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة متأخراً ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + ' (السعر اليومي ' + m[3] + ' ريال). يمكنك فرض رسوم تأخير، أو اتركها 0 للعفو عنها.';
+        if ((m = key.match(/^New rent request from (\S+) for your (.+) \((\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)\)$/))) return 'طلب إيجار جديد من ' + m[1] + ' لمركبتك ' + m[2] + ' (' + m[3] + ' إلى ' + m[4] + ')';
+        if ((m = key.match(/^(\S+) changed the pickup point for your (.+)\.$/))) return m[1] + ' غيّر نقطة الاستلام لمركبتك ' + m[2] + '.';
+        if ((m = key.match(/^(\S+) changed the return point for your (.+)\.$/))) return m[1] + ' غيّر نقطة الإرجاع لمركبتك ' + m[2] + '.';
+        if ((m = key.match(/^Your request for the (.+) was declined \(it was rented to someone else\)$/))) return 'تم رفض طلبك لمركبة ' + m[1] + ' (تم تأجيرها لشخص آخر)';
+        if ((m = key.match(/^Your request for the (.+) was accepted\. The vehicle is yours for the agreed dates\.$/))) return 'تم قبول طلبك لمركبة ' + m[1] + '. المركبة لك خلال التواريخ المتفق عليها.';
+        if ((m = key.match(/^Your request for the (.+?) was declined(?: \(reason: (.+)\))?\. You can ask again in (\d+) minutes\.$/))) return 'تم رفض طلبك لمركبة ' + m[1] + (m[2] ? ' (السبب: ' + m[2] + ')' : '') + '. يمكنك الطلب مجدداً بعد ' + m[3] + ' دقيقة.';
+        if ((m = key.match(/^(\S+) asked for (an early return|a late return|a return) of your (.+)\. Confirm it and set any fee\.$/))) return m[1] + ' طلب ' + ({ 'an early return': 'إرجاعاً مبكراً', 'a late return': 'إرجاعاً متأخراً', 'a return': 'إرجاع' })[m[2]] + ' لمركبتك ' + m[3] + '. أكّد الإرجاع وحدد أي رسوم.';
+        if ((m = key.match(/^(\S+) asked to extend the rental of your (.+) until (\d{4}-\d\d-\d\d) \(\+(\d+) days?\)\.$/))) return m[1] + ' طلب تمديد إيجار مركبتك ' + m[2] + ' حتى ' + m[3] + ' (+' + m[4] + (m[4] === '1' ? ' يوم' : ' أيام') + ').';
+        if ((m = key.match(/^Your extension request for the (.+) was accepted\. New end date: (\d{4}-\d\d-\d\d)$/))) return 'تم قبول طلب التمديد لمركبة ' + m[1] + '. تاريخ النهاية الجديد: ' + m[2];
+        if ((m = key.match(/^Your extension request for the (.+) was declined\.$/))) return 'تم رفض طلب التمديد لمركبة ' + m[1] + '.';
+        if ((m = key.match(/^The owner confirmed the return of the (.+?)\.(?: Fee set by the owner: SAR ([\d.,]+)\.| No extra fee\.)$/))) return 'أكّد المالك إرجاع مركبة ' + m[1] + '.' + (m[2] ? ' الرسوم التي حددها المالك: ' + m[2] + ' ريال.' : ' لا توجد رسوم إضافية.');
         if ((m = key.match(/^Current email: (.+)$/))) return 'البريد الحالي: ' + m[1];
         if ((m = key.match(/^📍 (.+)$/))) return '📍 ' + (PHRASES_AR.hasOwnProperty(m[1]) ? PHRASES_AR[m[1]] : (patternAr(m[1]) || m[1]));
         if ((m = key.match(/^(\d+) vehicles?( match your search| available)?$/))) {
