@@ -279,16 +279,6 @@
       <form method="dialog" class="modal-actions"><button class="secondary-button" type="submit">Close</button></form>
     </dialog>
 
-    <dialog id="photos-dialog" class="modal modal-wide" aria-labelledby="photos-title" th:if="${canEdit and isOwner}">
-      <h2 id="photos-title">Manage photos</h2>
-      <p class="field-hint">Up to 10 photos, 5 MB each (JPG, PNG, GIF or WebP). The cover photo is the one shown in listings.</p>
-      <div id="photo-grid" class="photo-grid" aria-live="polite"></div>
-      <p class="field-error" id="photos-error" role="alert" hidden></p>
-      <div class="modal-actions">
-        <button class="secondary-button" type="button" id="photos-add">Add photos</button>
-        <button class="primary-button" type="button" id="photos-done">Done</button>
-      </div>
-    </dialog>
 
     <dialog id="delete-dialog" class="modal" aria-labelledby="delete-title" th:if="${(canEdit and isOwner) or (isAdmin == true)}">
       <h2 id="delete-title">Delete this vehicle?</h2>
@@ -368,7 +358,10 @@
         </div>
         <div class="field">
           <label>Photos</label>
-          <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos>Edit photos</button>
+          <p class="field-hint">Up to 10 photos, 5 MB each (JPG, PNG, GIF or WebP). The cover photo is the one shown in listings.</p>
+          <div id="photo-grid" class="photo-grid" aria-live="polite"></div>
+          <p class="field-error" id="photos-error" role="alert" hidden></p>
+          <div><button class="secondary-button" type="button" id="photos-add">Add photos</button></div>
         </div>
         <fieldset class="field attribute-editor">
           <legend>Attributes <span class="field-hint">(up to 10)</span></legend>
