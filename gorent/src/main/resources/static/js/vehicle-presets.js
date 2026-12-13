@@ -11,7 +11,7 @@
     'Doors': { options: ['2', '3', '4', '5'], numeric: true },
     'Drive': { options: ['FWD', 'RWD', 'AWD', '4WD'] },
     'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'L', numeric: true },
+    'Engine': { placeholder: 'e.g. 2.0L 4-cylinder' },
     'Horsepower': { unit: 'hp', numeric: true }
   };
   var TRUCK = {
@@ -23,7 +23,7 @@
     'Drive': { options: ['4x2', '4x4', '6x4', '6x6'] },
     'Payload': { unit: 'kg', numeric: true },
     'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'L', numeric: true },
+    'Engine': { placeholder: 'e.g. 2.0L 4-cylinder' },
     'Horsepower': { unit: 'hp', numeric: true }
   };
   var BIKE = {
@@ -33,7 +33,7 @@
     'Color': { options: COLORS },
     'Drive': { options: ['Chain', 'Belt', 'Shaft'] },
     'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'cc', numeric: true },
+    'Engine': { placeholder: 'e.g. 150 cc single-cylinder' },
     'Horsepower': { unit: 'hp', numeric: true }
   };
   var YESNO = ['Yes', 'No'];
@@ -44,7 +44,7 @@
     'Fuel type': { options: ['Diesel', 'Petrol', 'Hybrid', 'Electric'] },
     'Color': { options: COLORS },
     'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'L', numeric: true },
+    'Engine': { placeholder: 'e.g. 2.0L 4-cylinder' },
     'Horsepower': { unit: 'hp', numeric: true }
   };
   var BICYCLE = {
@@ -69,7 +69,7 @@
     'Color': { options: COLORS },
     'Licence required': { options: YESNO },
     'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'L', numeric: true },
+    'Engine': { placeholder: 'e.g. 2.0L 4-cylinder' },
     'Horsepower': { unit: 'hp', numeric: true }
   };
   // The attributes every vehicle of that category must have (shown with a fixed label, cannot be removed).

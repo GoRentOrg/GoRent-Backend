@@ -62,7 +62,7 @@
         ctl.value = v && opts.indexOf(v) >= 0 ? v : (preset.start || opts[0]);
       } else {
         ctl = document.createElement('input');
-        ctl.type = 'text'; ctl.maxLength = 100; ctl.placeholder = 'Value'; ctl.value = v || '';
+        ctl.type = 'text'; ctl.maxLength = 100; ctl.placeholder = (preset && preset.placeholder) || 'Value'; ctl.value = v || '';
       }
       ctl.className = 'af-val'; ctl.setAttribute('aria-label', 'Value');
       ctl.addEventListener(ctl.tagName === 'SELECT' ? 'change' : 'input', () => writeValue(ctl.value.trim()));

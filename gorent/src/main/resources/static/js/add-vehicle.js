@@ -43,7 +43,7 @@
         valWrap.replaceChildren(sel);
       } else {
         const inp = document.createElement('input');
-        inp.className = 'a-value'; inp.type = 'text'; if (preset && preset.numeric) inp.inputMode = 'decimal'; inp.maxLength = 100; inp.placeholder = 'Value';
+        inp.className = 'a-value'; inp.type = 'text'; if (preset && preset.numeric) inp.inputMode = 'decimal'; inp.maxLength = 100; inp.placeholder = (preset && preset.placeholder) || 'Value';
         inp.value = current || '';
         valWrap.replaceChildren(inp);
       }
