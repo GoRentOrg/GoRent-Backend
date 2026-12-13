@@ -602,8 +602,19 @@
     Object.assign(PHRASES_AR, {
         "This vehicle is currently rented. Its details and photos cannot be changed until it is returned.": "هذه المركبة مؤجرة حالياً. لا يمكن تغيير تفاصيلها أو صورها حتى تُرجَع."
     });
+    Object.assign(PHRASES_AR, {
+        "You have not added a vehicle yet.": "لم تضف أي مركبة بعد."
+    });
     var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية' };
     var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Yes': 'نعم', 'No': 'لا' };
+    var ATTR_COLORS = { 'Beige': 'بيج', 'Black': 'أسود', 'Blue': 'أزرق', 'Brown': 'بني', 'Gold': 'ذهبي', 'Gray': 'رمادي', 'Grey': 'رمادي', 'Green': 'أخضر', 'Orange': 'برتقالي', 'Red': 'أحمر', 'Silver': 'فضي', 'White': 'أبيض', 'Yellow': 'أصفر' };
+    function valAr(v) {
+        var m;
+        if (ATTR_VALUES.hasOwnProperty(v)) return ATTR_VALUES[v];
+        if (ATTR_COLORS.hasOwnProperty(v)) return ATTR_COLORS[v];
+        if ((m = v.match(/^([\d.,]+) (km|hp|L)$/))) return m[1] + ' ' + (m[2] === 'km' ? 'كم' : m[2] === 'hp' ? 'حصان' : 'لتر');
+        return v;
+    }
     function partAr(part) {
         var m;
         if (PHRASES_AR.hasOwnProperty(part)) return PHRASES_AR[part];
@@ -637,7 +648,7 @@
             return 'متأخرة ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + (m[2] ? ' (ينتهي ' + m[2] + ')' : '');
         if ((m = key.match(/^Extension requested until (.+)$/))) return 'تم طلب التمديد حتى ' + m[1];
         if ((m = key.match(/^([A-Za-z ]+): (.+)$/)) && ATTR_NAMES.hasOwnProperty(m[1]))
-            return ATTR_NAMES[m[1]] + ': ' + (ATTR_VALUES.hasOwnProperty(m[2]) ? ATTR_VALUES[m[2]] : m[2]);
+            return ATTR_NAMES[m[1]] + ': ' + valAr(m[2]);
         if (key.indexOf(' · ') > 0) {
             var parts = key.split(' · '), changed = false;
             var out = parts.map(function (x) { var t = partAr(x); if (t !== null) { changed = true; return t; } return x; });
@@ -683,20 +694,22 @@
                     });
                 });
             }
-        } finally { translating = false; }
+        } finally { translating = false; if (phraseObserver) phraseObserver.takeRecords(); }
     }
     function phraseAll(lang) { phraseTree(document.body, lang); }
     var observerStarted = false;
+    var phraseObserver = null;
     function startObserver() {
         if (observerStarted || !window.MutationObserver) return;
         observerStarted = true;
-        new MutationObserver(function (muts) {
+        phraseObserver = new MutationObserver(function (muts) {
             if (translating || current !== 'ar') return;
             muts.forEach(function (m) {
                 if (m.type === 'characterData') { TEXT_ORIG.delete(m.target); phraseTree(m.target, 'ar'); }
                 else m.addedNodes.forEach(function (n) { phraseTree(n, 'ar'); });
             });
-        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+        });
+        phraseObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     var current = savedLanguage();
