@@ -781,6 +781,12 @@
         if ((m = key.match(/^You are (\d+) days? past the end date\. The owner may set a late fee, or forgive it\.$/))) return 'تجاوزت تاريخ النهاية بـ ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + '. يمكن للمالك تحديد رسوم تأخير أو العفو عنها.';
         if ((m = key.match(/^(.+) is returning (\d+) days? early\. The rental cost will be reduced to the days actually used\. You can also add an early-return fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة قبل الموعد بـ ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + '. ستُخفَّض تكلفة الإيجار إلى الأيام المستخدمة فعلياً. يمكنك أيضاً إضافة رسوم إرجاع مبكر، أو اتركها 0 للعفو عنها.';
         if ((m = key.match(/^(.+) is returning (\d+) days? late \(daily price SAR ([\d.,]+)\)\. You can charge a late fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة متأخراً ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + ' (السعر اليومي ' + m[3] + ' ريال). يمكنك فرض رسوم تأخير، أو اتركها 0 للعفو عنها.';
+        if ((m = key.match(/^📍 (.+)$/))) return '📍 ' + (PHRASES_AR.hasOwnProperty(m[1]) ? PHRASES_AR[m[1]] : (patternAr(m[1]) || m[1]));
+        if ((m = key.match(/^(\d+) vehicles?( match your search| available)?$/))) {
+            var one = m[1] === '1', tail = m[2] ? (m[2].indexOf('match') >= 0 ? (one ? ' مطابقة لبحثك' : ' مطابقة لبحثك') : ' متاحة') : '';
+            var n = Number(m[1]);
+            return (one ? 'مركبة واحدة' : n === 2 ? 'مركبتان' : n >= 3 && n <= 10 ? m[1] + ' مركبات' : m[1] + ' مركبة') + tail;
+        }
         if ((m = key.match(/^SAR ([\d.,]+)(?: \/ day)?$/))) return m[1] + (/\/ day$/.test(key) ? ' ريال / اليوم' : ' ريال');
         if ((m = key.match(/^([\d.,]+) km$/))) return m[1] + ' كم';
         if ((m = key.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/))) {
