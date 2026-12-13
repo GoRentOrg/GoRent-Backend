@@ -144,7 +144,6 @@
           <div class="panel-actions">
             <button class="secondary-button" type="button" data-open="unavailable-dialog">Make unavailable</button>
             <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
-            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
             <button class="secondary-button danger-button" type="button" data-open="delete-dialog" th:if="${canEdit}">Delete vehicle</button>
           </div>
         </th:block>
@@ -154,7 +153,6 @@
           <div class="panel-actions">
             <button class="primary-button" type="button" data-action="to-rentable">Make available for rent</button>
             <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
-            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
             <button class="secondary-button danger-button" type="button" data-open="delete-dialog" th:if="${canEdit}">Delete vehicle</button>
           </div>
         </th:block>
