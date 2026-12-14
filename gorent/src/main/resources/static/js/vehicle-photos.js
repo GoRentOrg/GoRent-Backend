@@ -1,6 +1,6 @@
 (() => {
   const page = document.querySelector('[data-vehicle-id][data-csrf-url]') || document.querySelector('[data-vehicle-id]');
-  const dialog = document.getElementById('photos-dialog');
+  const dialog = document.getElementById('edit-dialog'); // the photos are managed inside the Edit vehicle dialog
   const delDialog = document.getElementById('delete-dialog');
   if (!page) return;
   const vehicleId = page.dataset.vehicleId;
@@ -62,9 +62,10 @@
         grid.appendChild(tile);
       });
     }
-    document.querySelectorAll('[data-manage-photos]').forEach((b) => b.addEventListener('click', () => { changed = false; load(); }));
+    load(); // the photos are shown as soon as the Edit vehicle dialog opens
+    document.querySelectorAll('[data-open="edit-dialog"]').forEach((b) => b.addEventListener('click', () => load()));
     document.getElementById('photos-add').addEventListener('click', () => input.click());
-    document.getElementById('photos-done').addEventListener('click', () => { dialog.close(); if (changed) location.reload(); });
+    // the page behind (cover photo, gallery) is refreshed once the dialog closes, so unsaved edits in it are never lost
     dialog.addEventListener('close', () => { if (changed) location.reload(); });
     input.addEventListener('change', async () => {
       const files = Array.from(input.files || []); input.value = '';

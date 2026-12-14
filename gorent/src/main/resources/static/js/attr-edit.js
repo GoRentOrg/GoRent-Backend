@@ -4,18 +4,11 @@
   // stay in the page, hidden; this layer shows ready-made choices and copies what the owner picks into them.
   const list = document.getElementById('attribute-rows');
   if (!list) return;
-  const PRESETS = {
-    'Seats': { options: ['2', '3', '4', '5', '6', '7', '8', '9'], numeric: true },
-    'Transmission': { options: ['Automatic', 'Manual'] },
-    'Fuel type': { options: ['Petrol', 'Diesel', 'Hybrid', 'Electric'] },
-    'Color': { options: ['White', 'Black', 'Silver', 'Gray', 'Red', 'Blue', 'Green', 'Brown', 'Gold', 'Beige', 'Orange', 'Yellow'] },
-    'Doors': { options: ['2', '3', '4', '5'], numeric: true },
-    'Drive': { options: ['FWD', 'RWD', 'AWD', '4WD'] },
-    'Mileage': { unit: 'km', numeric: true },
-    'Engine': { unit: 'L', numeric: true },
-    'Horsepower': { unit: 'hp', numeric: true }
-  };
-  const FIXED = ['Seats', 'Transmission'];
+  const catSel = document.getElementById('edit-category');
+  const catName = () => (catSel && catSel.selectedOptions[0] ? catSel.selectedOptions[0].textContent : '');
+  let PRESETS = window.GR_PRESETS.forCategory(catName());
+  let coerce = false; // true right after the category changed: values that do not fit the new category fall back to a valid choice
+
   const OTHER = '__other__';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const field = (row, f) => row.querySelector('[data-field="' + f + '"]');
@@ -36,7 +29,7 @@
     let name = nameIn.value.trim();
     if (isNew && !name) name = Object.keys(PRESETS).find((k) => usedNames(row).indexOf(k.toLowerCase()) < 0) || '';
     const presetKey = Object.keys(PRESETS).find((k) => k.toLowerCase() === name.toLowerCase());
-    const fixed = !!presetKey && FIXED.indexOf(presetKey) >= 0 && !isNew;
+    const fixed = !!presetKey && window.GR_PRESETS.fixed(PRESETS).indexOf(presetKey) >= 0 && !isNew;
 
     const ui = document.createElement('div');
     ui.className = 'attr-friendly';
@@ -64,12 +57,12 @@
       if (preset && preset.options) {
         ctl = document.createElement('select');
         const opts = preset.options.slice();
-        if (v && opts.indexOf(v) < 0) opts.push(v);
+        if (v && opts.indexOf(v) < 0 && !coerce) opts.push(v);
         ctl.innerHTML = opts.map((o) => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('');
-        ctl.value = v && opts.indexOf(v) >= 0 ? v : opts[0];
+        ctl.value = v && opts.indexOf(v) >= 0 ? v : (preset.start || opts[0]);
       } else {
         ctl = document.createElement('input');
-        ctl.type = 'text'; ctl.maxLength = 100; ctl.placeholder = 'Value'; ctl.value = v || '';
+        ctl.type = 'text'; ctl.maxLength = 100; ctl.placeholder = (preset && preset.placeholder) || 'Value'; ctl.value = v || '';
       }
       ctl.className = 'af-val'; ctl.setAttribute('aria-label', 'Value');
       ctl.addEventListener(ctl.tagName === 'SELECT' ? 'change' : 'input', () => writeValue(ctl.value.trim()));
@@ -97,7 +90,10 @@
       nameIn.value = presetKey; const p = PRESETS[presetKey]; unitIn.value = p.unit || ''; fire(nameIn); fire(unitIn);
       const ctl = drawValue('');
       if (ctl.tagName === 'SELECT') writeValue(ctl.value);
-    } else drawValue(currentValue());
+    } else {
+      const ctl = drawValue(currentValue());
+      if (coerce && ctl.tagName === 'SELECT') writeValue(ctl.value);
+    }
 
     if (fixed) {
       label.textContent = presetKey; pick.hidden = true;
@@ -115,6 +111,14 @@
   const enhanceAll = () => list.querySelectorAll('.attr-row:not(.enhanced)').forEach(build);
   enhanceAll();
   new MutationObserver(enhanceAll).observe(list, { childList: true });
+  if (catSel) catSel.addEventListener('change', () => {
+    const next = window.GR_PRESETS.forCategory(catName());
+    if (next === PRESETS) return;
+    PRESETS = next;
+    coerce = true;
+    list.querySelectorAll('.attr-row').forEach(build); // choices follow the new category
+    coerce = false;
+  });
   const form = list.closest('form');
   if (form) form.addEventListener('reset', () => setTimeout(() => list.querySelectorAll('.attr-row').forEach(build), 0));
 })();

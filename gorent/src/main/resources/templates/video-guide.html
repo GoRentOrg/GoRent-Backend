@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-XSRF-TOKEN'}">
+    <link rel="stylesheet" href="/css/gorent.css" th:href="@{/css/gorent.css}">
+    <script>try { if (localStorage.getItem('gorent-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }</script>
+    <script defer src="/js/gorent.js" th:src="@{/js/gorent.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <meta name="description" content="Watch a short walkthrough of GoRent">
+    <title>Video Guide | GoRent</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
+    <style>
+        .guide-video { width: 100%; max-width: 1000px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
+        .guide-video video { width: 100%; display: block; background: #000; }
+    </style>
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div th:replace="~{fragments/navbar :: indexNavbar}"></div>
+    <main id="main-content">
+        <section class="page-top">
+            <div class="shell"><span class="eyebrow">Video guide</span>
+                <h1>GoRent <span class="blue">Walkthrough</span></h1>
+                <p>Watch a short walkthrough of browsing vehicles, listing your own, sending a rental request, owner approval and the return process.</p>
+            </div>
+        </section>
+        <div class="shell page-main">
+            <div class="guide-video">
+                <video controls preload="metadata" playsinline poster="/video/gorent-demo-poster.jpg"
+                    th:poster="@{/video/gorent-demo-poster.jpg}" aria-label="GoRent walkthrough video">
+                    <source src="/video/gorent-demo.mp4" th:src="@{/video/gorent-demo.mp4}" type="video/mp4">
+                    Your browser does not support video.
+                </video>
+            </div>
+        </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+
+</html>

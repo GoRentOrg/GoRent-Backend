@@ -168,6 +168,7 @@ public class VehicleController {
             Authentication auth) {
         if (!vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), id))
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        vehicleService.assertEditable(id);
         return ResponseEntity.status(HttpStatus.CREATED).body(imageService.store(id, files));
     }
 
@@ -182,6 +183,7 @@ public class VehicleController {
             @org.springframework.web.bind.annotation.PathVariable("imageId") Long imageId, Authentication auth) {
         if (!vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), id))
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        vehicleService.assertEditable(id);
         imageService.delete(id, imageId);
         return ResponseEntity.noContent().build();
     }
@@ -191,6 +193,7 @@ public class VehicleController {
             @org.springframework.web.bind.annotation.PathVariable("imageId") Long imageId, Authentication auth) {
         if (!vehicleService.userOwnsVehicle(Long.parseLong(auth.getName()), id))
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        vehicleService.assertEditable(id);
         imageService.makeCover(id, imageId);
         return ResponseEntity.noContent().build();
     }

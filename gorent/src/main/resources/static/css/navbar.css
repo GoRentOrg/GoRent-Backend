@@ -101,6 +101,9 @@ body {
     gap: 12px;
 }
 
+/* Arabic: mirror the order of the button group (bell, theme, language, logout) */
+html[dir="rtl"] .tools { flex-direction: row-reverse; }
+
 /* ---------- Small square buttons (theme, language) ---------- */
 
 .icon-btn {
@@ -350,3 +353,71 @@ body {
 html[dir="rtl"] .notif-panel { right: auto; left: 0; text-align: right; }
 
 [data-lang-toggle] { width: auto; min-width: 40px; padding: 0 12px; }
+
+/* Theme button: moon in light mode (click for dark), sun in dark mode (click for light) */
+html:not([data-theme="light"]) svg.ti-moon { display: none; }
+html[data-theme="light"] svg.ti-sun { display: none; }
+
+/* ---------- Public pages (home, about, terms, privacy): same bar and phone panel as the signed-in pages ---------- */
+.auth-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bar--public .tools {
+    align-items: center;
+}
+
+@media (min-width: 761px) {
+    /* On a computer the links are plain text, not boxes */
+    .bar--public .nav-btn {
+        padding: 7px 10px;
+        font-weight: 700;
+        color: var(--muted);
+        background: none;
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    .bar--public .nav-btn:hover,
+    .bar--public .nav-btn:focus-visible {
+        color: var(--text);
+        border-color: transparent;
+        box-shadow: none;
+        transform: none;
+    }
+}
+
+@media (max-width: 760px) {
+    /* Bar = 64px logo + 24px padding + 1px border, so the panel no longer covers the bottom of the logo */
+    :root { --bar-h: 89px; }
+
+    #menu-toggle ~ .backdrop { display: block; }
+
+    .bar--public .panel .tools {
+        flex-wrap: wrap;
+    }
+
+    /* Log In and Register fill the width of the panel, above the theme and language buttons */
+    .bar--public .auth-links {
+        order: -1;
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+
+    .bar--public .auth-links .site-btn {
+        width: 100%;
+    }
+
+    .bar--public .auth-links .ghost {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+    }
+}
+
+.notif-item a time.notif-time { display: block; font-size: 12px; opacity: .6; margin-top: 4px; }

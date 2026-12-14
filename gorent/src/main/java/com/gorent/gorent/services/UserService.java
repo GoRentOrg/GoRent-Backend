@@ -238,6 +238,9 @@ public class UserService {
             user.setLastName(cupv.getLname());
         if (cupv.getDob() != null)
             user.setDob(cupv.getDob());
+        if (cupv.getLocation() != null && cupv.getLocation() > 0) // region and city are picked as a street of that city
+            user.setStreet(streetRepo.findById(cupv.getLocation())
+                    .orElseThrow(() -> new ResourceNotFoundException("Street", cupv.getLocation())));
         if (cupv.getNickname() != null && !cupv.getDeleteNickname())
             user.setNickname(cupv.getNickname());
         else if (cupv.getDeleteNickname())

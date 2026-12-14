@@ -30,14 +30,17 @@
   <link rel="stylesheet" th:href="@{/css/footer.css}">
   <script src="vehicle.js" th:src="@{/js/vehicle.js}" defer></script>
   <script th:src="@{/js/vehicle-photos.js}" defer></script>
+  <script th:src="@{/js/vehicle-share.js}" defer></script>
   <script th:src="@{/js/comments.js}" defer></script>
+  <script th:src="@{/js/vehicle-presets.js}" defer></script>
   <script th:src="@{/js/attr-edit.js}" defer></script>
   <link rel="stylesheet" th:href="@{/css/rental.css}">
   <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}" href="/assets/favicon.svg">
 </head>
 
 <body>
-  <th:block th:replace="~{fragments/navbar :: appNavbar(activePage='browse')}"></th:block>
+  <th:block th:if="${viewer != null and viewer.authenticated}"><th:block th:replace="~{fragments/navbar :: appNavbar(activePage='browse')}"></th:block></th:block>
+  <th:block th:unless="${viewer != null and viewer.authenticated}"><th:block th:replace="~{fragments/navbar :: indexNavbar}"></th:block></th:block>
 
   <main id="vehicle-page" class="container"
         th:with="currency='SAR',
@@ -78,8 +81,14 @@
         </p>
         <p class="vehicle-location" th:if="${vehicle.cityName != null}">&#128205; <strong th:text="${vehicle.cityName}"></strong></p>
       </div>
+      <div class="vehicle-header-side">
+        <button type="button" id="share-btn" class="share-btn" th:data-title="${vehicle.make + ' ' + vehicle.model}">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4m0-11-6.8 4"></path></svg>
+          <span>Share</span>
+        </button>
       <p class="status-badge" th:classappend="${'status-' + #strings.toLowerCase(status)}"
-         th:text="${status == 'RENTABLE'} ? 'Available' : (${status == 'RENTED'} ? 'Rented' : 'Unavailable')"></p>
+           th:text="${status == 'RENTABLE'} ? 'Available' : (${status == 'RENTED'} ? 'Rented' : 'Unavailable')"></p>
+      </div>
     </header>
 
     <div class="vehicle-top">
@@ -143,7 +152,6 @@
           <div class="panel-actions">
             <button class="secondary-button" type="button" data-open="unavailable-dialog">Make unavailable</button>
             <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
-            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
             <button class="secondary-button danger-button" type="button" data-open="delete-dialog" th:if="${canEdit}">Delete vehicle</button>
           </div>
         </th:block>
@@ -153,7 +161,6 @@
           <div class="panel-actions">
             <button class="primary-button" type="button" data-action="to-rentable">Make available for rent</button>
             <button class="secondary-button" type="button" data-open="edit-dialog" th:if="${canEdit}">Edit vehicle</button>
-            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
             <button class="secondary-button danger-button" type="button" data-open="delete-dialog" th:if="${canEdit}">Delete vehicle</button>
           </div>
         </th:block>
@@ -165,10 +172,9 @@
         </th:block>
 
         <th:block th:if="${sOwnerRented}">
-          <p class="panel-note">This vehicle is currently rented. Its details cannot be changed until it is returned; you can still manage its photos.</p>
+          <p class="panel-note">This vehicle is currently rented. Its details and photos cannot be changed until it is returned.</p>
           <div class="panel-actions">
             <a class="primary-button" href="#" th:href="@{/rent-request/{id}(id=${rentRequestId})}" th:if="${rentRequestId != null}">Rental terms</a>
-            <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos th:if="${canEdit}">Manage photos</button>
           </div>
         </th:block>
 
@@ -261,7 +267,8 @@
           <dt th:text="${a.name}"></dt>
           <dd th:if="${a.valueText != null}" th:text="${a.valueText}"></dd>
           <dd th:if="${a.valueText == null and a.valueNumber != null}"
-              th:text="${#strings.isEmpty(a.unit)} ? ${a.valueNumber} : |${a.valueNumber} ${a.unit}|"></dd>
+              th:with="num=${a.valueNumber.stripTrailingZeros().toPlainString()}"
+              th:text="${#strings.isEmpty(a.unit)} ? ${num} : |${num} ${a.unit}|"></dd>
           <dd th:if="${a.valueText == null and a.valueNumber == null}">—</dd>
         </div>
       </dl>
@@ -281,16 +288,6 @@
       <form method="dialog" class="modal-actions"><button class="secondary-button" type="submit">Close</button></form>
     </dialog>
 
-    <dialog id="photos-dialog" class="modal modal-wide" aria-labelledby="photos-title" th:if="${canEdit and isOwner}">
-      <h2 id="photos-title">Manage photos</h2>
-      <p class="field-hint">Up to 10 photos, 5 MB each (JPG, PNG, GIF or WebP). The cover photo is the one shown in listings.</p>
-      <div id="photo-grid" class="photo-grid" aria-live="polite"></div>
-      <p class="field-error" id="photos-error" role="alert" hidden></p>
-      <div class="modal-actions">
-        <button class="secondary-button" type="button" id="photos-add">Add photos</button>
-        <button class="primary-button" type="button" id="photos-done">Done</button>
-      </div>
-    </dialog>
 
     <dialog id="delete-dialog" class="modal" aria-labelledby="delete-title" th:if="${(canEdit and isOwner) or (isAdmin == true)}">
       <h2 id="delete-title">Delete this vehicle?</h2>
@@ -370,7 +367,10 @@
         </div>
         <div class="field">
           <label>Photos</label>
-          <button class="secondary-button" type="button" data-open="photos-dialog" data-manage-photos>Edit photos</button>
+          <p class="field-hint">Up to 10 photos, 5 MB each (JPG, PNG, GIF or WebP). The cover photo is the one shown in listings.</p>
+          <div id="photo-grid" class="photo-grid" aria-live="polite"></div>
+          <p class="field-error" id="photos-error" role="alert" hidden></p>
+          <div><button class="secondary-button" type="button" id="photos-add">Add photos</button></div>
         </div>
         <fieldset class="field attribute-editor">
           <legend>Attributes <span class="field-hint">(up to 10)</span></legend>

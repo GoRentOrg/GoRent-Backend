@@ -20,7 +20,7 @@ public class NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
-    public record Item(Long id, String message, String link, LocalDateTime createdAt, boolean read) {
+    public record Item(Long id, String message, String link, java.time.Instant createdAt, boolean read) {
     }
 
     public record Summary(long unread, List<Item> items) {
@@ -58,7 +58,8 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public Summary summary(Long userId) {
         List<Item> items = repo.findTop30ByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(n -> new Item(n.getId(), n.getMessage(), n.getLink(), n.getCreatedAt(), n.getReadAt() != null))
+                .map(n -> new Item(n.getId(), n.getMessage(), n.getLink(),
+                        n.getCreatedAt() == null ? null : n.getCreatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant(), n.getReadAt() != null))
                 .toList();
         return new Summary(repo.countByUserIdAndReadAtIsNull(userId), items);
     }

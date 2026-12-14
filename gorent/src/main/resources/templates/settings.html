@@ -107,6 +107,7 @@
           </div>
           <p id="twofa-note" class="ok-note" hidden></p>
 
+          <div class="st-block">
           <h3 class="st-h3">Change password</h3>
           <form id="password-form" class="rr-form" novalidate>
             <label>Current password <input id="current-password" type="password" autocomplete="current-password" required></label>
@@ -116,7 +117,9 @@
             <p id="password-ok" class="ok-note" hidden>Password changed.</p>
             <div><button class="primary-button" type="submit">Change password</button></div>
           </form>
+          </div>
 
+          <div class="st-block">
           <h3 class="st-h3">Change email</h3>
           <p class="rr-hint" id="email-current"></p>
           <form id="email-form" class="rr-form" novalidate>
@@ -131,10 +134,14 @@
             <p id="email-ok" class="ok-note" hidden>Email changed.</p>
             <div><button class="primary-button" type="submit">Verify</button></div>
           </form>
+          </div>
 
+          <div class="st-block">
           <h3 class="st-h3">Your data</h3>
           <div><button type="button" class="secondary-button" id="get-data">Get my data</button></div>
+          </div>
 
+          <div class="st-block">
           <h3 class="st-h3">Delete account</h3>
           <p class="rr-hint">Your account is scheduled for deletion. Log in again before it is removed to cancel. Vehicles that are currently rented must be returned first.</p>
           <form id="delete-form" class="rr-form" novalidate>
@@ -142,6 +149,7 @@
             <p id="delete-error" class="rr-error" role="alert" hidden></p>
             <div><button class="danger-button" type="submit">Delete account</button></div>
           </form>
+          </div>
         </section>
       </div>
     </div>

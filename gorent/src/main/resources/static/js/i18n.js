@@ -405,8 +405,365 @@
     Object.assign(PHRASES_AR, {"This vehicle is currently rented. Its details cannot be changed until it is returned; you can still manage its photos.": "هذه المركبة مؤجرة حالياً. لا يمكن تغيير تفاصيلها حتى يتم إرجاعها، ويمكنك إدارة صورها."});
     Object.assign(PHRASES_AR, {"Latest listings": "أحدث الإعلانات", "The newest vehicles listed by owners on GoRent.": "أحدث المركبات التي عرضها الملّاك على GoRent.", "View vehicle": "عرض المركبة", "No vehicles are listed yet. Be the first to list one!": "لا توجد مركبات معروضة بعد. كن أول من يعرض مركبة!"});
     Object.assign(PHRASES_AR, {"Explore Vehicles": "استكشف المركبات"});
-    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية' };
-    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Yes': 'نعم', 'No': 'لا' };
+    Object.assign(PHRASES_AR, {
+        "Watch a short walkthrough of browsing vehicles, listing your own, sending a rental request, owner approval and the return process.": "شاهد جولة قصيرة تشرح تصفّح المركبات وإضافة مركبتك وإرسال طلب الإيجار وموافقة المالك وعملية الإرجاع."
+    });
+    Object.assign(PHRASES_AR, {
+        "Video Guide | GoRent": "دليل الفيديو | GoRent",
+        "GoRent Walkthrough": "جولة في GoRent",
+        "Walkthrough": "جولة تعريفية"
+    });
+    Object.assign(PHRASES_AR, {
+ "Abha": "أبها",
+ "Abqaiq": "بقيق",
+ "Abu Arish": "أبو عريش",
+ "Al Ahsa": "الأحساء",
+ "Al Baha": "الباحة",
+ "Al Bukayriyah": "البكيرية",
+ "Al Jouf": "الجوف",
+ "Al Kharj": "الخرج",
+ "Al Khobar": "الخبر",
+ "Al Mandaq": "المندق",
+ "Al Namas": "النماص",
+ "Al Qassim": "القصيم",
+ "Al Qunfudhah": "القنفذة",
+ "Al Qurayyat": "القريات",
+ "Al Rass": "الرس",
+ "Al Ula": "العلا",
+ "Al Wajh": "الوجه",
+ "Arar": "عرعر",
+ "Asir": "عسير",
+ "Badr": "بدر",
+ "Baljurashi": "بلجرشي",
+ "Bisha": "بيشة",
+ "Buraydah": "بريدة",
+ "Dammam": "الدمام",
+ "Dawadmi": "الدوادمي",
+ "Dhahran": "الظهران",
+ "Diriyah": "الدرعية",
+ "Duba": "ضباء",
+ "Dumat Al Jandal": "دومة الجندل",
+ "Eastern Province": "المنطقة الشرقية",
+ "Hafar Al Batin": "حفر الباطن",
+ "Hail": "حائل",
+ "Jazan": "جازان",
+ "Jubail": "الجبيل",
+ "Khafji": "الخفجي",
+ "Khamis Mushait": "خميس مشيط",
+ "Madinah": "المدينة المنورة",
+ "Majmaah": "المجمعة",
+ "Makkah": "مكة المكرمة",
+ "Najran": "نجران",
+ "Northern Borders": "الحدود الشمالية",
+ "Qatif": "القطيف",
+ "Rabigh": "رابغ",
+ "Rafha": "رفحاء",
+ "Ras Tanura": "رأس تنورة",
+ "Sabya": "صبيا",
+ "Sakaka": "سكاكا",
+ "Samtah": "صامطة",
+ "Sharurah": "شرورة",
+ "Tabuk": "تبوك",
+ "Taif": "الطائف",
+ "Tayma": "تيماء",
+ "Turaif": "طريف",
+ "Unaizah": "عنيزة",
+ "Wadi ad-Dawasir": "وادي الدواسر",
+ "Yanbu": "ينبع",
+ "Riyadh": "الرياض",
+ "Jeddah": "جدة",
+ "Seats": "المقاعد",
+ "Transmission": "ناقل الحركة",
+ "Fuel": "الوقود",
+ "Fuel type": "نوع الوقود",
+ "Color": "اللون",
+ "Mileage": "المسافة المقطوعة",
+ "Doors": "الأبواب",
+ "Engine": "المحرك",
+ "Drive": "الدفع",
+ "Capacity": "السعة",
+ "Horsepower": "القوة الحصانية",
+ "Automatic": "أوتوماتيك",
+ "Manual": "يدوي",
+ "Petrol": "بنزين",
+ "Diesel": "ديزل",
+ "Electric": "كهرباء",
+ "Hybrid": "هجين",
+ "Beige": "بيج",
+ "Black": "أسود",
+ "Blue": "أزرق",
+ "Brown": "بني",
+ "Gold": "ذهبي",
+ "Gray": "رمادي",
+ "Green": "أخضر",
+ "Orange": "برتقالي",
+ "Red": "أحمر",
+ "Silver": "فضي",
+ "White": "أبيض",
+ "Yellow": "أصفر",
+ "Notifications": "الإشعارات",
+ "Mark all read": "تحديد الكل كمقروء", "Other…": "أخرى…",
+ "Contact": "تواصل معنا",
+ "About": "حول",
+ "Not set": "غير محدد",
+ "Optional": "اختياري",
+ "Value": "القيمة",
+ "Attribute name": "اسم الخاصية",
+ "Attribute": "الخاصية",
+ "Remove attribute": "حذف الخاصية",
+ "Unit, e.g. km (optional)": "الوحدة، مثل كم (اختياري)",
+ "Condition, features, rules for renters": "الحالة والمزايا وقواعد المستأجرين",
+ "SAR": "ريال",
+ "Your browser does not support video.": "متصفحك لا يدعم تشغيل الفيديو.",
+ "Behind GoRent": "خلف GoRent",
+ "A university software engineering project exploring peer-to-peer vehicle rental and the tools needed to manage listings, rental requests and returns.": "مشروع جامعي في هندسة البرمجيات يستكشف تأجير المركبات بين الأفراد والأدوات اللازمة لإدارة القوائم وطلبات الإيجار والإرجاع.",
+ "Our team": "فريقنا",
+ "The people behind GoRent": "الفريق الذي يقف خلف GoRent",
+ "GoRent is designed and developed by a team of Computer Science students. The team works across account management, vehicle listings, renting and returning, and general improvements.": "صمّم GoRent وطوّره فريق من طلاب علوم الحاسب. يعمل الفريق على إدارة الحسابات وقوائم المركبات والإيجار والإرجاع والتحسينات العامة.",
+ "Project leader": "قائد المشروع",
+ "Team member": "عضو الفريق",
+ "Our college": "كليتنا",
+ "College of Computer Science and Information Technology": "كلية علوم الحاسب وتقنية المعلومات",
+ "The project is completed as part of CSC 305 Software Engineering coursework at the College of Computer Science and Information Technology.": "أُنجز المشروع ضمن مقرر هندسة البرمجيات CSC 305 في كلية علوم الحاسب وتقنية المعلومات.",
+ "Our university": "جامعتنا",
+ "Imam Abdulrahman Bin Faisal University": "جامعة الإمام عبدالرحمن بن فيصل",
+ "GoRent is an academic software project developed by students at Imam Abdulrahman Bin Faisal University in Saudi Arabia. This does not imply that the project is an officially operated university rental service.": "GoRent مشروع برمجي أكاديمي طوّره طلاب في جامعة الإمام عبدالرحمن بن فيصل في المملكة العربية السعودية. وهذا لا يعني أن المشروع خدمة تأجير تديرها الجامعة رسمياً.",
+ "Questions?": "لديك أسئلة؟",
+ "For questions about the project, please use": "للاستفسار عن المشروع، يرجى استخدام",
+ "[Project contact email]": "[البريد الإلكتروني للمشروع]",
+ "once the team publishes a contact address. No customer support service is claimed at this stage.": "عندما ينشر الفريق عنوان تواصل. لا تُقدَّم خدمة دعم عملاء في هذه المرحلة.",
+ "Go to Video Guide": "الانتقال إلى دليل الفيديو",
+ "IAU": "جامعة الإمام",
+ "KSA": "السعودية",
+ "I have read and agree to the": "لقد قرأت الشروط وأوافق على",
+ "and the": "و",
+ "Please accept the Terms of Service to continue.": "يرجى قبول شروط الخدمة للمتابعة.",
+ "Other users use this to contact you about vehicles. You can hide it later in Settings.": "يستخدمه المستخدمون الآخرون للتواصل معك بشأن المركبات. يمكنك إخفاؤه لاحقاً من الإعدادات.",
+ "Your region and city. Renters see this city on every vehicle you list.": "منطقتك ومدينتك. يرى المستأجرون هذه المدينة على كل مركبة تعرضها.",
+ "User Profile": "الملف الشخصي",
+ "My Profile": "ملفي الشخصي",
+ "Review your full account details alongside how other GoRent members' profiles appear based on their privacy settings.": "راجع تفاصيل حسابك الكاملة، وشاهد كيف تظهر ملفات أعضاء GoRent الآخرين بحسب إعدادات الخصوصية لديهم.",
+ "Authenticated account · All personal details are visible to you": "حساب موثّق · جميع بياناتك الشخصية ظاهرة لك",
+ "Privacy Settings": "إعدادات الخصوصية",
+ "Phone Number": "رقم الجوال",
+ "Date of Birth": "تاريخ الميلاد",
+ "Verification Status": "حالة التوثيق",
+ "Verified": "موثّق",
+ "Joined": "تاريخ الانضمام",
+ "Other Users' Profiles": "ملفات المستخدمين الآخرين",
+ "Displays only fields allowed by the profile owner's privacy settings": "تعرض فقط الحقول التي يسمح بها صاحب الملف في إعدادات الخصوصية",
+ "Select User": "اختر مستخدماً",
+ "Full name hidden by privacy settings": "الاسم الكامل مخفي بحسب إعدادات الخصوصية",
+ "Hidden by privacy settings": "مخفي بحسب إعدادات الخصوصية",
+ "This is how you appear to others. Hidden items are marked; change them in Settings.": "هكذا تظهر للآخرين. العناصر المخفية معلَّمة، ويمكنك تغييرها من الإعدادات.",
+ "6-digit code sent to the new email": "رمز من 6 أرقام أُرسل إلى البريد الجديد",
+ "8 to 64 characters with a lowercase letter, an uppercase letter, a digit and a symbol.": "من 8 إلى 64 حرفاً، تتضمن حرفاً صغيراً وحرفاً كبيراً ورقماً ورمزاً.",
+ "Your account is scheduled for deletion. Log in again before it is removed to cancel. Vehicles that are currently rented must be returned first.": "حسابك مجدول للحذف. سجّل الدخول مرة أخرى قبل حذفه لإلغاء الحذف. يجب إرجاع المركبات المؤجرة حالياً أولاً.",
+ "(at least one, up to 10. For example Seats = 5, Transmission = Automatic)": "(واحدة على الأقل وحتى 10. مثال: المقاعد = 5، ناقل الحركة = أوتوماتيك)",
+ "Choose photos": "اختر الصور",
+ "JPEG, PNG, GIF or WebP. 1 to 5 photos, up to 5 MB each. The first one is the cover photo. Use Remove under a photo to take it out; you can pick more files to add to the list.": "JPEG أو PNG أو GIF أو WebP. من صورة إلى 5 صور، بحجم 5 ميغابايت لكل صورة. الصورة الأولى هي صورة الغلاف. استخدم حذف تحت الصورة لإزالتها، ويمكنك اختيار ملفات أخرى لإضافتها إلى القائمة.",
+ "Leave this off to keep the vehicle hidden from renters until you turn it on from the vehicle page.": "اترك هذا الخيار متوقفاً لإبقاء المركبة مخفية عن المستأجرين حتى تفعّله من صفحة المركبة.",
+ "Tell renters about your vehicle. You can add up to 5 photos (5 MB each).": "عرّف المستأجرين بمركبتك. يمكنك إضافة حتى 5 صور (5 ميغابايت لكل صورة).",
+ "The vehicle": "المركبة",
+ "Where is it?": "أين توجد؟",
+ "Renters will see your account's city,": "سيرى المستأجرون مدينة حسابك،",
+ ", on this vehicle. To change it, update your city in": "، على هذه المركبة. لتغييرها، حدّث مدينتك في",
+ "Main": "الرئيسية",
+ "Main navigation": "التنقل الرئيسي",
+ "GoRent Home": "الصفحة الرئيسية لـ GoRent",
+ "Menu": "القائمة",
+ "Switch language": "تغيير اللغة",
+ "Toggle Theme": "تبديل المظهر",
+ "Light mode": "الوضع الفاتح",
+ "Switch to light mode": "التبديل إلى الوضع الفاتح",
+ "Vehicle photos": "صور المركبة",
+ "Previous photo": "الصورة السابقة",
+ "Next photo": "الصورة التالية",
+ "Show photo 1": "عرض الصورة 1",
+ "Show photo 2": "عرض الصورة 2",
+ "Pagination": "ترقيم الصفحات",
+ "My vehicles": "مركباتي",
+ "Number of vehicles": "عدد المركبات",
+ "Rented vehicles": "المركبات المؤجرة",
+ "Rentable vehicles": "المركبات المتاحة للإيجار",
+ "Unavailable vehicles": "المركبات غير المتاحة",
+ "Vehicles on the map": "المركبات على الخريطة",
+ "Filter by category": "التصفية حسب الفئة",
+ "Map of available vehicles": "خريطة المركبات المتاحة",
+ "Settings sections": "أقسام الإعدادات",
+ "Table of contents": "جدول المحتويات",
+ "Registration Steps": "خطوات التسجيل",
+ "Sign In Steps": "خطوات تسجيل الدخول",
+ "GoRent walkthrough video": "فيديو جولة GoRent",
+ "Example rental duration in days": "مثال لمدة الإيجار بالأيام",
+ "Show password": "إظهار كلمة المرور"
+});
+    var STREET_NAMES = {"King Fahd": "الملك فهد", "King Abdulaziz": "الملك عبدالعزيز", "King Abdullah": "الملك عبدالله", "King Khalid": "الملك خالد", "King Saud": "الملك سعود", "Prince Sultan": "الأمير سلطان", "Prince Turki": "الأمير تركي", "Prince Mishaal": "الأمير مشعل", "Prince Faisal Bin Fahd": "الأمير فيصل بن فهد", "Prince Mohammed Bin Fahd": "الأمير محمد بن فهد", "Prince Fahd Bin Sultan": "الأمير فهد بن سلطان", "Olaya": "العليا", "Tahlia": "التحلية", "Palestine": "فلسطين", "Corniche": "الكورنيش", "Airport": "المطار", "Dhahran": "الظهران", "Aja": "أجا", "Al Hofuf": "الهفوف", "Al Huwailat": "الحويلات", "Al Nakheel": "النخيل", "Al Quds": "القدس", "Al Soudah": "السودة", "Art": "الفن", "Ibrahim Al Khalil": "إبراهيم الخليل", "Jalmudah": "جلمودة", "Quba": "قباء", "Shubra": "شبرا", "Tarout": "تاروت", "Umm Al Qura": "أم القرى"};
+    Object.assign(PHRASES_AR, {
+        "This vehicle is currently rented. Its details and photos cannot be changed until it is returned.": "هذه المركبة مؤجرة حالياً. لا يمكن تغيير تفاصيلها أو صورها حتى تُرجَع."
+    });
+    Object.assign(PHRASES_AR, {
+        "You have not added a vehicle yet.": "لم تضف أي مركبة بعد."
+    });
+    Object.assign(PHRASES_AR, {
+ "How GoRent protects your personal data and your privacy rights.": "كيف تحمي GoRent بياناتك الشخصية وحقوقك في الخصوصية.",
+ "Privacy and data protection": "الخصوصية وحماية البيانات",
+ "Privacy Policy": "سياسة الخصوصية",
+ "and Personal Data Protection": "وحماية البيانات الشخصية",
+ "Learn what data we use to run GoRent, why we collect it, how it is shared, and your rights to access, correct and delete your information.": "تعرّف على البيانات التي نستخدمها لتشغيل GoRent، وأسباب جمعها، وطريقة مشاركتها، وحقوقك في الوصول إلى معلوماتك وتصحيحها وحذفها.",
+ "Service area: Kingdom of Saudi Arabia": "نطاق الخدمة: المملكة العربية السعودية",
+ "Effective date:": "تاريخ السريان:",
+ "[Approval date]": "[تاريخ الاعتماد]",
+ "Contact:": "التواصل:",
+ "[Privacy email]": "[بريد الخصوصية]",
+ "Print policy / Save as PDF": "طباعة السياسة / حفظ PDF",
+ "Request a copy of your data": "طلب نسخة من البيانات",
+ "From account settings after you log in": "من إعدادات الحساب بعد تسجيل الدخول",
+ "Update account details": "تحديث بيانات الحساب",
+ "Manage the personal information available": "إدارة المعلومات الشخصية المتاحة",
+ "Request account deletion": "طلب حذف الحساب",
+ "According to the deletion and record-keeping rules": "وفق شروط الحذف والاحتفاظ بالسجلات",
+ "Privacy policy contents": "فهرس سياسة الخصوصية",
+ "Privacy policy sections": "أقسام سياسة الخصوصية",
+ "Introduction and scope of the privacy policy": "مقدمة ونطاق سياسة الخصوصية",
+ "Data we collect": "البيانات التي نجمعها",
+ "Why do we use this data?": "لماذا نستخدم هذه البيانات؟",
+ "Sharing data with others": "مشاركة البيانات مع الآخرين",
+ "Data storage and retention": "حفظ البيانات ومدة الاحتفاظ",
+ "Your rights over your personal data": "حقوقك في بياناتك الشخصية",
+ "Account and data protection": "حماية الحساب والبيانات",
+ "Cookies": "ملفات تعريف الارتباط",
+ "Contact about privacy": "التواصل بشأن الخصوصية",
+ "Your privacy matters": "خصوصيتك مهمة",
+ "This policy explains account and rental data, and how you can manage your rights over your personal information.": "توضح هذه السياسة بيانات الحساب وطلبات التأجير، وكيف يمكنك إدارة حقوقك في المعلومات الشخصية.",
+ "This policy explains how GoRent uses account, vehicle, rental and return data. It covers the data you provide when you register or while you use the platform's services.": "توضح هذه السياسة كيفية استخدام GoRent لبيانات الحساب والمركبات وطلبات التأجير والإرجاع. وتشمل البيانات التي تقدمها عند التسجيل أو أثناء استخدام خدمات المنصة.",
+ "Clear information": "المعلومات الواضحة",
+ "We explain what kind of data we use, why we process it, and how you can manage your account.": "نوضح لك نوع البيانات التي نستخدمها وأغراض معالجتها وطرق إدارة حسابك.",
+ "Separate consent": "موافقة منفصلة",
+ "Agreement to the terms of use, the privacy policy and cookie choices is given separately.": "تتم الموافقة على شروط الاستخدام وسياسة الخصوصية وخيارات ملفات الارتباط بصورة منفصلة.",
+ "Policy effective date: [privacy policy approval date].": "تاريخ سريان السياسة: [تاريخ اعتماد سياسة الخصوصية].",
+ "We need some data to create your account, manage vehicles, and carry out rental and return requests.": "نحتاج إلى بعض البيانات لإنشاء الحساب، وإدارة المركبات، وتنفيذ طلبات التأجير والإرجاع.",
+ "Account data": "بيانات الحساب",
+ "Username, email, password (stored only as a hash), name, date of birth, phone number, and your region and city. The phone number is optional.": "اسم المستخدم والبريد الإلكتروني وكلمة المرور (تُخزن مجزأة فقط) والاسم وتاريخ الميلاد ورقم الجوال والمنطقة والمدينة. رقم الجوال اختياري.",
+ "Vehicle data": "بيانات المركبة",
+ "Make, model, category, year, attributes, daily price, description and vehicle photos.": "العلامة التجارية والموديل والفئة والسنة والخصائص والسعر اليومي والوصف وصور المركبة.",
+ "Rental data": "بيانات التأجير",
+ "Requests and their statuses, the agreed cost, duration and terms, rental and return dates, and the pickup and return points when provided.": "الطلبات وحالاتها، والتكلفة والمدة والشروط المتفق عليها، وتواريخ التأجير والإرجاع وموقع الاستلام عند توفره.",
+ "Usage and security data": "بيانات الاستخدام والحماية",
+ "Account settings, consents and security logs needed to protect the platform and manage operations.": "إعدادات الحساب والموافقات وسجلات الأمان اللازمة لحماية المنصة وإدارة العمليات.",
+ "Using location data does not mean the platform tracks the vehicle live by GPS.": "لا يعني استخدام بيانات الموقع أن المنصة تتبع المركبة مباشرة عبر GPS.",
+ "We use your information to provide GoRent services, manage your account and the actions you perform through the platform.": "نستخدم معلوماتك لتقديم خدمات GoRent وإدارة حسابك والعمليات التي تنفذها من خلال المنصة.",
+ "Signing in": "تسجيل الدخول",
+ "Creating the account, verifying sign-in, managing sessions and protecting the account.": "إنشاء الحساب، والتحقق من تسجيل الدخول وإدارة الجلسات وحماية الحساب.",
+ "Showing vehicles": "عرض المركبات",
+ "Showing the vehicle data that may be published, and letting users search and browse it.": "عرض بيانات السيارات المسموح بنشرها وتمكين المستخدمين من البحث والاطلاع عليها.",
+ "Managing rental requests": "إدارة طلبات التأجير",
+ "Sending and reviewing requests, and recording the agreed terms that both parties accept.": "إرسال الطلبات، ومراجعتها، وتسجيل شروط الاتفاق التي يوافق عليها الطرفان.",
+ "Returns and user rights": "الإرجاع وحقوق المستخدم",
+ "Following return or extension requests, and allowing data requests, corrections and account deletion.": "متابعة طلبات الإرجاع أو التمديد وإتاحة طلب البيانات وتصحيحها وحذف الحساب.",
+ "Data is not used for any additional purpose that is not described here unless the policy is approved and users are notified when necessary.": "لا تُستخدم البيانات لأغراض إضافية غير موضحة إلا بعد اعتماد السياسة والإبلاغ عنها عند الحاجة.",
+ "Some information may be shared between the vehicle owner and the renter at the stages that require contact and agreement on the rental terms.": "قد تُشارك بعض المعلومات بين مالك المركبة والمستأجر في المراحل التي تتطلب التواصل والاتفاق على شروط التأجير.",
+ "Between owner and renter": "بين المالك والمستأجر",
+ "When the owner provisionally accepts a rental request, the available contact details, such as the email and the phone number if added, may be shown to make the agreement easier.": "عندما يقبل المالك طلب التأجير مبدئيًا، قد تُعرض بيانات التواصل المتاحة، مثل البريد الإلكتروني ورقم الهاتف إن أُضيف، لتسهيل الاتفاق.",
+ "Public information": "المعلومات العامة",
+ "The vehicle details that the platform allows to be shown are visible; sensitive account data is not shown to all visitors.": "تظهر تفاصيل المركبة التي تسمح المنصة بعرضها؛ ولا تُعرض بيانات الحساب الحساسة لجميع الزوار.",
+ "Third-party service providers": "مقدمو الخدمات الخارجيون",
+ "[Names of the parties that process data on behalf of GoRent and the purposes of sharing, if any].": "[أسماء الجهات التي تعالج البيانات نيابة عن GoRent وأغراض المشاركة، إن وجدت].",
+ "Any additional sharing or transfer of data to another party: [approved data sharing policy].": "أي مشاركة إضافية للبيانات أو نقلها إلى جهة أخرى: [سياسة مشاركة البيانات المعتمدة].",
+ "The platform's personal data is stored inside the Kingdom of Saudi Arabia. Retention periods differ by the type of data and its purpose.": "تُخزن البيانات الشخصية الخاصة بالمنصة داخل المملكة العربية السعودية. تختلف مدة الاحتفاظ باختلاف نوع البيانات والغرض منها.",
+ "Keeping data while the account is in use, and the period after it is closed: [account data retention period].": "الاحتفاظ بالبيانات أثناء استخدام الحساب، والمدة بعد إغلاقه: [مدة الاحتفاظ ببيانات الحساب].",
+ "Rental records": "سجلات التأجير",
+ "Records of requests, agreements and returns: [record retention period].": "سجلات الطلبات والاتفاقيات والإرجاع: [مدة الاحتفاظ بالسجلات].",
+ "Archiving some data": "أرشفة بعض البيانات",
+ "Certain information may be kept in an archived record after deletion to follow up on transactions: [archive retention period].": "قد تُحفظ معلومات محددة في سجل مؤرشف بعد الحذف لأغراض متابعة المعاملات: [مدة الاحتفاظ بالأرشيف].",
+ "Policy for deleting backups and security logs: [retention periods and destruction procedures].": "سياسة حذف النسخ الاحتياطية وسجلات الأمان: [مدد الاحتفاظ وإجراءات الإتلاف].",
+ "You can ask to see your data and get a copy of it, to have it corrected, and to request deletion of your account according to the applicable procedures.": "يمكنك طلب الاطلاع على بياناتك والحصول على نسخة منها، وتصحيحها، وطلب حذف حسابك وفق الإجراءات المطبقة.",
+ "Access and data copy": "الوصول ونسخة البيانات",
+ "You can request a copy of your account data, addresses, settings and transactions related to you.": "يمكنك طلب نسخة من بيانات الحساب والعناوين والإعدادات والمعاملات المتعلقة بك.",
+ "Correction and update": "التصحيح والتحديث",
+ "You can update the information available in account settings or ask for inaccurate data to be corrected.": "يمكنك تحديث المعلومات المتاحة في إعدادات الحساب أو طلب تصحيح بيانات غير دقيقة.",
+ "Account deletion": "حذف الحساب",
+ "You can request deletion of your account. Deletion may not be possible while a rental is active or a vehicle is rented, and archived records may remain under the retention policy.": "يمكنك طلب حذف حسابك. قد يتعذر الحذف أثناء وجود تأجير نشط أو مركبة مؤجرة، وقد تبقى سجلات مؤرشفة وفق سياسة الاحتفاظ.",
+ "Inquiries and complaints": "الاستفسار والشكوى",
+ "For a privacy inquiry or complaint: [privacy contact email].": "للاستفسار أو تقديم شكوى عن الخصوصية: [بريد التواصل بشأن الخصوصية].",
+ "Channels for submitting requests and response times: [details of user rights procedures].": "قنوات تقديم الطلبات ومدة الرد عليها: [تفاصيل إجراءات حقوق المستخدم].",
+ "Data protection relies on measures such as encrypted connections, sign-in session management, and protecting passwords from being stored as plain text.": "تعتمد حماية البيانات على تقنيات مثل تشفير الاتصال وإدارة جلسات الدخول وحماية كلمات المرور من التخزين كنص صريح.",
+ "Passwords": "كلمات المرور",
+ "Passwords are stored as hashes instead of being kept in readable text.": "تُخزن كلمات المرور باستخدام التجزئة بدل الاحتفاظ بها كنص قابل للقراءة.",
+ "Secure connection": "الاتصال الآمن",
+ "The encrypted HTTPS connection is used to transfer data between the browser and the server.": "يُخصص الاتصال المشفر HTTPS لنقل البيانات بين المتصفح والخادم.",
+ "User sessions": "جلسات المستخدم",
+ "Sign-in sessions rely on cookies that are protected from direct access through JavaScript.": "تعتمد جلسات تسجيل الدخول على ملفات ارتباط محمية من الوصول المباشر عبر JavaScript.",
+ "Do not share your password or verification codes with others, and avoid using public devices without signing out.": "لا تشارك كلمة مرورك أو رموز التحقق مع الآخرين، وتجنب استخدام أجهزة عامة دون تسجيل الخروج.",
+ "Necessary cookies are used to keep sign-in sessions and secure them. Separate consent must be obtained for optional cookies if they are used.": "تُستخدم ملفات الارتباط الضرورية للحفاظ على جلسات تسجيل الدخول وتأمينها. ويجب الحصول على موافقة مستقلة على الملفات الاختيارية إن تقرر استخدامها.",
+ "Necessary cookies": "ملفات ضرورية",
+ "These include account session cookies and the basic functions the site needs to work.": "تشمل ملفات جلسة الحساب والوظائف الأساسية التي يتطلبها عمل الموقع.",
+ "Optional cookies": "ملفات اختيارية",
+ "[Types and purposes of optional cookies, if added].": "[أنواع ملفات الارتباط الاختيارية وأغراضها، إن أُضيفت].",
+ "Controlling your choices": "التحكم في الخيارات",
+ "You can change your choice from \"Cookie Settings\" at the bottom of the page.": "يمكنك تعديل اختيارك من «إعدادات ملفات الارتباط» في أسفل الصفحة.",
+ "The current trial version uses browser settings to remember your preference, and this choice is not sent to the server before it is connected to the backend.": "تستخدم النسخة التجريبية الحالية إعدادات المتصفح لتذكر تفضيلك، ولا يُرسل هذا الاختيار إلى الخادم قبل الربط بالواجهة الخلفية.",
+ "If you want to ask about this policy or make a request about your data, use the approved privacy contact channel.": "إذا كنت ترغب في الاستفسار عن هذه السياسة أو تقديم طلب متعلق ببياناتك، استخدم قناة التواصل المعتمدة للخصوصية.",
+ "Privacy email": "بريد الخصوصية",
+ "[Privacy email address].": "[البريد الإلكتروني للخصوصية].",
+ "Postal address": "العنوان البريدي",
+ "[Approved contact address].": "[عنوان التواصل المعتمد].",
+ "Report a problem": "الإبلاغ عن مشكلة",
+ "[Way to submit a privacy complaint or request].": "[وسيلة تقديم شكوى أو طلب متعلق بالخصوصية].",
+ "Last updated: [date of last update].": "آخر تحديث لهذه السياسة: [تاريخ آخر تحديث].",
+ "Do you have a question about your privacy?": "هل لديك استفسار يتعلق بخصوصيتك؟",
+ "Contact email:": "بريد التواصل:",
+ "[Privacy email address]": "[البريد الإلكتروني للخصوصية]",
+ "Read the terms of use": "قراءة شروط الاستخدام"
+});
+    Object.assign(PHRASES_AR, { "Semi-automatic": "نصف أوتوماتيك", "Chain": "سلسلة", "Belt": "سير", "Shaft": "عمود", "Payload": "الحمولة", "Bus": "حافلة", "Bicycle": "دراجة هوائية", "E-scooter": "سكوتر كهربائي", "Other": "أخرى", "Bike type": "نوع الدراجة", "Frame size": "حجم الإطار", "Gears": "التروس", "Helmet included": "الخوذة متوفرة", "Max speed": "السرعة القصوى", "Range": "المدى", "Weight limit": "الحد الأقصى للوزن", "Driver": "السائق", "Vehicle type": "نوع المركبة", "Licence required": "رخصة مطلوبة", "Not included": "غير مشمول", "Included": "مشمول", "None (pedal)": "لا يوجد (دواسة)", "City": "مدينة", "Mountain": "جبلية", "Road": "طرق", "Folding": "قابلة للطي", "Kids": "أطفال", "Other motorised or pedal vehicles. Describe it and any licence it needs.": "مركبات أخرى بمحرك أو بدواسات. صف المركبة وأي رخصة تحتاجها.", "Buses and minibuses for groups and long trips.": "حافلات وحافلات صغيرة للمجموعات والرحلات الطويلة.", "Bicycles for short trips and leisure.": "دراجات هوائية للرحلات القصيرة والترفيه.", "Electric scooters for short city trips.": "سكوترات كهربائية لرحلات المدينة القصيرة." });
+    Object.assign(PHRASES_AR, {
+        "A vehicle you asked to rent is no longer available because its owner deleted their account.": "لم تعد المركبة التي طلبت استئجارها متاحة لأن مالكها حذف حسابه.",
+        "just now": "الآن",
+        "1 star": "نجمة واحدة", "2 stars": "نجمتان", "3 stars": "3 نجوم", "4 stars": "4 نجوم", "5 stars": "5 نجوم",
+        "CONFIRMED": "مؤكد", "CANCELLED": "ملغى", "EXPIRED": "منتهي الصلاحية", "NEGOTIATING": "قيد التفاوض", "RETURN PENDING": "بانتظار الإرجاع",
+        "The map could not be loaded. Check your internet connection.": "تعذّر تحميل الخريطة. تحقق من اتصالك بالإنترنت.",
+        "Rentals": "الإيجارات", "Rent": "استئجار", "Renter:": "المستأجر:", "Owner:": "المالك:",
+        "This rental cannot be returned or extended from here right now.": "لا يمكن إرجاع هذا الإيجار أو تمديده من هنا حالياً.",
+        "Choose your dates and a pickup point. The owner will review your request.": "اختر التواريخ ونقطة الاستلام. سيراجع المالك طلبك.",
+        "Tell the owner about your trip": "أخبر المالك عن رحلتك",
+        "You asked to return this vehicle. Waiting for the owner to confirm.": "طلبت إرجاع هذه المركبة. بانتظار تأكيد المالك.",
+        "How was the vehicle and the owner?": "كيف كانت المركبة والمالك؟",
+        "Your rental ends on": "ينتهي إيجارك في",
+        ". Choose to keep the vehicle longer, or to hand it back.": ". اختر الاحتفاظ بالمركبة لفترة أطول أو إعادتها.",
+        "Ask the owner to let you keep the vehicle for more days. The owner accepts or declines.": "اطلب من المالك السماح لك بالاحتفاظ بالمركبة أياماً إضافية. يقبل المالك الطلب أو يرفضه.",
+        "None (forgiven)": "لا يوجد (تم العفو)",
+        "For example: the car is booked for family use that week": "مثال: السيارة محجوزة لاستخدام عائلي في ذلك الأسبوع",
+        "You have not sent any rent requests yet.": "لم ترسل أي طلبات إيجار بعد.",
+        "No rentals yet.": "لا توجد إيجارات بعد.",
+        "Nobody has asked to rent your vehicles yet.": "لم يطلب أحد استئجار مركباتك بعد.",
+        "The end date must be on or after the start date.": "يجب أن يكون تاريخ النهاية في نفس يوم البداية أو بعده.",
+        "Accept this extension request?": "قبول طلب التمديد هذا؟",
+        "Accept this request? The vehicle will be marked as rented.": "قبول هذا الطلب؟ ستُعلَّم المركبة كمؤجرة.",
+        "Cancel this request?": "إلغاء هذا الطلب؟",
+        "Cancel your extension request?": "إلغاء طلب التمديد؟",
+        "Choose the new end date.": "اختر تاريخ النهاية الجديد.",
+        "Click the map to choose the new pickup point.": "انقر على الخريطة لاختيار نقطة الاستلام الجديدة.",
+        "Confirm that the vehicle has been returned to you?": "تأكيد أن المركبة أُعيدت إليك؟",
+        "Decline this extension request?": "رفض طلب التمديد هذا؟",
+        "Decline this request?": "رفض هذا الطلب؟",
+        "Pick a date after the current end date.": "اختر تاريخاً بعد تاريخ النهاية الحالي.",
+        "Reason for declining (optional). Press Cancel to keep the request.": "سبب الرفض (اختياري). اضغط إلغاء للاحتفاظ بالطلب.",
+        "Delete this comment?": "حذف هذا التعليق؟",
+        "Without a phone number people cannot contact you about a vehicle. Delete it?": "بدون رقم هاتف لا يستطيع الآخرون التواصل معك بشأن مركبة. هل تريد حذفه؟",
+        "Delete your account? Within about a minute your account, your vehicles, your requests and your photos are permanently removed. You will be logged out now.": "حذف حسابك؟ خلال دقيقة تقريباً سيتم حذف حسابك ومركباتك وطلباتك وصورك نهائياً. سيتم تسجيل خروجك الآن."
+    });
+    Object.assign(PHRASES_AR, { "Share": "مشاركة", "Link copied": "تم نسخ الرابط", "Copy failed": "تعذر النسخ" });
+    var ATTR_NAMES = { 'Seats': 'المقاعد', 'Transmission': 'ناقل الحركة', 'Fuel': 'الوقود', 'Fuel type': 'نوع الوقود', 'Color': 'اللون', 'Mileage': 'المسافة المقطوعة', 'Doors': 'الأبواب', 'Engine': 'المحرك', 'Drive': 'الدفع', 'Capacity': 'السعة', 'Horsepower': 'القوة الحصانية', 'Payload': 'الحمولة', 'Bike type': 'نوع الدراجة', 'Frame size': 'حجم الإطار', 'Gears': 'التروس', 'Helmet included': 'الخوذة متوفرة', 'Max speed': 'السرعة القصوى', 'Range': 'المدى', 'Weight limit': 'الحد الأقصى للوزن', 'Driver': 'السائق', 'Vehicle type': 'نوع المركبة', 'Licence required': 'رخصة مطلوبة' };
+    var ATTR_VALUES = { 'Automatic': 'أوتوماتيك', 'Manual': 'يدوي', 'Petrol': 'بنزين', 'Diesel': 'ديزل', 'Electric': 'كهرباء', 'Hybrid': 'هجين', 'Semi-automatic': 'نصف أوتوماتيك', 'Not included': 'غير مشمول', 'Included': 'مشمول', 'None (pedal)': 'لا يوجد (دواسة)', 'Kids': 'أطفال', 'City': 'مدينة', 'Mountain': 'جبلية', 'Road': 'طرق', 'Folding': 'قابلة للطي', 'Chain': 'سلسلة', 'Belt': 'سير', 'Shaft': 'عمود', 'Yes': 'نعم', 'No': 'لا' };
+    var ATTR_COLORS = { 'Beige': 'بيج', 'Black': 'أسود', 'Blue': 'أزرق', 'Brown': 'بني', 'Gold': 'ذهبي', 'Gray': 'رمادي', 'Grey': 'رمادي', 'Green': 'أخضر', 'Orange': 'برتقالي', 'Red': 'أحمر', 'Silver': 'فضي', 'White': 'أبيض', 'Yellow': 'أصفر' };
+    function valAr(v) {
+        var m;
+        if (ATTR_VALUES.hasOwnProperty(v)) return ATTR_VALUES[v];
+        if (ATTR_COLORS.hasOwnProperty(v)) return ATTR_COLORS[v];
+        if ((m = v.match(/^([\d.,]+) (km|hp|L|cc|kg|km\/h)$/))) return m[1] + ' ' + (m[2] === 'km' ? 'كم' : m[2] === 'hp' ? 'حصان' : m[2] === 'L' ? 'لتر' : m[2] === 'kg' ? 'كجم' : m[2] === 'km/h' ? 'كم/س' : 'سي سي');
+        return v;
+    }
     function partAr(part) {
         var m;
         if (PHRASES_AR.hasOwnProperty(part)) return PHRASES_AR[part];
@@ -417,6 +774,46 @@
     }
     function patternAr(key) {
         var m;
+        if ((m = key.match(/^(\d+) stars?$/))) return m[1] === '1' ? 'نجمة واحدة' : m[1] + ' نجوم';
+        if ((m = key.match(/^(\d+) days? × SAR ([\d.,]+) =$/))) return m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + ' × ' + m[2] + ' ريال =';
+        if ((m = key.match(/^Rent the (.+)$/))) return 'استئجار ' + m[1];
+        if ((m = key.match(/^· (.+)$/))) return '· ' + (PHRASES_AR.hasOwnProperty(m[1]) ? PHRASES_AR[m[1]] : m[1]);
+        if ((m = key.match(/^(\d{1,2} \w{3} \d{4}) → (\d{1,2} \w{3} \d{4})( ·)?$/))) return (patternAr(m[1]) || m[1]) + ' ← ' + (patternAr(m[2]) || m[2]) + (m[3] || '');
+        if ((m = key.match(/^(Early return|Late return|Return on time) on (.+)$/))) return ({ 'Early return': 'إرجاع مبكر', 'Late return': 'إرجاع متأخر', 'Return on time': 'إرجاع في الوقت' })[m[1]] + ' في ' + (patternAr(m[2]) || m[2]);
+        if ((m = key.match(/^You are returning (\d+) days? before the end date\. The owner may set an early-return fee, or forgive it\.$/))) return 'ستعيد المركبة قبل تاريخ النهاية بـ ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + '. يمكن للمالك تحديد رسوم إرجاع مبكر أو العفو عنها.';
+        if ((m = key.match(/^You are (\d+) days? past the end date\. The owner may set a late fee, or forgive it\.$/))) return 'تجاوزت تاريخ النهاية بـ ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + '. يمكن للمالك تحديد رسوم تأخير أو العفو عنها.';
+        if ((m = key.match(/^(.+) is returning (\d+) days? early\. The rental cost will be reduced to the days actually used\. You can also add an early-return fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة قبل الموعد بـ ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + '. ستُخفَّض تكلفة الإيجار إلى الأيام المستخدمة فعلياً. يمكنك أيضاً إضافة رسوم إرجاع مبكر، أو اتركها 0 للعفو عنها.';
+        if ((m = key.match(/^(.+) is returning (\d+) days? late \(daily price SAR ([\d.,]+)\)\. You can charge a late fee, or leave it at 0 to forgive it\.$/))) return m[1] + ' يعيد المركبة متأخراً ' + m[2] + (m[2] === '1' ? ' يوم' : ' أيام') + ' (السعر اليومي ' + m[3] + ' ريال). يمكنك فرض رسوم تأخير، أو اتركها 0 للعفو عنها.';
+        if ((m = key.match(/^New rent request from (\S+) for your (.+) \((\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)\)$/))) return 'طلب إيجار جديد من ' + m[1] + ' لمركبتك ' + m[2] + ' (' + m[3] + ' إلى ' + m[4] + ')';
+        if ((m = key.match(/^(\S+) changed the pickup point for your (.+)\.$/))) return m[1] + ' غيّر نقطة الاستلام لمركبتك ' + m[2] + '.';
+        if ((m = key.match(/^(\S+) changed the return point for your (.+)\.$/))) return m[1] + ' غيّر نقطة الإرجاع لمركبتك ' + m[2] + '.';
+        if ((m = key.match(/^Your request for the (.+) was declined \(it was rented to someone else\)$/))) return 'تم رفض طلبك لمركبة ' + m[1] + ' (تم تأجيرها لشخص آخر)';
+        if ((m = key.match(/^Your request for the (.+) was accepted\. The vehicle is yours for the agreed dates\.$/))) return 'تم قبول طلبك لمركبة ' + m[1] + '. المركبة لك خلال التواريخ المتفق عليها.';
+        if ((m = key.match(/^Your request for the (.+?) was declined(?: \(reason: (.+)\))?\. You can ask again in (\d+) minutes\.$/))) return 'تم رفض طلبك لمركبة ' + m[1] + (m[2] ? ' (السبب: ' + m[2] + ')' : '') + '. يمكنك الطلب مجدداً بعد ' + m[3] + ' دقيقة.';
+        if ((m = key.match(/^(\S+) asked for (an early return|a late return|a return) of your (.+)\. Confirm it and set any fee\.$/))) return m[1] + ' طلب ' + ({ 'an early return': 'إرجاعاً مبكراً', 'a late return': 'إرجاعاً متأخراً', 'a return': 'إرجاع' })[m[2]] + ' لمركبتك ' + m[3] + '. أكّد الإرجاع وحدد أي رسوم.';
+        if ((m = key.match(/^(\S+) asked to extend the rental of your (.+) until (\d{4}-\d\d-\d\d) \(\+(\d+) days?\)\.$/))) return m[1] + ' طلب تمديد إيجار مركبتك ' + m[2] + ' حتى ' + m[3] + ' (+' + m[4] + (m[4] === '1' ? ' يوم' : ' أيام') + ').';
+        if ((m = key.match(/^Your extension request for the (.+) was accepted\. New end date: (\d{4}-\d\d-\d\d)$/))) return 'تم قبول طلب التمديد لمركبة ' + m[1] + '. تاريخ النهاية الجديد: ' + m[2];
+        if ((m = key.match(/^Your extension request for the (.+) was declined\.$/))) return 'تم رفض طلب التمديد لمركبة ' + m[1] + '.';
+        if ((m = key.match(/^The owner confirmed the return of the (.+?)\.(?: Fee set by the owner: SAR ([\d.,]+)\.| No extra fee\.)$/))) return 'أكّد المالك إرجاع مركبة ' + m[1] + '.' + (m[2] ? ' الرسوم التي حددها المالك: ' + m[2] + ' ريال.' : ' لا توجد رسوم إضافية.');
+        if ((m = key.match(/^Current email: (.+)$/))) return 'البريد الحالي: ' + m[1];
+        if ((m = key.match(/^📍 (.+)$/))) return '📍 ' + (PHRASES_AR.hasOwnProperty(m[1]) ? PHRASES_AR[m[1]] : (patternAr(m[1]) || m[1]));
+        if ((m = key.match(/^(\d+) vehicles?( match your search| available)?$/))) {
+            var one = m[1] === '1', tail = m[2] ? (m[2].indexOf('match') >= 0 ? (one ? ' مطابقة لبحثك' : ' مطابقة لبحثك') : ' متاحة') : '';
+            var n = Number(m[1]);
+            return (one ? 'مركبة واحدة' : n === 2 ? 'مركبتان' : n >= 3 && n <= 10 ? m[1] + ' مركبات' : m[1] + ' مركبة') + tail;
+        }
+        if ((m = key.match(/^SAR ([\d.,]+)(?: \/ day)?$/))) return m[1] + (/\/ day$/.test(key) ? ' ريال / اليوم' : ' ريال');
+        if ((m = key.match(/^([\d.,]+) km$/))) return m[1] + ' كم';
+        if ((m = key.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/))) {
+            var mons = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
+            return m[1] + ' ' + mons[m[2]] + ' ' + m[3];
+        }
+        if ((m = key.match(/^(.+) (Road|Street)$/)) && STREET_NAMES.hasOwnProperty(m[1])) return (m[2] === 'Road' ? 'طريق ' : 'شارع ') + STREET_NAMES[m[1]];
+        if (key.indexOf(', ') > 0 && key.length < 80) {
+            var cp = key.split(', '), cc = false;
+            var co = cp.map(function (x) { if (PHRASES_AR.hasOwnProperty(x)) { cc = true; return PHRASES_AR[x]; } return x; });
+            if (cc) return co.join('، ');
+        }
         if ((m = key.match(/^Comments \((\d+)\)$/))) return 'التعليقات (' + m[1] + ')';
         if ((m = key.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}), (\d{2}:\d{2})$/))) {
             var mon = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
@@ -428,7 +825,7 @@
             return 'متأخرة ' + m[1] + (m[1] === '1' ? ' يوم' : ' أيام') + (m[2] ? ' (ينتهي ' + m[2] + ')' : '');
         if ((m = key.match(/^Extension requested until (.+)$/))) return 'تم طلب التمديد حتى ' + m[1];
         if ((m = key.match(/^([A-Za-z ]+): (.+)$/)) && ATTR_NAMES.hasOwnProperty(m[1]))
-            return ATTR_NAMES[m[1]] + ': ' + (ATTR_VALUES.hasOwnProperty(m[2]) ? ATTR_VALUES[m[2]] : m[2]);
+            return ATTR_NAMES[m[1]] + ': ' + valAr(m[2]);
         if (key.indexOf(' · ') > 0) {
             var parts = key.split(' · '), changed = false;
             var out = parts.map(function (x) { var t = partAr(x); if (t !== null) { changed = true; return t; } return x; });
@@ -436,6 +833,16 @@
         }
         return null;
     }
+    // For browser pop-up dialogs (confirm / prompt / alert), which the page translator cannot reach.
+    window.GoRentTr = function (text) {
+        try {
+            if (savedLanguage() !== 'ar') return text;
+            var k = String(text).trim().replace(/\s+/g, ' ');
+            if (PHRASES_AR.hasOwnProperty(k)) return PHRASES_AR[k];
+            var p = patternAr(k);
+            return p !== null && p !== undefined ? p : text;
+        } catch (e) { return text; }
+    };
     var TEXT_ORIG = new WeakMap();
     var ATTR_ORIG = new WeakMap();
     var translating = false;
@@ -465,8 +872,8 @@
             });
             var n; while ((n = walker.nextNode())) phraseNode(n, lang);
             if (root.querySelectorAll) {
-                root.querySelectorAll('[placeholder],[title]').forEach(function (el) {
-                    ['placeholder', 'title'].forEach(function (a) {
+                root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function (el) {
+                    ['placeholder', 'title', 'aria-label'].forEach(function (a) {
                         if (!el.hasAttribute(a) || el.hasAttribute('data-i18n-' + a)) return;
                         var store = ATTR_ORIG.get(el) || {}; var orig = store[a] !== undefined ? store[a] : el.getAttribute(a);
                         if (lang === 'ar' && PHRASES_AR.hasOwnProperty(orig.trim())) { store[a] = orig; ATTR_ORIG.set(el, store); el.setAttribute(a, PHRASES_AR[orig.trim()]); }
@@ -474,20 +881,22 @@
                     });
                 });
             }
-        } finally { translating = false; }
+        } finally { translating = false; if (phraseObserver) phraseObserver.takeRecords(); }
     }
     function phraseAll(lang) { phraseTree(document.body, lang); }
     var observerStarted = false;
+    var phraseObserver = null;
     function startObserver() {
         if (observerStarted || !window.MutationObserver) return;
         observerStarted = true;
-        new MutationObserver(function (muts) {
+        phraseObserver = new MutationObserver(function (muts) {
             if (translating || current !== 'ar') return;
             muts.forEach(function (m) {
                 if (m.type === 'characterData') { TEXT_ORIG.delete(m.target); phraseTree(m.target, 'ar'); }
                 else m.addedNodes.forEach(function (n) { phraseTree(n, 'ar'); });
             });
-        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+        });
+        phraseObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     var current = savedLanguage();

@@ -33,7 +33,12 @@ public class VehicleCategoryConstants {
     }
     
     public synchronized void refresh() {
-        List<VehicleCategoryView> loaded = List.copyOf(repository.findAllViews());
+        // In the order they were added, with "Other" always last
+        List<VehicleCategoryView> loaded = repository.findAllViews().stream()
+                .sorted(java.util.Comparator
+                        .comparing((VehicleCategoryView v) -> "other".equalsIgnoreCase(v.name()))
+                        .thenComparing(VehicleCategoryView::id))
+                .toList();
         all = loaded;
         byId = loaded.stream()
                 .collect(Collectors.toUnmodifiableMap(VehicleCategoryView::id, Function.identity()));

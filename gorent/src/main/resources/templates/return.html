@@ -30,7 +30,7 @@
 
     <section class="page-heading">
       <p class="eyebrow">RETURN OR EXTEND</p>
-      <h1 th:text="${request.vehicleName}">Vehicle</h1>
+      <h1><a class="rr-vlink" th:href="@{/vehicle/{id}(id=${request.vehicleId})}" th:text="${request.vehicleName}">Vehicle</a></h1>
       <p class="subtitle" th:if="${request.rentalStatus == 'ACTIVE' and request.viewerIsRenter}">
         Your rental ends on <strong th:text="${#temporals.format(request.endDate, 'd MMM yyyy')}"></strong>.
         Choose to keep the vehicle longer, or to hand it back.</p>

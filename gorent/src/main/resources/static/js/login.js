@@ -278,6 +278,22 @@ function applyStaticTranslations(lang) {
   }
 }
 
+// Messages already on screen (alerts, field errors) were written in the language of that moment.
+// When the language changes, find the matching text in the other language and swap it.
+function retranslateMessages() {
+  const reverse = {};
+  ['en', 'ar'].forEach((lng) => {
+    Object.keys(TRANSLATIONS[lng] || {}).forEach((key) => {
+      const text = TRANSLATIONS[lng][key];
+      if (typeof text === 'string' && text.indexOf('{') < 0) reverse[text] = key;
+    });
+  });
+  document.querySelectorAll('.app-alert span[dir="auto"], .input-feedback.error-text, .input-feedback.success-text').forEach((el) => {
+    const key = reverse[el.textContent.trim()];
+    if (key) el.textContent = t(key);
+  });
+}
+
 function applyLanguage(lang, options = {}) {
   const { syncUrl = false } = options;
   const normalized = applyLanguageDirection(lang);
@@ -292,6 +308,7 @@ function applyLanguage(lang, options = {}) {
 
   applyStaticTranslations(normalized);
   updateThemeButtonUI(localStorage.getItem(THEME_STORAGE_KEY) || 'dark', normalized);
+  retranslateMessages();
   document.dispatchEvent(new CustomEvent('gorent:langchange', { detail: { lang: normalized } }));
   return normalized;
 }
@@ -886,5 +903,5 @@ window.addEventListener('pageshow', () => {
 document.addEventListener('click', (event) => {
   if (!event.target.closest('[data-lang-toggle]')) return;
   const lang = normalizeLang(document.documentElement.getAttribute('lang'));
-  if (lang) applyLanguage(lang);
+  if (lang) applyLanguage(lang, { syncUrl: true });
 });

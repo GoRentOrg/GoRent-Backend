@@ -23,7 +23,18 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
-    public ResponseEntity<Map<String, String>> handler(org.springframework.web.server.ResponseStatusException ex) {
+    public Object handler(org.springframework.web.server.ResponseStatusException ex,
+                          jakarta.servlet.http.HttpServletRequest request,
+                          jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
+        // A person opening a page in the browser gets the normal error page; API calls keep the JSON answer.
+        String path = request.getRequestURI();
+        String accept = request.getHeader("Accept");
+        boolean browserPage = path != null && !path.startsWith("/api/")
+                && accept != null && accept.contains("text/html");
+        if (browserPage) {
+            response.sendError(ex.getStatusCode().value());
+            return null;
+        }
         return ResponseEntity.status(ex.getStatusCode())
                 .body(Map.of("error", ex.getReason() == null ? "Request failed" : ex.getReason()));
     }

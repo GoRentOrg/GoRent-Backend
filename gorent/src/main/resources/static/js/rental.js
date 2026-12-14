@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const tr = (s) => (window.GoRentTr ? window.GoRentTr(s) : s);
+
   const G = window.GoRentMap;
   const meta = (name) => document.querySelector('meta[name="' + name + '"]')?.content || '';
   const API = '/api/rent-and-return';
@@ -102,21 +104,21 @@
       // the owner may explain why (optional)
       const box = document.getElementById('decline-reason');
       if (box) {
-        if (!window.confirm(a[1])) return;
+        if (!window.confirm(tr(a[1]))) return;
         body.reason = box.value.trim();
       } else {
-        const why = window.prompt('Reason for declining (optional). Press Cancel to keep the request.', '');
+        const why = window.prompt(tr('Reason for declining (optional). Press Cancel to keep the request.'), '');
         if (why === null) return;
         body.reason = why.trim();
       }
-    } else if (!window.confirm(a[1])) return;
+    } else if (!window.confirm(tr(a[1]))) return;
     btn.disabled = true;
     if (btn.dataset.action === 'returned') {
       const fee = document.getElementById('return-fee');
       if (fee && fee.value !== '') body.fee = fee.value;
     }
     try { await send('POST', API + a[0], body); onDone(); }
-    catch (ex) { window.alert(ex.message); btn.disabled = false; }
+    catch (ex) { window.alert(tr(ex.message)); btn.disabled = false; }
   }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
@@ -145,28 +147,34 @@
       }
       const uname = role === 'owner' ? r.renterUsername : r.ownerUsername;
       const who = (role === 'owner' ? 'Renter: ' : 'Owner: ') + '<a href="/users/' + encodeURIComponent(uname) + '">' + G.esc(uname) + '</a>';
+      const vlink = '/vehicle/' + encodeURIComponent(r.vehicleId); // the vehicle's own page
       const img = r.thumbnailURL ? '<img src="' + G.esc(r.thumbnailURL) + '" alt="" width="160" height="120" loading="lazy">' : '<div class="rr-noimg"></div>';
-      return '<li class="rr-card">' + img + '<div class="rr-body">' +
-        '<div class="rr-top"><h3>' + G.esc(r.vehicleName) + '</h3>' + badge(rentals && r.rentalStatus ? r.rentalStatus : r.status) + '</div>' +
+      return '<li class="rr-card"><a class="rr-thumb" href="' + vlink + '" tabindex="-1" aria-hidden="true">' + img + '</a><div class="rr-body">' +
+        '<div class="rr-top"><h3><a class="rr-vlink" href="' + vlink + '">' + G.esc(r.vehicleName) + '</a></h3>' + badge(rentals && r.rentalStatus ? r.rentalStatus : r.status) + '</div>' +
         '<p>' + who + ' · ' + G.esc(r.city) + '</p>' +
         '<p>' + fmt(r.startDate) + ' → ' + fmt(r.endDate) + ' · <strong>' + money(r.cost) + '</strong></p>' +
         (rentals && r.daysLeft != null && (r.rentalStatus === 'ACTIVE' || r.rentalStatus === 'RETURN_PENDING') ? '<p>' + (r.daysLeft > 0 ? r.daysLeft + (r.daysLeft === 1 ? ' day left' : ' days left') : r.daysLeft === 0 ? 'Ends today' : 'Overdue by ' + (-r.daysLeft) + (r.daysLeft === -1 ? ' day' : ' days')) + '</p>' : '') +
         '<div class="rr-actions">' + actions + '<a class="secondary-button" href="/rent-request/' + r.id + '">Details</a></div></div></li>';
     }
-    async function load() {
-      status.textContent = 'Loading…'; out.replaceChildren();
+    async function load(quiet) {
+      if (!quiet) { status.textContent = 'Loading…'; out.replaceChildren(); lastHtml = null; } // a quiet refresh keeps what is on screen
       try {
         const items = await send('GET', API + (rentals ? '/rentals' : '/rent-requests') + '?role=' + role);
         status.textContent = items.length ? '' : (rentals ? 'No rentals yet.' : (role === 'owner' ? 'Nobody has asked to rent your vehicles yet.' : 'You have not sent any rent requests yet.'));
-        out.innerHTML = items.map(card).join('');
+        const html = items.map(card).join('');
+        if (html !== lastHtml) { out.innerHTML = html; lastHtml = html; } // only redraw when something changed
       } catch (ex) { status.textContent = ex.message; }
     }
+    let lastHtml = null;
     tabs.forEach((t) => t.addEventListener('click', () => {
       role = t.dataset.role;
       tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
       load();
     }));
     load();
+    // the other side may have accepted, declined or cancelled: keep the list up to date without a reload
+    setInterval(() => { if (!document.hidden) load(true); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
   }
 
   // ---- request detail page: pickup map + return-confirm ----------------------------------
@@ -270,4 +278,27 @@
       } catch (ex) { showError(err, ex.message); btn.disabled = false; }
     });
   }
+
+  // ---- request page and return page: when the other person changes the request, show it without a manual refresh ----
+  (function watchRequest() {
+    const m = location.pathname.match(/^\/(?:rent-request|return)\/(\d+)\/?$/);
+    if (!m) return;
+    const sig = (v) => JSON.stringify([v.status, v.rentalStatus, v.returnStatus, v.returnType, v.returnDate, v.returnFee, v.extensionEnd, v.extensionCost, v.endDate, v.cost, v.declineReason]);
+    let base = null;
+    async function check() {
+      if (document.hidden) return;
+      try {
+        const v = await send('GET', API + '/rent-request/' + m[1]);
+        const now = sig(v);
+        if (base === null) { base = now; return; }
+        if (now === base) return;
+        const a = document.activeElement;
+        const busy = document.querySelector('dialog[open]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+        if (!busy) location.reload(); // otherwise wait: what the person is typing must not be lost
+      } catch (e) { /* try again next time */ }
+    }
+    check();
+    setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+  })();
 })();
